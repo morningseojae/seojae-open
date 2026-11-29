@@ -234,7 +234,7 @@ function aiWorker(bg){ const cur=bg?AIW_BG:AIW; if(cur) return cur; const W=new 
 function aiLaneDrop(bg,msg){ const W=bg?AIW_BG:AIW; try{ W&&W.terminate(); }catch(_){} if(bg) AIW_BG=null; else AIW=null;   // 멈춘 일꾼은 버리고 다음에 새로 (뒤에 줄 선 일도 함께 알림)
   const err=new Error(msg); for(const [id,w] of [...AIW_WAIT]) if(!!w.bg===!!bg){ AIW_WAIT.delete(id); w.no(err); } }
 // ───────── 익명 사용 통계(공개판만, 2026-11-01): 하루 한 번 숫자만 공개 창구로(stat). 글·제목·이름·메일·기기 번호는 보내지 않음 ─────────
-// 이 기기에 남는 것(seojae-open.stat): 처음 쓴 날·보낸 날·오늘 기능 횟수. 설정 → 도움 → 「익명 사용 통계」에서 끄면 보내지 않음. 브라우저 「추적 안 함」이면 처음부터 보내지 않음
+// 이 기기에 남는 것(seojae-open.stat): 처음 쓴 날·보낸 날·오늘 기능 횟수. 개인정보처리방침 페이지 「통계 보내지 않기」로 끄면 보내지 않음(설정 칸은 2026-11-30 뺌 — 팀장님). 브라우저 「추적 안 함」이면 처음부터 보내지 않음
 const ST_KEY="seojae-open.stat", ST_ADMIN="4gospel@gmail.com";
 const ST_FEATS=new Set(["today","qt","write","room","diary","shelf","drawer","settings","rt","rtcheck","read","ai","save","also","install","guide","listen","hymn","qk","bs","book","fb","donate"]);   // 새로 세려면 창구 ST_FEATS·스튜디오 FN에도(2026-11-24 길잡이·해설 듣기·찬송가·빠른 메모·성경 책장·책·의견·후원 더함)
 const statCfg=()=>{ try{ return JSON.parse(localStorage.getItem(ST_KEY)||"null")||{}; }catch(_){ return {}; } };
@@ -1262,7 +1262,6 @@ function setGroups(){ const R=S.reminder||{}, rOn=!!(R.on&&R.clock!==false), p=S
      {k:"news",ic:"✉",t:"새 소식",st:"",sum:NEWS[0]?`${esc(NEWS[0].date)} · ${esc(NEWS[0].title)}`:"아직 없음",body:newsSection()},
      {k:"app",ic:"▢",t:"앱으로 설치하기",st:isApp()?"ok":"off",pill:isApp()?"설치됨":"선택",sum:isApp()?"이 기기는 앱으로 쓰는 중 · PC·안드로이드·아이폰 설치법":"PC·크롬·안드로이드·아이폰 사파리 — 기기마다 설치하는 법",body:appSection()},
      {k:"manual",ic:"❧",t:"사용 설명서",st:"",sum:"간단 매뉴얼 · 상세 매뉴얼 — 웹으로 보기 · PDF 받기",body:manualSection()},
-     {k:"stat",ic:"◔",t:"익명 사용 통계",st:statOn()?"ok":"off",pill:statOn()?"보냄":"보내지 않음",sum:"하루 한 번 숫자만 — 글·이름·메일은 보내지 않음",body:statSection()},
      ...(isAdmin()?[{k:"studio",ic:"▤",t:"관리 스튜디오",st:"",sum:"관리자만 — 방문 기기·기능 사용·판 번호를 한눈에",body:`<section class="sheet tape c compact"><p class="label">관리 스튜디오</p><p class="sub">공개판을 쓰는 기기들이 보낸 익명 합계를 유튜브 스튜디오처럼 한눈에 봅니다. 관리자(${ST_ADMIN})로 이은 때만 보입니다.</p><div class="row" style="margin-top:8px"><button class="btn ink" onclick="studioOpen()">관리 스튜디오 열기</button></div></section>`}]:[])]},
    {id:"morning",t:"아침",ic:"☀︎",acc:"var(--bible)",rows:[
      {k:"qtbook",ic:"❧",t:"묵상지",st:"ok",pill:qbN(),sum:`${esc(qbN())} · ${esc(QB[qbK()].org)} — 묵상 화면이 늘 이 묵상지로 열립니다`,body:qtBookSection()},
@@ -1504,8 +1503,6 @@ const NEWS=[
  {id:"2026-11-01i",date:"2026년 11월 1일",title:"새 주소로 옮겼어요",items:[
   ["🏠","새 주소","아침 서재 공개판이 더 안전한 새 주소 morningseojae.github.io/seojae-open/sj7k2 으로 이사했어요. 예전 주소로 들어오시면 이리로 안내해 드려요.","홈 화면에 앱으로 설치하셨다면 새 주소에서 한 번 더 설치해 주세요"],
   ["☁","구글로 쓰셨다면","기록은 내 구글 드라이브에 그대로 있어요. 「구글로 시작하기」를 한 번만 누르시면 이어서 쓰실 수 있어요.","「구글 없이 이 기기에서」 쓰셨다면 예전 주소에서 백업 파일을 받아 설정 → 기록 지키기 → 「파일로 복원하기」로 옮겨 주세요"]]},
- {id:"2026-11-01g",date:"2026년 11월 1일",title:"익명 사용 통계를 알려 드려요",items:[
-  ["◔","익명 사용 통계","아침 서재를 더 낫게 고치려고 하루에 한 번 숫자만 보내요 — 판 번호, 휴대폰·PC, 화면·기능별 사용 횟수 같은 것이에요. 글·제목·이름·메일은 보내지 않아요.","원하지 않으시면 설정 → 도움 → 「익명 사용 통계」에서 「보내지 않기」를 누르세요"]]},
  {id:"2026-11-01f",date:"2026년 11월 1일",title:"뒤로가기로 앞 화면에",items:[
   ["←","뒤로가기로 바로 앞 화면","휴대폰의 뒤로가기를 누르면 앱이 닫히지 않고 바로 앞 화면으로 돌아가요. 글방 안에서 원고 홈·목차를 옮겨 다닌 것도 한 칸씩 되돌아가요.","「오늘」 화면에서는 두 번 눌러야 앱을 나가요"],
   ["✕","열린 창은 먼저 닫혀요","성경읽기표·새 소식·입력 창처럼 열린 창이 있으면, 뒤로가기는 그 창만 닫고 화면은 그대로예요.",""]]},
