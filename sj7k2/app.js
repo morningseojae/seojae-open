@@ -397,9 +397,17 @@ async function drvStart(btn){   // 연결 화면 「구글로 시작하기」·�
     await fetchFresh(fresh); if(fresh&&SERVER){ ensurePlan(); ensureMs(); render(); } if(fresh) setTimeout(manualFirst,900); }
   catch(e){ toast(e.message); if(btn){ btn.disabled=false; btn.textContent=btn.dataset.t||"구글로 시작하기"; } }
 }
-function drvLogout(){ if(!confirm("이 기기에서 구글 드라이브 잇기를 끊을까요? 글은 구글 드라이브 「아침 서재」 폴더에 그대로 남습니다. 이 기기의 사본은 지웁니다.")) return;
+// 이 기기에서 잇기 끊기(2026-11-30 보안 점검 — 「이 기기의 사본은 지웁니다」를 말 그대로): 함께 쓰는 컴퓨터에 글이 남지 않게
+// 지우는 것: 기록 사본·쓰다 만 글·AI 대화·AI 열쇠·날마다 기기 안 사본(IndexedDB 전체) 등 이 판의 이 기기 저장 칸 모두. 남기는 것: 초대 암호·본 소식·화면 모양 같은 글이 없는 칸(WIPE_KEEP)
+const WIPE_KEEP=new Set(["inv","newsSeen","manualShown","movedWelcome","devid","stat","theme","look","use"]);
+function deviceWipe(){ try{ Object.keys(localStorage).forEach(k=>{ if(k.startsWith("seojae-open.")&&!WIPE_KEEP.has(k.slice(12))) localStorage.removeItem(k); }); }catch(_){}
+  try{ sessionStorage.clear(); }catch(_){}
+  return new Promise(ok=>{ const go=()=>{ try{ const r=indexedDB.deleteDatabase("seojae-open"); r.onsuccess=r.onerror=r.onblocked=()=>ok(); }catch(_){ ok(); } };
+    if(IDB) IDB.then(db=>{ try{ db.close(); }catch(_){} go(); },go); else go(); setTimeout(ok,2500); }); }
+async function drvLogout(){ if(isDirty()||PENDING||saveT){ if(!confirm("아직 구글 드라이브에 다 올라가지 않은 글이 있어요. 지금 끊으면 그 글은 사라집니다.\n\n먼저 인터넷 연결을 확인하고 잠시 뒤 다시 눌러 주세요. 그래도 끊을까요?")) return; }
+  else if(!confirm("이 기기에서 구글 드라이브 잇기를 끊을까요?\n\n글은 구글 드라이브 「아침 서재」 폴더에 그대로 남고, 이 기기에 남아 있던 글·사본·AI 대화는 모두 지웁니다(함께 쓰는 컴퓨터라면 꼭 끊어 주세요).")) return;
   try{ const rt=rtGet(); if(window.google?.accounts?.oauth2&&(rt||DTOK)) google.accounts.oauth2.revoke(rt||DTOK,()=>{}); else if(rt) fetch("https://oauth2.googleapis.com/revoke?token="+encodeURIComponent(rt),{method:"POST"}).catch(()=>{}); }catch(_){}   // 새로 받기 열쇠를 거두면 그 기기의 잇기가 모두 끝남
-  localStorage.removeItem(RT_KEY); localStorage.removeItem(DRV_KEY); localStorage.removeItem(LKEY); localStorage.removeItem("seojae-open.dirty"); location.reload(); }
+  DTOK=null; READY=false; clearTimeout(saveT); await deviceWipe(); location.reload(); }
 function connectWith(text){ // 연결 링크나 연결 코드를 붙여 넣었을 때
   const code=(text||"").trim().replace(/^.*#connect=/,"");
   try{ const c=JSON.parse(atob(code.replace(/-/g,"+").replace(/_/g,"/"))); if(!validConn(c)||!askReplace(c)) throw 0;
@@ -583,7 +591,13 @@ function metaSet(wid,k,v){ const w=S.writings.find(x=>x.id===wid); if(!w) return
   { const _pu=w.updated; w.updated=now; if(editId===wid&&EDIT_BASE===_pu) EDIT_BASE=w.updated; } save(); }
 // 바깥에서 가져온 백업 파일의 번호 모양 확인(구글·이 기기에 있는 내 기록을 합칠 때는 쓰지 않음)(2026-11-01 보안 점검): 번호는 화면 단추 안에 그대로 들어가므로, 따옴표·괄호·꺾쇠가 든 번호는 버림
 const ID_OK=v=>typeof v==="string"&&/^[\w\-:.]{1,80}$/.test(v);
-function cleanIn(o){ if(!o||typeof o!=="object") return o;
+// 바깥 백업 파일의 「코드 칸」 거르기(2026-11-30 보안 점검): 화면 속성·onclick 안에 그대로 들어가는 칸(번호·갈래·날짜·색·상태 등)과 칸 이름에서 < > " ' ` \ 를 뺌. 글·제목 같은 본문 칸은 건드리지 않음(화면에서 늘 esc)
+const CLEAN_CODE=new Set(["id","track","date","color","status","kind","type","cat","st","stage","tone","genre","ngenre","mode","unit","lv","pos","src","ms","mark","bookId","noteId","fromWriting","fromNote","day","at","beat","sec","inc","qb","icon","ic"]);
+function cleanDeep(v,dep){ if(!v||typeof v!=="object"||dep>14) return; const bad=/[<>"'`\\]/;
+  for(const k of Object.keys(v)){ if(bad.test(k)){ delete v[k]; continue; } const x=v[k];
+    if(typeof x==="string"){ if((CLEAN_CODE.has(k)||/(Id|At|Ts|Key)$/.test(k))&&bad.test(x)) v[k]=x.replace(/[<>"'`\\]/g,""); }
+    else if(x&&typeof x==="object") cleanDeep(x,dep+1); } }
+function cleanIn(o){ if(!o||typeof o!=="object") return o; cleanDeep(o,0);
   for(const k of ["notes","writings","books","manuscripts","jots","codex","images","sends","sources","series"]){ if(!Array.isArray(o[k])) continue;
     o[k]=o[k].filter(x=>x&&typeof x==="object"&&ID_OK(x.id)).map(x=>{ for(const f of ["bookId","fromWriting","fromNote","noteId","ms","mark"]) if(x[f]!=null&&!ID_OK(x[f])) delete x[f];
       if(Array.isArray(x.fromWritings)) x.fromWritings=x.fromWritings.filter(ID_OK); if(Array.isArray(x.items)) x.items=x.items.filter(ID_OK); return x; }); }
@@ -1226,7 +1240,7 @@ function streakSection(){ return `<section class="sheet">
     <p class="hint">말씀 읽기·묵상·책 읽기·일기 가운데 하나라도 한 날을 하루로 셉니다. <b>주일</b>은 앱에 들어오지 않아도 앞뒤가 이어지면 하루로 세고, 통독을 쉬는 요일로 정한 날은 건너뜁니다(끊기지 않음). 틀만 넣고 쓰지 않은 묵상은 세지 않습니다. 끊겼다가 다시 열면 지난번에 며칠 이어졌는지 알려 드리고 오늘부터 새로 셉니다.</p>
   </section>`; }
 function storeLine(){ if(LOCALMODE) return `<p class="sub">모든 기록은 <b>이 기기(브라우저)의 저장 공간</b>에만 있습니다. 날마다 이 기기 안에 사본을 남기지만, 기기를 잃거나 브라우저 기록을 지우면 함께 사라집니다 — 「백업 파일 받기」로 바깥에 사본을 두거나 「구글로 잇기」를 권해 드립니다.</p>`;
-  return `<p class="sub">${GAS?`모든 기록은 <a href="${esc(CONF.driveUrl)}" target="_blank">구글 드라이브 「아침 서재」 폴더</a>의 <code>data.json</code>에 저장되고, 휴대폰과 컴퓨터가 같은 기록을 씁니다.`
+  return `<p class="sub">${GAS?`모든 기록은 <a href="${esc(safeUrl(CONF.driveUrl))}" target="_blank">구글 드라이브 「아침 서재」 폴더</a>의 <code>data.json</code>에 저장되고, 휴대폰과 컴퓨터가 같은 기록을 씁니다.`
       :SERVER?"모든 기록은 이 폴더의 <code>data.json</code>에 저장되고, ":"지금은 브라우저에만 저장되고 있습니다."}</p>`; }
 function recSizeHtml(){ const b=dataBytes(), pct=Math.min(100,b/1e7*100); return `<div class="pomoset"><p class="k2">기록 크기</p><div class="progress"><i style="width:${pct}%;${b>6e6?"background:var(--stamp)":""}"></i></div><p class="hint" style="margin:4px 0 0">기록 파일 ${(b/1e6).toFixed(2)}MB${PUB?"":" / 한도 10MB"}${b>6e6?" — 곧 정리가 필요합니다":b>2e6?" — 이전 판을 드라이브로 옮길 때입니다":""}. 원본은 구글 드라이브, 이 기기 사본은 보조입니다. ${PUB?"AI 대화는 이 파일 밖, 이 기기에 둡니다.":"그림·AI 대화·원고 판은 이 파일 밖(드라이브)에 둡니다."}</p></div>`; }
 function bkSum(){ const c=lbCfg(), I=BK_INFO; if(LOCALMODE){ const f=fileBkAt(); return "이 기기에만 · 날마다 기기 안 사본"+(f?` · 백업 파일 ${fileBkAgo()}`:" · 백업 파일 아직 없음"); } if(DRV) return ["내 구글 드라이브 · 날마다 첫 간직 때 사본",lbCan()?(c.on?"이 PC에도":""):""].filter(Boolean).join(" · "); if(!GAS) return SERVER?"이 컴퓨터 폴더에 저장 · 백업 파일로 보관":"브라우저에만 저장 중 — 연결이 필요합니다";
@@ -1311,6 +1325,10 @@ const MANUALS=[["quick","간단 매뉴얼","읽자마자 바로 써 보는 한 �
 // 새 소식을 더할 때: NEWS 맨 앞에 넣고 id 는 날짜(같은 날 둘째는 2026-11-02b 처럼 — 글자 순서로 새것이 뒤). 본 소식 id 는 이 기기에만(seojae-open.newsSeen)
 // 새 소식 — 후원하기는 무엇을 바꿔도 여기에 넣지 않음(2026-11-24 팀장님 「팝업 알림으로 가지 않도록」)
 const NEWS=[
+ {id:"2026-11-30",date:"2026년 11월 30일",title:"내 글을 더 안전하게 지켜요",items:[
+  ["🔒","정해 둔 곳하고만 주고받아요","아침 서재 화면은 이제 미리 정해 둔 곳(구글 드라이브·성경 본문·사전 같은 곳)하고만 주고받아요. 혹시 이상한 글이 섞여 들어와도, 내 글을 모르는 곳으로 보낼 수 없게 막아 두었어요.",""],
+  ["🧹","연결을 끊으면 이 기기의 글까지 깨끗이","함께 쓰는 컴퓨터에서 연결을 끊으면, 이 기기에 남아 있던 글·사본·쓰다 만 글·AI 대화를 모두 지워요. 글은 구글 드라이브에 그대로 있어요. 아직 다 올라가지 않은 글이 있으면 먼저 알려 드려요.","설정 → 화면·기기 → 「다른 기기 연결」 → 「이 기기에서 잇기 끊기」"],
+  ["🛡","남이 준 백업 파일도 안심","다른 사람이 보낸 백업 파일을 들여도 그 안에 숨은 코드가 화면에서 움직이지 못하게 걸러요. 다른 누리집이 아침 서재를 몰래 겹쳐 띄우는 일도 막았어요.",""]]},
  {id:"2026-11-27",date:"2026년 11월 27일",title:"이틀 치인 날을 알려 드려요",items:[
   ["📖","「이틀 치」 표시","성경 통독에서 기간(1년 등)을 골라 읽기표를 다시 나누면, 몇 날은 이틀 치가 함께 나와요. 이제 그날은 「오늘의 말씀」에 「이틀 치」 표시가 붙고, 「7일 치」·「8일 치」로 줄을 나눠 보여 드려요. 밀린 분량이 아니에요.",""],
   ["🌱","못 읽은 날은 그 자리에서","기간을 고르지 않으면(「기본」) 하루에 하루 치씩 읽고, 못 읽은 날은 다음 날 그 분량부터 이어 읽어요. 설정 → 아침 → 「성경 통독」의 「기간」에서 바꿀 수 있어요.",""]]},
@@ -1757,7 +1775,7 @@ function bkInner(){ const c=lbCfg(), I=BK_INFO;
     :c.on?`<div class="okline" style="margin-top:12px"><span class="stamp ${LB_NEED?"":"ok"}">${LB_NEED?"허락 필요":"이 PC 백업 켜짐"}</span><span class="muted">「${esc(c.name||"폴더")}」${c.at?` · 마지막 ${bkWhen(c.at)}`:""}</span></div>
       ${LB_NEED?`<p class="hint">브라우저를 다시 열면 폴더에 쓰는 허락을 한 번 더 물어야 합니다. 「허락하기」를 눌러 주세요.</p>`:`<p class="hint">이 PC에서 앱을 열어 두면 30분마다 오늘 파일(아침서재-백업-날짜.json)을 새로 씁니다. 최근 30일과 달마다 첫 파일을 남깁니다.</p>`}`
     :`<p class="hint" style="margin-top:12px">안전 장치로 이 PC의 폴더(예: 문서 → 아침서재 백업)에도 날마다 사본을 남길 수 있습니다. 이 PC에서만 켜지고, 다른 기기에는 영향이 없습니다.</p>`;
-  return `${g}<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${GAS&&SERVER&&!PUB?`<button class="btn small" onclick="bkNow()">지금 구글에 백업</button>${I?.folderUrl?`<a class="btn small ghost" href="${esc(I.folderUrl)}" target="_blank" rel="noopener">백업 폴더 열기 ↗</a>`:""}`:""}</div>
+  return `${g}<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${GAS&&SERVER&&!PUB?`<button class="btn small" onclick="bkNow()">지금 구글에 백업</button>${I?.folderUrl?`<a class="btn small ghost" href="${esc(safeUrl(I.folderUrl))}" target="_blank" rel="noopener">백업 폴더 열기 ↗</a>`:""}`:""}</div>
     ${pc}<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${lbCan()?(c.on?`${LB_NEED?`<button class="btn small ink" onclick="lbRun(true,true)">허락하기</button>`:`<button class="btn small" onclick="lbRun(true,true)">지금 PC에 백업</button>`}<button class="btn small ghost" onclick="lbPick()">폴더 바꾸기</button><button class="btn small ghost" onclick="lbOff()">끄기</button>`:`<button class="btn small ink" onclick="lbPick()">PC 백업 폴더 고르기</button>`):""}${matchMedia("(pointer:coarse)").matches?"":`<button class="btn small ghost" onclick="lbDownload()">지금 내려받기</button>`}</div>
     <p class="hint" style="margin-top:8px">되살리기: 서랍 → 휴지통 아래 「백업에서 찾기」에서 날짜별 사본의 글을 골라 되살립니다.</p>`; }
 function bkPaint(){ const el=$("#bkbox"); if(el) el.innerHTML=bkInner(); const sm=$("#ssum-backup"); if(sm) sm.textContent=bkSum(); }
@@ -1922,7 +1940,7 @@ const suNiv=P=>`https://www.biblegateway.com/passage/?search=${encodeURIComponen
 async function suTexts(P){
   const ko=[];
   for(let c=P.c1;c<=P.c2;c++){ const d=await getbible(P.bi,c);
-    (d.verses||[]).forEach(v=>{ if((c>P.c1||v.verse>=P.v1)&&(c<P.c2||v.verse<=P.v2)) ko.push({c,v:v.verse,t:String(v.text).trim()}); }); }
+    (d.verses||[]).forEach(v=>{ if((c>P.c1||v.verse>=P.v1)&&(c<P.c2||v.verse<=P.v2)) ko.push({c,v:+v.verse||0,t:String(v.text).trim()}); }); }
   let en=[]; try{ const d=await (await fetch(`https://bible-api.com/${BCODE[P.bi]}%20${P.c1}:${P.v1}-${P.c2}:${P.v2}?translation=web`)).json();
     en=(d.verses||[]).map(v=>({c:v.chapter,v:v.verse,t:String(v.text).replace(/\s+/g," ").trim()})); }catch(_){}
   return {ko,en};
@@ -1942,7 +1960,7 @@ const llGuideHtml=()=>{ const G=SUN; if(G.pending) return `<p class="muted" styl
   const notLL=`<p class="llnot">이 길잡이는 ${org}이 제공한 해설이 아닙니다. ${bk} 본문(장절)에 맞춰 아침 서재에서 정리해 제공하는 글입니다.</p>`;
   const kd=x=>`${+x.slice(0,4)}년 ${+x.slice(5,7)}월 ${+x.slice(8,10)}일`, qn=q=>q==="su"?"매일성경":"생명의 삶";
   const back=SU&&G.date&&SU.date!==G.date?`<p class="suprev"><button type="button" class="linkbtn" onclick="suNoteReload()">← 오늘 길잡이로</button> · ${kd(G.date)} ${qn(G.qb)} 길잡이를 보고 계세요</p>`:"";
-  const prev=G.prev?.date?`<p class="suprev">🔁 이 본문은 ${kd(G.prev.date)}(${qn(G.prev.src)})에도 묵상했어요. 이번 길잡이는 그 글을 바탕으로 지금의 때에 맞게 다시 쓴 판이에요. <button type="button" class="linkbtn" onclick="sunPrev('${esc(G.prev.date)}','${G.prev.src==="su"?"su":"ll"}')">그날 길잡이 보기</button></p>`:"";
+  const prev=G.prev?.date?`<p class="suprev">🔁 이 본문은 ${kd(G.prev.date)}(${qn(G.prev.src)})에도 묵상했어요. 이번 길잡이는 그 글을 바탕으로 지금의 때에 맞게 다시 쓴 판이에요. <button type="button" class="linkbtn" onclick="sunPrev(${jsArg(/^\d{4}-\d{2}-\d{2}$/.test(G.prev.date)?G.prev.date:'')},'${G.prev.src==="su"?"su":"ll"}')">그날 길잡이 보기</button></p>`:"";
   return `${back}${notLL}${prev}${G.partial?`<p class="hint" style="margin:0 0 8px">주석을 읽은 길잡이는 아직 만드는 중이라, 먼저 본문·검색으로 만든 길잡이를 보여 드립니다.</p>`:""}${body}
     <p class="hint">아침 서재가 ${G.sources?.length?`주석 ${G.sources.length}권(${esc(G.sources.join(" · "))})을 함께 읽고`:"본문을 중심으로 주석과 성경 사전 같은 믿을 만한 자료를 살펴"} 정리해 제공하는 길잡이입니다. 날마다 새벽 3시에 올라옵니다. 말씀을 곁에 펴 놓고 함께 읽으시면 더 깊이 묵상하실 수 있어요.${su?"":` 두란노 「생명의 삶」의 해설은 <a href="https://www.duranno.com/qt/view/explain.asp?qtDate=${esc(G.date||today())}" target="_blank" rel="noopener" onclick="return popBible(this.href)">두란노 구독자 화면 ↗</a>에서 볼 수 있어요.`}</p>`; };
 const suNoteHtml=()=>llGuideHtml();
@@ -2165,7 +2183,7 @@ async function getbible(bi,c){ const key="seojae-open.ch."+bi+"/"+c; try{ const 
   const r=await fetch(`https://api.getbible.net/v2/korean/${bi+1}/${c}.json`); if(!r.ok) throw new Error("성경 본문 서버가 답하지 않습니다 ("+r.status+")");
   const d=await r.json(); if(!Array.isArray(d.verses)) throw new Error("성경 본문 모양이 바뀌었습니다");
   const slim={verses:d.verses.map(v=>({verse:v.verse,text:v.text}))}; try{ localStorage.setItem(key,JSON.stringify({at:Date.now(),d:slim})); }catch(_){} return slim; }
-async function chapterKo(bi,c){ const k=bi+"/"+c; if(!CHAP.has(k)){ const d=await getbible(bi,c); CHAP.set(k,(d.verses||[]).map(v=>({v:v.verse,t:String(v.text).trim()}))); } return CHAP.get(k); }
+async function chapterKo(bi,c){ const k=bi+"/"+c; if(!CHAP.has(k)){ const d=await getbible(bi,c); CHAP.set(k,(d.verses||[]).map(v=>({v:+v.verse||0,t:String(v.text).trim()}))); } return CHAP.get(k); }
 async function insertRef(b,lineStart,lineEnd,P){
   const before=b.value, vs=[]; for(let c=P.c1;c<=P.c2;c++){ const ch=await chapterKo(P.bi,c); ch.forEach(x=>{ if((c>P.c1||x.v>=P.v1)&&(c<P.c2||x.v<=P.v2)) vs.push({c,v:x.v,t:x.t}); }); }
   if(!vs.length) return toast("그 구절을 찾지 못했습니다");
@@ -3450,7 +3468,7 @@ function paintPalette(){
     <button class="btn small ghost" onclick="toggleStk()" title="스티커 창 닫기" style="min-width:34px;padding:4px 10px">✕</button></div>
     ${mine?`<div class="stkmake">${STK_NEW?`<img class="si sh-${esc(STK_NEW.shape)}" src="${esc(STK_NEW.src)}" alt="" style="width:64px;height:64px"><span class="pills">${STK_SHAPES.map(([k,n])=>`<button class="pill ${STK_NEW.shape===k?"on":""}" onclick="STK_NEW.shape='${k}';paintPalette()">${n}</button>`).join("")}</span><button class="btn small ink" onclick="stkKeep()">스티커로 보관</button><button class="btn small ghost" onclick="STK_NEW=null;paintPalette()">취소</button>`
       :`<label class="btn small" style="margin:0">＋ 사진으로 스티커 만들기<input type="file" accept="image/*" onchange="stkFromImage(this)" style="display:none"></label><small class="hint" style="display:inline">사진을 고르면 모양(동그라미·하트·별·우표…)을 정해 보관합니다. 모든 기기에서 같이 씁니다.</small>`}</div>`:""}
-    <div class="pgrid">${items.map(k=>`<button class="pi" onmousedown="event.preventDefault()" onclick="addSticker(${jsArg(k)})">${k.startsWith("e:")?esc(k.slice(2)):stkBody(k)}${k.startsWith("i:")?`<span class="del" onclick="event.stopPropagation();stkForget('${esc(k.slice(2))}')" title="이 스티커를 보관함에서 지우기">✕</span>`:""}</button>`).join("")||(mine?`<p class="muted" style="margin:4px 0">아직 만든 스티커가 없습니다.</p>`:"")}</div>
+    <div class="pgrid">${items.map(k=>`<button class="pi" onmousedown="event.preventDefault()" onclick="addSticker(${jsArg(k)})">${k.startsWith("e:")?esc(k.slice(2)):stkBody(k)}${k.startsWith("i:")?`<span class="del" onclick="event.stopPropagation();stkForget(${jsArg(k.slice(2))})" title="이 스티커를 보관함에서 지우기">✕</span>`:""}</button>`).join("")||(mine?`<p class="muted" style="margin:4px 0">아직 만든 스티커가 없습니다.</p>`:"")}</div>
     <p class="hint" style="margin:6px 0 0">누르면 종이에 붙고, 끌어서 옮깁니다. 붙인 스티커를 누르면 돌리기·크기·떼기 단추가 나옵니다.${pc?" ⋮⋮ 를 끌어 창을 화면 가장자리에 붙일 수 있습니다.":""}</p>`;
 }
 function stkFromImage(input){
@@ -3502,7 +3520,7 @@ today(){
       <p class="label book">읽고 있는 책</p>
       ${b?`<div class="nowbook"><div class="book3d" onclick="book3dTap(this)" title="${esc(b.title)}"><div class="b3in">${coverHtml(b)}<i class="b3pg" aria-hidden="true"></i><i class="b3bk" aria-hidden="true"></i></div></div><div style="flex:1;min-width:0">
         <div class="big" style="font-size:19px">${esc(b.title)}</div><div class="sub">${esc((b.authors||[]).join(", "))}</div>
-        ${b.total?`<div class="progress"><i style="width:${Math.min(100,b.page/b.total*100)}%"></i></div><div class="muted">${b.unit==="pct"?`${b.page||0}%`:`${b.page} / ${b.total}쪽`}</div>`:`<div class="muted">${pgText(b,b.page)}까지</div>`}
+        ${b.total?`<div class="progress"><i style="width:${Math.min(100,b.page/b.total*100)}%"></i></div><div class="muted">${b.unit==="pct"?`${b.page||0}%`:`${+b.page||0} / ${+b.total||0}쪽`}</div>`:`<div class="muted">${pgText(b,b.page)}까지</div>`}
         <div class="row" style="margin-top:8px"><input id="pg" type="number" placeholder="${b.unit==="pct"?"몇 %까지?":"몇 쪽까지?"}" style="width:120px" inputmode="numeric" ${b.unit==="pct"?'max="100"':""}><button class="btn small" onclick="updatePage()">여기까지 읽음</button></div>
       </div></div>
       ${(()=>{ const o=S.books.filter(x=>x.status!=="완료"&&x.id!==b.id); return o.length?`<div class="otherbooks"><span class="muted" style="font-size:13px">함께 읽는 책 · 누르면 그 책으로</span>${o.map(x=>`<button class="minibook" onclick="pickBook('${x.id}')" title="이 책으로 바꾸기">${coverHtml(x,"cover mini")}<span>${esc(x.title)}</span></button>`).join("")}</div>`:""; })()}
@@ -5495,7 +5513,7 @@ const pulpitFn=()=>{ try{ return localStorage.getItem("seojae-open.pulpitFn")===
 function pulpitPara(w){ const d=w.slides&&SLIDES[w.slides.deck], imgs=d?.imgs||[], fn=[];
   const L=stripMemo(pulpitClean(w.body||"")).split("\n").map(l=>pulpitFn()?l.trim():mkUnmask(mkMask(l).replace(FN_RE,"")).trim());
   const rich=l=>richHtml(l,fn).replace(/【([^】\n]{1,30})】/g,'<span class="spot">【$1】</span>');
-  const fig=n=>`<div class="clr"></div><figure class="sl">${imgs[n-1]?`<img src="${imgs[n-1]}" alt="">`:`<div class="noimg">슬라이드 ${n}</div>`}<figcaption>${n}</figcaption></figure>`;
+  const fig=n=>`<div class="clr"></div><figure class="sl">${imgs[n-1]?`<img src="${esc(imgs[n-1])}" alt="">`:`<div class="noimg">슬라이드 ${n}</div>`}<figcaption>${n}</figcaption></figure>`;
   const cueHtml=t=>{ const m=t.match(/^(슬라이드\s*\d+)\s*(?:·\s*)?(.*)$/); if(!m) return `<div class="cue">🎬 ${rich(t)}</div>`; const [a,...r]=m[2].split(/\s+—\s+/); return `<div class="cue"><span class="n">🎬 ${esc(m[1])}</span>${rich(a||"")}${r.length?` <span class="t">— ${rich(r.join(" — "))}</span>`:""}</div>`; };
   const BOX=[[/^📖\s*/,"head"],[/^🙏\s*/,"pray"],[/^🕊️?\s*/,"bless"],[/^🧭\s*/,"skip"]];
   let out="", k=0; const next=()=>{ let j=k+1; while(j<L.length&&!L[j]) j++; return j; };
@@ -8764,7 +8782,7 @@ function ctxMs(id){ const m=S.manuscripts.find(x=>x.id===id); if(!m) return null
   return [m.title||"원고",[{t:"열기",ic:"📚",fn:()=>{ roomPick(id); go('room'); }},m.rule?null:{t:`새 ${G(m).item} 쓰기`,ic:"✎",fn:()=>roomNewPiece(id)},"-",
     m.rule?null:{t:"이름 바꾸기",ic:"✎",fn:()=>roomRename(id)},{t:"보내기 · 가져오기",ic:"↗",fn:()=>sendOpen('ms',id)},{t:"책 모양 PDF",ic:"▤",fn:()=>exportPdf(id)},"-",{t:"휴지통에",ic:"🗑",danger:true,fn:()=>delMs(id)}]]; }
 function slideView(n){ const w=editId&&S.writings.find(x=>x.id===editId), d=w?.slides&&SLIDES[w.slides.deck]; if(!d) return; let k=n;
-  const ov=document.createElement("div"); ov.className="slview"; const draw=()=>{ ov.innerHTML=`<img src="${d.imgs[k-1]||""}" alt=""><div class="row" style="gap:8px"><button class="btn small" data-p>‹</button><b>슬라이드 ${k} / ${d.imgs.length}</b><button class="btn small" data-n>›</button><button class="btn small ink" data-in>이 자리에 넣기</button><button class="btn small" data-x>닫기</button></div>${d.texts[k-1]?`<div style="color:#ddd;max-width:900px;text-align:center;font-size:14px">${esc(d.texts[k-1].slice(0,200))}</div>`:""}`;
+  const ov=document.createElement("div"); ov.className="slview"; const draw=()=>{ ov.innerHTML=`<img src="${esc(d.imgs[k-1]||"")}" alt=""><div class="row" style="gap:8px"><button class="btn small" data-p>‹</button><b>슬라이드 ${k} / ${d.imgs.length}</b><button class="btn small" data-n>›</button><button class="btn small ink" data-in>이 자리에 넣기</button><button class="btn small" data-x>닫기</button></div>${d.texts[k-1]?`<div style="color:#ddd;max-width:900px;text-align:center;font-size:14px">${esc(d.texts[k-1].slice(0,200))}</div>`:""}`;
     ov.querySelector("[data-p]").onclick=()=>{ k=Math.max(1,k-1); draw(); }; ov.querySelector("[data-n]").onclick=()=>{ k=Math.min(d.imgs.length,k+1); draw(); }; ov.querySelector("[data-x]").onclick=()=>ov.remove(); ov.querySelector("[data-in]").onclick=()=>{ ov.remove(); slideInsert(k); }; };
   ov.onclick=e=>{ if(e.target===ov) ov.remove(); }; ov.tabIndex=-1; ov.onkeydown=e=>{ if(e.key==="Escape") ov.remove(); if(e.key==="ArrowRight"){ k=Math.min(d.imgs.length,k+1); draw(); } if(e.key==="ArrowLeft"){ k=Math.max(1,k-1); draw(); } };
   document.body.appendChild(ov); draw(); ov.focus(); }
