@@ -234,26 +234,42 @@ function aiWorker(bg){ const cur=bg?AIW_BG:AIW; if(cur) return cur; const W=new 
 function aiLaneDrop(bg,msg){ const W=bg?AIW_BG:AIW; try{ W&&W.terminate(); }catch(_){} if(bg) AIW_BG=null; else AIW=null;   // 멈춘 일꾼은 버리고 다음에 새로 (뒤에 줄 선 일도 함께 알림)
   const err=new Error(msg); for(const [id,w] of [...AIW_WAIT]) if(!!w.bg===!!bg){ AIW_WAIT.delete(id); w.no(err); } }
 // ───────── 익명 사용 통계(공개판만, 2026-11-01): 하루 한 번 숫자만 공개 창구로(stat). 글·제목·이름·메일·기기 번호는 보내지 않음 ─────────
-// 이 기기에 남는 것(seojae-open.stat): 처음 쓴 날·보낸 날·오늘 기능 횟수. 개인정보처리방침 페이지 「통계 보내지 않기」로 끄면 보내지 않음(설정 칸은 2026-11-30 뺌 — 팀장님). 브라우저 「추적 안 함」이면 처음부터 보내지 않음
+// 이 기기에 남는 것(seojae-open.stat): 처음 쓴 날·보낸 날·오늘 기능 횟수. 설정 맨 아래 「익명 사용 통계」(또는 개인정보처리방침 페이지 단추)에서 끄면 보내지 않음. 브라우저 「추적 안 함」이면 처음부터 보내지 않음
 const ST_KEY="seojae-open.stat", ST_ADMIN="4gospel@gmail.com";
-const ST_FEATS=new Set(["today","qt","write","room","diary","shelf","drawer","settings","rt","rtcheck","read","ai","save","also","install","guide","listen","hymn","qk","bs","book","fb","donate"]);   // 새로 세려면 창구 ST_FEATS·스튜디오 FN에도(2026-11-24 길잡이·해설 듣기·찬송가·빠른 메모·성경 책장·책·의견·후원 더함)
+const ST_FEATS=new Set(["today","qt","write","room","diary","shelf","drawer","settings","rt","rtcheck","read","ai","save","also","install","guide","listen","hymn","qk","bs","book","fb","donate","open"]);   // 새로 세려면 창구 ST_FEATS·스튜디오 FN에도(2026-11-24 길잡이·해설 듣기·찬송가·빠른 메모·성경 책장·책·의견·후원 더함)
 const statCfg=()=>{ try{ return JSON.parse(localStorage.getItem(ST_KEY)||"null")||{}; }catch(_){ return {}; } };
 const statSet=o=>{ try{ localStorage.setItem(ST_KEY,JSON.stringify(Object.assign(statCfg(),o))); }catch(_){} };
 const statDnt=()=>navigator.doNotTrack==="1"||window.doNotTrack==="1"||navigator.globalPrivacyControl===true;
 const statOn=()=>{ const c=statCfg(); return c.off==null?!statDnt():!c.off; };
+// 2026-11-30 고침(팀장님 「어제 클릭수가 많았을 텐데 열어본 수가 안 잡혀」): ① 「구글로 시작/이 기기에서」를 고르기 전(s:"wait")에도 하루 한 번 셈 ② 기능 횟수는 쓰는 동안 2분마다·화면을 떠날 때 그날 몫을 바로(예전: 다음에 열 때 하루 늦게, 다시 안 열면 사라짐) ③ 창구가 받지 못했으면 보낸 것으로 치지 않음 ④ 초대 암호 창이 뜬 날은 statDoor(암호 없이 「문 앞」 숫자만)
+// c.f = {d:날짜, c:{기능:횟수}, sc:{보낸 횟수}, su:[보낸 기능]} · c.p = 지난날 것 중 아직 못 보낸 몫
 function statHit(n){ if(!ST_FEATS.has(n)||!statOn()) return; const c=statCfg(), d=today(); let f=c.f;
-  if(f&&f.d!==d){ if(!c.p) c.p=f; f=null; } f=f||{d,c:{}}; f.c[n]=Math.min(500,(f.c[n]||0)+1); statSet({f,p:c.p||null}); }
-async function statPing(){ if(!statOn()||NEED_CONNECT||AUTH_FAIL) return; const c=statCfg(), d=today(); if(c.sent===d) return;
-  if(c.f&&c.f.d!==d&&!c.p){ c.p=c.f; c.f=null; }
-  const coarse=matchMedia("(pointer:coarse)").matches, mn=Math.min(screen.width,screen.height), since=c.since||d, age=daysBetween(since,d);
-  const body={v:typeof APP_VER==="string"?APP_VER:"", m:coarse?(mn<=700?"phone":"tablet"):"pc", s:LOCALMODE?"local":"drive", app:isApp()?"app":"web",
-    first:!c.since, age:!c.since?"new":age<7?"d1":age<30?"w1":age<90?"m1":"m3", ai:!!aiMode(), also:plansAlso().length>0, qb:qbK(), f:c.p&&c.p.d!==d?c.p:null};
-  try{ await gwCall("stat",[body]); statSet({sent:d,since,p:null,f:c.f||null}); }catch(_){} }
+  if(f&&f.d!==d){ if(statDelta(f)) c.p=f; f=null; } f=f||{d,c:{}}; f.c[n]=Math.min(500,(f.c[n]||0)+1); statSet({f,p:c.p||null}); }
+function statDelta(f){ if(!f||!f.c) return null; const c={}, u=[], sc=f.sc||{}, su=f.su||[]; let any=false;
+  for(const n in f.c){ const x=(f.c[n]||0)-(sc[n]||0); if(x>0){ c[n]=x; any=true; } if(f.c[n]>0&&!su.includes(n)) u.push(n); }
+  return any||u.length?{d:f.d,c,u}:null; }
+function statDone(c,f){ if(f) f.sc=Object.assign({},f.c), f.su=Object.keys(f.c).filter(n=>f.c[n]>0); return c; }
+function statBody(c,d,ping){ if(c.f&&c.f.d!==d){ if(statDelta(c.f)) c.p=c.f; c.f=null; }
+  const fd=[statDelta(c.p),statDelta(c.f)].filter(Boolean); if(!ping&&!fd.length) return null;
+  const b={ping:!!ping,fd}; if(ping){ const coarse=matchMedia("(pointer:coarse)").matches, mn=Math.min(screen.width,screen.height), since=c.since||d, age=daysBetween(since,d);
+    Object.assign(b,{v:typeof APP_VER==="string"?APP_VER:"", m:coarse?(mn<=700?"phone":"tablet"):"pc", s:NEED_CONNECT?"wait":LOCALMODE?"local":"drive", app:isApp()?"app":"web",
+      first:!c.since, age:!c.since?"new":age<7?"d1":age<30?"w1":age<90?"m1":"m3", ai:!!aiMode(), also:(()=>{ try{ return plansAlso().length>0; }catch(_){ return false; } })(), qb:(()=>{ try{ return qbK(); }catch(_){ return ""; } })()}); }
+  return b; }
+let ST_BUSY=false;
+async function statPing(){ if(!statOn()||AUTH_FAIL||ST_BUSY||!invCode()) return; const c=statCfg(), d=today(), ping=c.sent!==d, b=statBody(c,d,ping); if(!b) return;
+  ST_BUSY=true; try{ const r=await gwCall("stat",[b]); if(r&&r.ok===false) return;   // 창구가 받지 못함(잠시 붐빔) → 다음에 다시
+    const c2=statCfg(); if(ping){ c2.sent=d; c2.since=c2.since||d; } if(c2.p&&b.fd.some(x=>x.d===c2.p.d)) c2.p=null; if(c2.f&&b.fd.some(x=>x.d===c2.f.d)){ const sent=b.fd.find(x=>x.d===c2.f.d); c2.f.sc=Object.assign({},c2.f.sc||{}); for(const n in sent.c) c2.f.sc[n]=(c2.f.sc[n]||0)+sent.c[n]; c2.f.su=[...new Set([...(c2.f.su||[]),...sent.u])]; }
+    statSet(c2); }catch(_){} finally{ ST_BUSY=false; } }
+function statLeave(){ try{ if(!statOn()||AUTH_FAIL||!navigator.sendBeacon) return; const c=statCfg(), d=today(); if(c.sent!==d) return; const b=statBody(c,d,false); if(!b) return;   // 화면을 떠날 때: 남은 기능 횟수만 조용히
+    if(navigator.sendBeacon(PUB_GW,JSON.stringify({fn:"stat",args:[b],inv:invCode()}))){ const c2=statCfg(); if(c2.p&&b.fd.some(x=>x.d===c2.p.d)) c2.p=null; if(c2.f&&c2.f.d===d) statDone(c2,c2.f); statSet(c2); } }catch(_){} }
+function statDoor(){ try{ if(!statOn()) return; const c=statCfg(), d=today(); if(c.door===d) return; statSet({door:d}); const coarse=matchMedia("(pointer:coarse)").matches, mn=Math.min(screen.width,screen.height);
+    fetch(PUB_GW,{method:"POST",keepalive:true,body:JSON.stringify({fn:"stat",args:[{door:true,m:coarse?(mn<=700?"phone":"tablet"):"pc"}]})}).catch(()=>{}); }catch(_){} }
+setInterval(statPing,120000); document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") statLeave(); });
 function statSection(){ const on=statOn(), dnt=statDnt()&&statCfg().off==null;
   return `<section class="sheet tape c compact"><p class="label">익명 사용 통계</p>
-  <p class="sub">아침 서재를 더 낫게 고치려고, 하루에 한 번 <b>숫자만</b> 아침 서재 공개 창구로 보냅니다 — 판 번호, 휴대폰·PC, 구글/이 기기 저장, 쓴 지 얼마나 됐는지(구간), 화면·기능별 사용 횟수.</p>
-  <p class="hint">글·제목·검색어·이름·메일·기기 번호는 <b>보내지 않습니다</b>. 창구는 날짜별 합계로만 180일 남기고 지웁니다. ${dnt?"이 브라우저는 「추적 안 함」이 켜져 있어 보내지 않고 있습니다.":""}</p>
-  <div class="row" style="gap:8px;margin-top:8px"><button class="btn small ${on?"ink":""}" onclick="statSet({off:false});render();toast('익명 사용 통계를 보냅니다 — 고맙습니다')">보내기</button><button class="btn small ${on?"":"ink"}" onclick="statSet({off:true});render();toast('익명 사용 통계를 보내지 않습니다')">보내지 않기</button></div>
+  <p class="sub"><b>안심하셔도 돼요.</b> 이 통계는 <b>프로그램을 고치기 위해 접속 숫자만 보는 용도</b>예요. 쓰신 글·제목·검색어·이름·메일·기기 번호는 <b>절대 보내지 않고</b>, 몇 대의 기기가 열었는지·어떤 기능을 몇 번 썼는지 같은 숫자만 모읍니다.</p>
+  <p class="hint">누가 보냈는지 알 수 없는 날짜별 합계로만 남고, 180일이 지나면 지워집니다. 원하지 않으시면 언제든 「보내지 않기」를 누르세요 — 쓰시는 데 달라지는 것은 없어요. ${dnt?"이 브라우저는 「추적 안 함」이 켜져 있어 보내지 않고 있습니다.":""}</p>
+  <div class="row" style="gap:8px;margin-top:8px"><button class="btn small ${on?"ink":""}" onclick="statSet({off:false});render();toast('익명 통계를 보냅니다 — 고맙습니다')">보내기</button><button class="btn small ${on?"":"ink"}" onclick="statSet({off:true});render();toast('익명 통계를 보내지 않습니다')">보내지 않기</button></div>
   <p class="hint" style="margin-top:8px"><a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침 ↗</a></p></section>`; }
 
 // ───────── 관리 스튜디오(공개판만, 관리자 4gospel@gmail.com 로그인 때만) — 유튜브 스튜디오처럼 숫자를 한눈에 ─────────
@@ -272,10 +288,10 @@ async function studioLoad(ask){ STU.busy=true; STU.err=""; studioPaint();
 function stuHover(e){ const C=STU.cd, w=$("#studioview .stuwrap"), svg=w?.querySelector(".stuchart"), tip=w?.querySelector(".stutip"), g=svg?.querySelector(".stuhov"); if(!C||!g||!tip) return;
   if(!e||!C.days.length){ g.style.display="none"; tip.hidden=true; return; }
   const r=svg.getBoundingClientRect(), vx=(e.clientX-r.left)/r.width*C.W; let i=0,b=1e9; C.days.forEach((_,j)=>{ const d=Math.abs(C.X(j)-vx); if(d<b){ b=d; i=j; } });
-  const x=C.days[i], a=+x.a.dev||0, n=+x.a.new||0, px=C.X(i), [vl,d1,d2]=g.children, dt=new Date(x.d+"T00:00:00");
-  vl.setAttribute("x1",px); vl.setAttribute("x2",px); d1.setAttribute("cx",px); d1.setAttribute("cy",C.Y(a)); d2.setAttribute("cx",px); d2.setAttribute("cy",C.Y(n)); g.style.display="";
-  tip.innerHTML=`<b>${isNaN(dt)?esc(x.d):`${dt.getMonth()+1}월 ${dt.getDate()}일 (${"일월화수목금토"[dt.getDay()]})`}</b><span><i class="l1"></i>연 기기 ${a}</span><span><i class="l2"></i>새로 시작 ${n}</span>`; tip.hidden=false;
-  const k=r.width/C.W, tw=tip.offsetWidth, th=tip.offsetHeight, cx=px*k, cy=C.Y(Math.max(a,n))*k;
+  const x=C.days[i], a=+x.a.dev||0, n=+x.a.new||0, dr=+x.a.door||0, op=+x.a["f.open"]||0, px=C.X(i), [vl,d1,d2,d3]=g.children, dt=new Date(x.d+"T00:00:00");
+  vl.setAttribute("x1",px); vl.setAttribute("x2",px); d1.setAttribute("cx",px); d1.setAttribute("cy",C.Y(a)); d2.setAttribute("cx",px); d2.setAttribute("cy",C.Y(n)); if(d3){ d3.setAttribute("cx",px); d3.setAttribute("cy",C.Y(dr)); } g.style.display="";
+  tip.innerHTML=`<b>${isNaN(dt)?esc(x.d):`${dt.getMonth()+1}월 ${dt.getDate()}일 (${"일월화수목금토"[dt.getDay()]})`}</b><span><i class="l1"></i>연 기기 ${a}</span><span><i class="l2"></i>새로 시작 ${n}</span><span><i class="l3"></i>초대 문 앞 ${dr}</span>${op?`<span><i></i>앱 연 횟수 ${op}</span>`:""}`; tip.hidden=false;
+  const k=r.width/C.W, tw=tip.offsetWidth, th=tip.offsetHeight, cx=px*k, cy=C.Y(Math.max(a,n,dr))*k;
   tip.style.left=Math.max(0,Math.min(r.width-tw,cx+(cx>r.width/2?-tw-12:12)))+"px"; tip.style.top=Math.max(0,cy-th/2)+"px"; }
 function studioSum(days,key){ return days.reduce((a,x)=>a+(+x.a[key]||0),0); }
 function studioPaint(){ const ov=$("#studioview"); if(!ov) return; const D=STU.data;
@@ -286,15 +302,15 @@ function studioPaint(){ const ov=$("#studioview"); if(!ov) return; const D=STU.d
   const sum=k=>studioSum(days,k), psum=k=>studioSum(prev,k), avg=k=>days.length?Math.round(sum(k)/days.length*10)/10:0;
   const delta=(a,b)=>b?`<span class="studl ${a>=b?"up":"dn"}">${a>=b?"▲":"▼"} ${Math.abs(Math.round((a-b)/b*100))}%</span>`:"";
   const pct=(k,tot)=>{ const t=sum(tot); return t?Math.round(sum(k)/t*100):0; };
-  const kpi=[["오늘 연 기기",last.dev||0,"오늘 앱을 연 기기 수"],[`하루 평균`,avg("dev"),`${STU.days}일 하루 평균 ${delta(sum("dev"),psum("dev"))}`],["새로 시작",sum("new"),`${STU.days}일 동안 처음 ${delta(sum("new"),psum("new"))}`],["앱 설치",pct("app.app","dev")+"%","앱(홈 화면)으로 연 비율"],["구글 저장",pct("s.drive","dev")+"%","구글 드라이브에 간직하는 비율"],["휴대폰",pct("m.phone","dev")+"%","휴대폰으로 연 비율"]];
+  const kpi=[["오늘 연 기기",last.dev||0,"오늘 앱을 연 기기 수"],[`하루 평균`,avg("dev"),`${STU.days}일 하루 평균 ${delta(sum("dev"),psum("dev"))}`],["새로 시작",sum("new"),`${STU.days}일 동안 처음 ${delta(sum("new"),psum("new"))}`],["초대 문 앞",sum("door"),`${STU.days}일 · 초대 암호 창까지 온 기기(11.30부터)`],["앱 설치",pct("app.app","dev")+"%","앱(홈 화면)으로 연 비율"],["구글 저장",pct("s.drive","dev")+"%","구글 드라이브에 간직하는 비율"],["휴대폰",pct("m.phone","dev")+"%","휴대폰으로 연 비율"]];
   // 날마다 그래프(방문 기기·새 사용자)
-  const W=640,H=180,P=28, mx=Math.max(1,...days.map(x=>+x.a.dev||0)), X=i=>P+(W-P-8)*(days.length<2?0.5:i/(days.length-1)), Y=v=>H-22-(H-40)*(v/mx);
+  const W=640,H=180,P=28, mx=Math.max(1,...days.map(x=>Math.max(+x.a.dev||0,+x.a.door||0))), X=i=>P+(W-P-8)*(days.length<2?0.5:i/(days.length-1)), Y=v=>H-22-(H-40)*(v/mx);
   const line=k=>days.map((x,i)=>`${i?"L":"M"}${X(i).toFixed(1)},${Y(+x.a[k]||0).toFixed(1)}`).join("");
   const ticks=[0,Math.round(mx/2),mx].map(v=>`<line x1="${P}" x2="${W-8}" y1="${Y(v)}" y2="${Y(v)}" class="stug"/><text x="${P-6}" y="${Y(v)+4}" class="stut" text-anchor="end">${v}</text>`).join("");
   const lab=[0,Math.floor((days.length-1)/2),days.length-1].filter((v,i,a)=>a.indexOf(v)===i).map(i=>`<text x="${X(i)}" y="${H-4}" class="stut" text-anchor="middle">${+days[i].d.slice(5,7)}.${+days[i].d.slice(8,10)}</text>`).join("");
-  const chart=`<svg class="stuchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="날마다 연 기기와 새로 시작한 기기">${ticks}${lab}<path d="${line("dev")}" class="stul1"/><path d="${line("new")}" class="stul2"/>${days.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(+x.a.dev||0)}" r="${days.length>60?1.5:2.5}" class="stud1"/>`).join("")}<g class="stuhov" style="display:none"><line class="stuvl" y1="${Y(mx)}" y2="${Y(0)}"/><circle class="stuh1" r="4.5"/><circle class="stuh2" r="4"/></g></svg>`;
+  const chart=`<svg class="stuchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="날마다 연 기기·새로 시작한 기기·초대 문 앞까지 온 기기">${ticks}${lab}<path d="${line("dev")}" class="stul1"/><path d="${line("new")}" class="stul2"/><path d="${line("door")}" class="stul3"/>${days.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(+x.a.dev||0)}" r="${days.length>60?1.5:2.5}" class="stud1"/>`).join("")}<g class="stuhov" style="display:none"><line class="stuvl" y1="${Y(mx)}" y2="${Y(0)}"/><circle class="stuh1" r="4.5"/><circle class="stuh2" r="4"/><circle class="stuh3" r="3.5"/></g></svg>`;
   STU.cd={days,X,Y,W,H};
-  const FN={today:"오늘",qt:"묵상",write:"글방 글쓰기",room:"글방",diary:"일기",shelf:"책장",drawer:"서랍",settings:"설정",rt:"성경읽기표 열기",rtcheck:"읽기표 장 체크",read:"말씀 다 읽음",ai:"AI 부르기",save:"글 간직",also:"함께 읽기 더함",install:"앱 설치",guide:"묵상 길잡이(해설) 보기",listen:"해설 듣기",hymn:"찬송가·CCM 듣기",qk:"빠른 메모(＋)",bs:"성경 책장",book:"상세 매뉴얼 책 펴기",fb:"의견 보내기",donate:"후원 창 열기"};
+  const FN={today:"오늘",qt:"묵상",write:"글방 글쓰기",room:"글방",diary:"일기",shelf:"책장",drawer:"서랍",settings:"설정",rt:"성경읽기표 열기",rtcheck:"읽기표 장 체크",read:"말씀 다 읽음",ai:"AI 부르기",save:"글 간직",also:"함께 읽기 더함",install:"앱 설치",guide:"묵상 길잡이(해설) 보기",listen:"해설 듣기",hymn:"찬송가·CCM 듣기",qk:"빠른 메모(＋)",bs:"성경 책장",book:"상세 매뉴얼 책 펴기",fb:"의견 보내기",donate:"후원 창 열기",open:"앱 열기(횟수)"};
   const feats=Object.keys(FN).map(k=>({k,n:sum("f."+k),u:sum("u."+k)})).filter(x=>x.n).sort((a,b)=>b.n-a.n), fmx=Math.max(1,...feats.map(x=>x.n));
   const bars=(rows,unit)=>rows.length?rows.map(r=>`<div class="stub"><span class="stubn">${esc(r.l)}</span><span class="stubb"><i style="width:${Math.max(2,Math.round(r.v/r.mx*100))}%"></i></span><span class="stubv">${r.v.toLocaleString()}${unit||""}${r.s?`<small>${r.s}</small>`:""}</span></div>`).join(""):`<p class="hint">아직 숫자가 없습니다.</p>`;
   const grp=(pre,names)=>{ const rows=Object.entries(names).map(([k,l])=>({l,v:sum(pre+k)})).filter(r=>r.v); const m=Math.max(1,...rows.map(r=>r.v)); return bars(rows.map(r=>({...r,mx:m}))); };
@@ -303,17 +319,17 @@ function studioPaint(){ const ov=$("#studioview"); if(!ov) return; const D=STU.d
   const K=D.keys||{};
   ov.innerHTML=`<article class="newscard stucard" role="dialog" aria-modal="true" aria-label="관리 스튜디오">${head}
     <div class="stukpi">${kpi.map(([t,v,s])=>`<div class="stuk"><span>${t}</span><b>${typeof v==="number"?v.toLocaleString():v}</b><small>${s}</small></div>`).join("")}</div>
-    <section class="stus"><h4>날마다 <span class="stulg"><i class="l1"></i>연 기기 <i class="l2"></i>새로 시작</span> <small>마우스를 올리면(휴대폰은 누르면) 그날 숫자</small></h4><div class="stuwrap" onpointermove="stuHover(event)" onpointerdown="stuHover(event)" onpointerleave="stuHover()">${chart}<div class="stutip" hidden></div></div></section>
+    <section class="stus"><h4>날마다 <span class="stulg"><i class="l1"></i>연 기기 <i class="l2"></i>새로 시작 <i class="l3"></i>초대 문 앞</span> <small>마우스를 올리면(휴대폰은 눌러 보면 — 손을 떼도 남아요) 그날 숫자</small></h4><div class="stuwrap" onpointermove="stuHover(event)" onpointerdown="stuHover(event)" onpointerleave="if(event.pointerType==='mouse') stuHover()">${chart}<div class="stutip" hidden></div></div></section>
     <div class="stu2">
       <section class="stus"><h4>많이 쓰는 기능 <small>(${STU.days}일 · 횟수 / 쓴 기기 날 수)</small></h4>${bars(feats.map(f=>({l:FN[f.k],v:f.n,s:` · ${f.u}`,mx:fmx})))}</section>
-      <section class="stus"><h4>기기·저장</h4>${grp("m.",{phone:"휴대폰",tablet:"태블릿",pc:"PC"})}<hr class="dash">${grp("s.",{drive:"구글 드라이브",local:"이 기기만"})}<hr class="dash">${grp("app.",{app:"앱으로",web:"브라우저로"})}</section>
+      <section class="stus"><h4>기기·저장</h4>${grp("m.",{phone:"휴대폰",tablet:"태블릿",pc:"PC"})}<hr class="dash">${grp("s.",{drive:"구글 드라이브",local:"이 기기만",wait:"시작 고르는 중"})}<hr class="dash">${grp("app.",{app:"앱으로",web:"브라우저로"})}</section>
       <section class="stus"><h4>얼마나 써 왔나 <small>(연 날 기준)</small></h4>${grp("age.",{new:"처음",d1:"1주 안",w1:"1주~1달",m1:"1~3달",m3:"3달 넘게"})}</section>
       <section class="stus"><h4>묵상지 <small>(연 날 기준 · 2026-11-24부터)</small></h4>${grp("qb.",{su:"매일성경",ll:"생명의 삶"})}</section>
       <section class="stus"><h4>판 번호</h4>${bars(vrows.map(([l,v])=>({l:"판 "+l,v,mx:vmx})))}</section>
       <section class="stus"><h4>창구가 대신 한 일 <small>(${STU.days}일)</small></h4>${grp("gw.",{aiShared:"함께 쓰는 AI",llGuide:"생명의 삶 길잡이",suGuide:"매일성경 길잡이",dailyLL:"생명의 삶 본문",dailyBible:"매일성경 본문",searchBooks:"책 찾기",bookDetail:"책 정보",musicFind:"찬송가·CCM 찾기",feedback:"의견 보내기"})}<p class="hint" style="margin-top:8px">AI 켠 기기 날 수 ${sum("aiOn").toLocaleString()} · 함께 읽기 쓰는 기기 날 수 ${sum("alsoOn").toLocaleString()}</p></section>
       <section class="stus"><h4>창구 열쇠</h4>${[["gemini","함께 쓰는 AI(제미나이)"],["youtube","찬송가·CCM(유튜브)"],["kakao","책 찾기(카카오)"],["nl","목차·쪽수(국립중앙도서관)"],["gClient","구글 자동 잇기"]].map(([k,l])=>`<p class="stukey ${K[k]?"on":""}"><i></i>${l} <b>${K[k]?"켜짐":"꺼짐"}</b></p>`).join("")}</section>
     </div>
-    <p class="hint stufoot">모든 숫자는 기기가 하루 한 번 보낸 <b>익명 합계</b>입니다(통계를 끈 기기·「추적 안 함」 기기는 빠짐). 기능 횟수는 다음에 앱을 열 때 보내져 하루 늦게 채워집니다. 받은 시각 ${esc(bkWhen(D.at))}</p></article>`; }
+    <p class="hint stufoot">모든 숫자는 기기가 하루 한 번 보낸 <b>익명 합계</b>입니다(통계를 끈 기기·「추적 안 함」 기기는 빠짐). 기능 횟수는 쓰는 동안 2분마다·화면을 떠날 때 보내져 그날 바로 채워집니다(2026-11-30부터 — 그 앞은 다음에 열 때 하루 늦게, 다시 열지 않은 기기 몫은 빠짐). 「초대 문 앞」은 암호 창이 뜬 기기, 「시작 고르는 중」은 구글/이 기기를 아직 고르지 않은 기기입니다. 받은 시각 ${esc(bkWhen(D.at))}</p></article>`; }
 
 function aiCall(fn,args){
   if(tab==="diary") return Promise.reject(new Error("일기는 AI로 보내지 않습니다"));
@@ -1287,7 +1303,8 @@ function setGroups(){ const R=S.reminder||{}, rOn=!!(R.on&&R.clock!==false), p=S
      {k:"kakao",ic:"◫",t:"책 표지 찾기 (카카오)",st:CONF.kakao?"ok":"off",pill:CONF.kakao?"설정됨":"선택",sum:CONF.kakao?"열쇠 들어 있음":"열쇠 없음 — 해외 도서 검색만",body:kakaoSection()},
      {k:"nl",ic:"☰",t:"목차·쪽수 (국립중앙도서관)",st:CONF.nl?"ok":"off",pill:CONF.nl?"설정됨":"선택",sum:CONF.nl?"인증키 들어 있음 · 목차·쪽수 자동":"인증키 없음",body:nlSection()}]}]),
    {id:"keep",t:"기록 지키기",ic:"☁︎",acc:"var(--book)",rows:[
-     {k:"backup",ic:"☁",t:"자동 백업 · 간직된 곳",st:LOCALMODE?(fileBkOld()?"need":"ok"):GAS||SERVER?"ok":"need",pill:LOCALMODE?(fileBkOld()?"백업 받을 때":"이 기기"):"켜짐",sum:bkSum(),body:backupSection()}]}]; }
+     {k:"backup",ic:"☁",t:"자동 백업 · 간직된 곳",st:LOCALMODE?(fileBkOld()?"need":"ok"):GAS||SERVER?"ok":"need",pill:LOCALMODE?(fileBkOld()?"백업 받을 때":"이 기기"):"켜짐",sum:bkSum(),body:backupSection()},
+     {k:"stat",ic:"◔",t:"익명 사용 통계",st:statOn()?"ok":"off",pill:statOn()?"보냄":"보내지 않음",sum:"안전해요 — 프로그램 개선을 위한 접속 숫자만, 글·이름·메일은 보내지 않음",body:statSection()}]}]; }   // 통계는 설정 맨 아래(2026-11-30 팀장님 「가장 하단, 꼭 안전하다는 문구」)
 // 사용 설명서 두 권 (매뉴얼 원고 → 매뉴얼/build.py 가 웹·PDF로 만들어 manual/ 폴더에 둠). 새 창으로 열어 쓰던 화면은 그대로
 const MANUALS=[["quick","간단 매뉴얼","읽자마자 바로 써 보는 한 장 — 시작하기·하루 한 바퀴·메뉴 한눈에·단축키"],["book","상세 매뉴얼","『한 잔의 아침, 한 줄의 글』 — 책처럼 읽는 안내서. 묵상·독서·일기·글쓰기 이야기에 사용법을 한 스푼 담았습니다"]];
 // ───────── 새 소식 (공개판, 2026-10-31 팀장님): 중요한 고침은 앱을 열 때 한 번만 쉬운 말로 알림 ─────────
@@ -1565,7 +1582,17 @@ const newsMark=()=>{ try{ localStorage.setItem("seojae-open.newsSeen",NEWS[0]?.i
 const hasRecords=()=>!!(live().length||Object.keys(S.diary||{}).length||(S.books||[]).length||(S.notes||[]).length||(S.jots||[]).length);
 function manualFirst(){ if(NEED_CONNECT||AUTH_FAIL) return; let seen=""; try{ seen=localStorage.getItem("seojae-open.manualShown")||""; }catch(_){} if(seen) return;
   try{ localStorage.setItem("seojae-open.manualShown",today()); }catch(_){}
-  if(hasRecords()) return; if($("#newsview")||$("#manview")) return; if(useGet()==null) return useOpen(()=>manualOpen(true)); manualOpen(true); }
+  if(hasRecords()) return; if($("#newsview")||$("#manview")) return; if(useGet()==null) return useOpen(welcomeOpen); welcomeOpen(); }
+// 처음 오신 분 환영 창(2026-11-30 팀장님 「처음 열어보는 사람에게 웰컴 인사와 함께 매뉴얼(간단, 상세)」) — manualFirst가 기기마다 한 번, 기록이 없을 때만. 새 소식은 두 번째 여는 때부터(newsCheck)
+function welcomeOpen(){ $("#wlview")?.remove(); const ov=document.createElement("div"); ov.id="wlview"; ov.className="newsview wlview";
+  ov.innerHTML=`<article class="newscard wlcard" role="dialog" aria-modal="true" aria-labelledby="wlh"><p class="newsk">처음 오셨군요</p><h3 class="newst" id="wlh">아침 서재에 오신 것을 환영해요</h3>
+  <p class="wlsub">말씀과 책을 읽고 쓰는 아침의 다이어리예요. 매뉴얼을 먼저 펴 보시면 훨씬 쉽게 쓰실 수 있어요.</p>
+  <div class="wlbox"><div class="wlit"><span class="wlic" aria-hidden="true">❧</span><div class="wltx"><b>간단 매뉴얼</b><span>5분이면 다 읽는 한 장 — 시작하기·하루 한 바퀴·메뉴 한눈에</span><div class="wlbt"><button type="button" class="btn small" data-q>지금 읽기</button><a class="btn small ghost" href="manual/quick.pdf" target="_blank" rel="noopener" download>PDF 받기</a></div></div></div>
+  <div class="wlit"><img class="wlcv" src="book-cover.jpg" alt="" width="54" height="76" decoding="async"><div class="wltx"><b>상세 매뉴얼</b><span>『${BOOK_T}』 — 쓰는 법과 함께, 날마다 한 줄로 작가가 되어 가는 책</span><div class="wlbt"><a class="btn small" href="manual/book.html#p1" target="_blank" rel="noopener" onclick="statHit('book')">웹으로 읽기 ↗</a><a class="btn small ghost" href="manual/book.pdf" target="_blank" rel="noopener" download onclick="const ok=bookPdfAsk(event); if(ok) statHit('book'); return ok">PDF 받기</a></div></div></div></div>
+  <div class="newsacts"><button type="button" class="btn ink newsok" data-x>시작하기</button></div><p class="newsfoot">매뉴얼은 설정 맨 앞 「도움 → 사용 설명서」에서 언제든 다시 볼 수 있어요.</p></article>`;
+  document.body.appendChild(ov); const close=()=>{ ov.remove(); removeEventListener("keydown",k,true); }, k=e=>{ if(e.key==="Escape"){ e.preventDefault(); e.stopImmediatePropagation(); close(); } };
+  ov.onclick=e=>{ if(e.target.closest("[data-q]")){ close(); return manualOpen(true); } if(e.target===ov||e.target.closest("[data-x]")) close(); }; addEventListener("keydown",k,true);
+  setTimeout(()=>{ ov.querySelector(".newsok")?.focus({preventScroll:true}); const c=ov.querySelector(".newscard"); if(c) c.scrollTop=0; },50); }
 function manualOpen(first){ $("#manview")?.remove(); const ov=document.createElement("div"); ov.id="manview"; ov.className="newsview manview";
   ov.innerHTML=`<article class="newscard mancardx" role="dialog" aria-modal="true" aria-labelledby="manh"><div class="manhead"><div><p class="newsk" id="manh">${first?"처음 오셨군요":"간단 매뉴얼"}</p><h3 class="mant">아침 서재 간단 매뉴얼</h3>${first?`<p class="mansub">5분이면 다 읽어요. 닫아도 설정 → 도움 → 「사용 설명서」에서 다시 볼 수 있어요.</p>`:""}</div><button type="button" class="rtx" data-x aria-label="닫기" title="닫기 (Esc)">✕</button></div>
     <iframe class="manframe" src="manual/quick.html" title="아침 서재 간단 매뉴얼" loading="eager"></iframe>
@@ -1575,7 +1602,7 @@ function manualOpen(first){ $("#manview")?.remove(); const ov=document.createEle
   const fr=ov.querySelector(".manframe"); fr.onload=()=>{ try{ if(!/\/manual\//.test(fr.contentWindow.location.pathname)) close(); }catch(_){} };   // 매뉴얼 안 「← 아침 서재로」를 누르면 창을 닫음(앱이 창 안에 또 열리지 않게)
 }
 function newsCheck(){ if(NEED_CONNECT||AUTH_FAIL||!NEWS.length) return; const seen=newsSeen();
-  if(!seen&&!(live().length||Object.keys(S.diary||{}).length||(S.books||[]).length||(S.notes||[]).length)){ newsMark(); return manualFirst(); }   // 처음 쓰는 기기: 이미 들어 있는 기능이라 알리지 않고, 간단 매뉴얼을 엶
+  if(!seen){ newsMark(); if(!hasRecords()) manualFirst(); return; }   // 처음 여는 기기(2026-11-30 팀장님 「처음 여는 사람에게 변경 내용은 의미 없어, 두 번째부터」): 새 소식은 띄우지 않고 지금 것까지 본 것으로 — 기록이 없으면 환영 창 welcomeOpen, 다른 기기에서 쓰던 분이면 조용히
   if(seen>=NEWS[0].id) return; newsOpen(NEWS.filter(n=>n.id>seen)); }
 function newsHtml(n){ return `<p class="newsdate">${esc(n.date)}</p><h3 class="newst">${esc(n.title)}</h3><ul class="newslist">${n.items.map(([ic,t,b,h])=>`<li><span class="newsic" aria-hidden="true">${ic}</span><div><b>${esc(t)}</b><p>${esc(b)}</p>${h?`<p class="newshint">${esc(h)}</p>`:""}</div></li>`).join("")}</ul>`; }
 function newsOpen(list){ list=(list&&list.length?list:NEWS.slice(0,1)); $("#newsview")?.remove(); const ov=document.createElement("div"); ov.id="newsview"; ov.className="newsview";
@@ -9581,7 +9608,7 @@ const invNorm=s=>String(s||"").normalize("NFC").replace(/\s+/g,"").toLowerCase()
 const invCode=()=>{ try{ return localStorage.getItem(INV_KEY)||""; }catch(_){ return ""; } };
 async function invHash(s){ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(invNorm(s))); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
 async function invReady(){ try{ if(invCode()&&await invHash(invCode())===INV_HASH) return; }catch(_){ }
-  try{ splashOff(); }catch(_){}
+  try{ splashOff(); }catch(_){} statDoor();
   return new Promise(done=>{ const ov=document.createElement("div"); ov.id="invgate"; ov.className="invgate";
     ov.innerHTML=`<article class="newscard" role="dialog" aria-modal="true" aria-labelledby="invh"><p class="newsk" id="invh">아침 서재</p>
       <h2 style="margin:4px 0 10px">초대 암호를 넣어 주세요</h2>
@@ -9595,4 +9622,4 @@ async function invReady(){ try{ if(invCode()&&await invHash(invCode())===INV_HAS
       if(!ok){ msg.textContent="암호가 맞지 않습니다. 초대해 주신 분께 다시 확인해 주세요"; inp.select(); return; }
       try{ localStorage.setItem(INV_KEY,v); }catch(_){}
       ov.remove(); done(); }; }); }
-invReady().then(()=>load()).then(()=>{ ensurePlan(); ensureMs(); render(); try{ splashOff(); }catch(_){} goToStart(); setTimeout(checkUpdate,1500); setTimeout(moveWelcome,1200); setTimeout(newsCheck,1800); setTimeout(manualFirst,2200); setTimeout(streakBreakCheck,2600); setTimeout(statPing,5000); });
+invReady().then(()=>load()).then(()=>{ ensurePlan(); ensureMs(); render(); try{ splashOff(); }catch(_){} goToStart(); setTimeout(checkUpdate,1500); setTimeout(moveWelcome,1200); setTimeout(newsCheck,1800); setTimeout(manualFirst,2200); setTimeout(streakBreakCheck,2600); statHit("open"); setTimeout(statPing,5000); });
