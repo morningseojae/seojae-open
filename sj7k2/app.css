@@ -3208,3 +3208,10 @@ body.focus .wstats{display:flex!important} body.focus .wstats #wcount{display:in
 
 /* 갤럭시 크롬: 내려 당겨 새로 고침이 쓰던 화면을 다시 열지 않게 — 맨 바깥(html)에도(2026-11-30) */
 @media (max-width:700px){ html{overscroll-behavior-y:none} }
+
+/* 응원 한마디(2026-11-30) */
+.chlist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px;max-height:min(52vh,460px);overflow:auto}
+.chlist li{padding:10px 12px;border:1px solid var(--line,var(--edge));border-radius:12px;background:var(--fill,transparent)} .chlist .chm{font:12px var(--ui-font);color:var(--ink-soft)} .chlist p{margin:4px 0 0;font-size:14.5px;line-height:1.7;white-space:pre-wrap;word-break:keep-all}
+.stucheer{grid-column:1/-1}
+.dnband-cheer{border:1px solid color-mix(in srgb,var(--sepia) 30%,var(--paper));background:var(--paper);color:var(--ink);border-radius:999px;padding:7px 14px;font:600 13.5px var(--ui-font);cursor:pointer}
+.cheercard textarea{width:100%;min-height:110px} .cheercard .field{margin-top:10px}

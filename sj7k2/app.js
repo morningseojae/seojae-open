@@ -334,6 +334,7 @@ function studioPaint(){ const ov=$("#studioview"); if(!ov) return; const D=STU.d
       <section class="stus"><h4>판 번호</h4>${bars(vrows.map(([l,v])=>({l:"판 "+l,v,mx:vmx})))}</section>
       <section class="stus"><h4>창구가 대신 한 일 <small>(${STU.days}일)</small></h4>${grp("gw.",{aiShared:"함께 쓰는 AI",llGuide:"생명의 삶 길잡이",suGuide:"매일성경 길잡이",dailyLL:"생명의 삶 본문",dailyBible:"매일성경 본문",searchBooks:"책 찾기",bookDetail:"책 정보",musicFind:"찬송가·CCM 찾기",feedback:"의견 보내기",suYt:"해설 영상 찾기"})}<p class="hint" style="margin-top:8px">AI 켠 기기 날 수 ${sum("aiOn").toLocaleString()} · 함께 읽기 쓰는 기기 날 수 ${sum("alsoOn").toLocaleString()}</p></section>
       <section class="stus"><h4>창구 열쇠</h4>${[["gemini","함께 쓰는 AI(제미나이)"],["youtube","찬송가·CCM(유튜브)"],["kakao","책 찾기(카카오)"],["nl","목차·쪽수(국립중앙도서관)"],["gClient","구글 자동 잇기"]].map(([k,l])=>`<p class="stukey ${K[k]?"on":""}"><i></i>${l} <b>${K[k]?"켜짐":"꺼짐"}</b></p>`).join("")}</section>
+      <section class="stus stucheer"><h4>응원 한마디 <small>(${(D.cheers||[]).length}개 · 새것부터)</small></h4>${(D.cheers||[]).length?`<ul class="chlist">${D.cheers.slice(0,100).map(c=>`<li><span class="chm">${esc(bkWhen(c.d))}${c.n?` · ${esc(c.n)}`:""}</span><p>${esc(c.t)}</p></li>`).join("")}</ul>`:`<p class="hint">아직 받은 응원이 없습니다.</p>`}</section>
     </div>
     <p class="hint stufoot">모든 숫자는 기기가 하루 한 번 보낸 <b>익명 합계</b>입니다(통계를 끈 기기·「추적 안 함」 기기는 빠짐). 기능 횟수는 쓰는 동안 2분마다·화면을 떠날 때 보내져 그날 바로 채워집니다(2026-11-30부터 — 그 앞은 다음에 열 때 하루 늦게, 다시 열지 않은 기기 몫은 빠짐). 「다시 온 기기」는 그날 연 기기에서 처음 연 기기를 뺀 수(같은 기기는 하루 한 번)이고, 「얼마나 써 왔나」는 처음 쓴 날부터 지난 기간입니다. 「초대 문 앞」은 암호 창이 뜬 기기, 「시작 고르는 중」은 구글/이 기기를 아직 고르지 않은 기기입니다. 받은 시각 ${esc(bkWhen(D.at))}</p></article>`; }
 
@@ -1338,7 +1339,7 @@ const NEWS=[
   ["↘","고른 구절·오늘의 질문을 노트로","본문에서 고른 구절은 「노트에 ↘」로 묵상 노트의 「■ 말씀」 칸에 장절과 함께 들어가요. 「오늘의 질문」 옆 ↘를 누르면 질문도 노트에 한 줄로 남아요.",""],
   ["🔥","빠뜨린 날도, 이틀 치도","하루를 놓쳤어도 묵상 카드의 ‹로 그날에 가서 채우면 아침이 다시 이어져요. 이틀 치가 함께 나온 날에도 장마다 작은 체크칸이 붙어요. 묵상 틀(짧게·천천히·틀 없이)은 이제 모든 기기에 같아요.",""]]},
  {id:"2026-11-30y",date:"2026년 11월 30일",title:"화면은 단정하게, 글은 안전하게",items:[
-  ["📖","묵상 화면이 단정해졌어요","다른 번역(개역개정·새한글·새번역·NIV)은 장절 옆 작은 글씨로, 「주석 보기」는 「⋯ 더 보기」 안으로 옮겼어요. 「성경 책장」은 「묵상 책장」으로 이름을 바꾸고, 원고지 분량은 노트 아래에 보여 드려요.",""],
+  ["📖","묵상 화면이 단정해졌어요","다른 번역(개역개정·새한글·새번역·NIV)은 장절 옆 작은 글씨로, 「주석 보기」는 「⋯ 더 보기」 안으로 옮겼어요. 「성경 책장」은 「묵상 책장」으로 이름을 바꾸고, 성경 본문은 접힌 채로 시작해 쓰기 칸이 바로 보여요.",""],
   ["💡","들어오실 때마다 오늘의 팁","앱을 열 때마다 아침 서재를 더 잘 쓰는 팁을 하나씩 보여 드려요. 「📖 매뉴얼에서 자세히」로 그 장이 바로 열리고, 팁 창 아래 「팁 창 그만 보기」로 끌 수 있어요.",""],
   ["✓","누르지 않아도 저절로 간직","글은 쓰는 동안 저절로 간직돼요. PC에서는 Ctrl+Shift+J(맥은 ⌘⇧J)로 어디서든 빠른 메모를 열어요. 휴대폰 뒤로가기는 묵상 책장 같은 창에서도 한 단계씩 돌아가요.",""],
   ["🔒","내 글을 더 안전하게","앱이 정해 둔 곳하고만 주고받고, 함께 쓰는 컴퓨터에서 연결을 끊으면 그 기기에 남은 글까지 지워요. 남이 준 백업 파일 속 숨은 코드도 걸러요.",""]]},
@@ -1754,7 +1755,17 @@ function donateOpen(){ statHit("donate"); $("#donateview")?.remove(); const ov=d
   const close=()=>{ ov.remove(); removeEventListener("keydown",k,true); }, k=e=>{ if(e.key==="Escape"){ e.preventDefault(); e.stopImmediatePropagation(); close(); } };
   ov.onclick=e=>{ if(e.target===ov||e.target.closest("[data-x]")) close(); }; addEventListener("keydown",k,true); }
 // 설정 맨 위 후원 띠(2026-11-23 팀장님 「후원으로 운영된다는 것을 자연스럽게, 설정에서 부각해 후원 유도」) — 설정에 들어왔을 때만 보임, 앱을 열 때 띄우는 창은 만들지 않음
-function donateBand(){ return `<div class="dnband" role="note"><div class="dnband-t"><b><span class="dnband-ic" aria-hidden="true">☕</span>아침 서재는 여러분의 후원으로 운영돼요</b><span>광고 없이, 만든 사람의 정성과 여러분의 작은 마음으로 이어 가고 있어요. 후원하지 않으셔도 모든 기능을 똑같이 쓰실 수 있어요.</span></div><div class="dnband-b"><button type="button" class="dnband-go" onclick="donateOpen()">후원하기</button><button type="button" class="dnband-copy" onclick="donateCopy()">계좌 복사</button></div></div>`; }   // 부드럽게 권하는 띠 — 파스텔 하늘색 단추(2026-11-24 팀장님)
+// 응원 한마디(2026-11-30 팀장님 「후원하기 왼쪽에 응원 한마디 — 작성하면 내 메인 프로그램 실행 시 팝업, 설정 안 스튜디오에 목록」): 짧은 글 300자·이름(고르면) → 공개 창구 cheer_ (읽기는 관리 스튜디오만)
+function cheerOpen(){ $("#cheerview")?.remove(); const ov=document.createElement("div"); ov.id="cheerview"; ov.className="newsview cheerview";
+  ov.innerHTML=`<article class="newscard cheercard" role="dialog" aria-modal="true" aria-labelledby="cheerh"><p class="newsk">응원 한마디</p><h3 class="newst" id="cheerh">아침 서재에 한마디 남겨 주세요</h3><p class="mansub">쓰면서 좋았던 점, 고마운 마음, 바라는 것 — 무엇이든 짧게 남겨 주시면 큰 힘이 돼요.</p>
+    <label class="field"><span>한마디</span><textarea id="cheertx" maxlength="300" rows="4" placeholder="예: 매일 아침이 기다려져요"></textarea></label>
+    <label class="field"><span>이름 (적지 않아도 돼요)</span><input id="cheernm" maxlength="20" placeholder="예: 서울의 한 성도"></label>
+    <div class="newsacts"><button type="button" class="btn ghost" data-x>닫기</button><button type="button" class="btn ink" data-send>보내기</button></div></article>`;
+  document.body.appendChild(ov); const close=()=>{ ov.remove(); removeEventListener("keydown",k,true); }, k=e=>{ if(e.key==="Escape"){ e.preventDefault(); e.stopImmediatePropagation(); close(); } };
+  ov.onclick=async e=>{ const sb=e.target.closest("[data-send]"); if(sb){ const t=$("#cheertx").value.trim(), n=$("#cheernm").value.trim(); if(t.length<2) return toast("한마디를 적어 주세요"); sb.disabled=true; sb.textContent="보내는 중…";
+      try{ await gwCall("cheer",[{text:t,name:n,dev:devId()}]); close(); toast("고맙습니다 — 응원이 전해졌어요"); }catch(err){ sb.disabled=false; sb.textContent="보내기"; toast(err.message); } return; }
+    if(e.target===ov||e.target.closest("[data-x]")) close(); }; addEventListener("keydown",k,true); setTimeout(()=>$("#cheertx")?.focus(),60); }
+function donateBand(){ return `<div class="dnband" role="note"><div class="dnband-t"><b><span class="dnband-ic" aria-hidden="true">☕</span>아침 서재는 여러분의 후원과 응원으로 운영돼요</b><span>광고 없이, 만든 사람의 정성과 여러분의 작은 마음으로 이어 가고 있어요. 후원하지 않으셔도 모든 기능을 똑같이 쓰실 수 있어요.</span></div><div class="dnband-b"><button type="button" class="dnband-cheer" onclick="cheerOpen()">응원 한마디</button><button type="button" class="dnband-go" onclick="donateOpen()">후원하기</button><button type="button" class="dnband-copy" onclick="donateCopy()">계좌 복사</button></div></div>`; }   // 부드럽게 권하는 띠 — 파스텔 하늘색 단추(2026-11-24 팀장님)
 function donateSection(){ return `<section class="sheet tape c compact"><p class="label">후원하기</p><p class="sub">아침 서재는 광고 없이 <b>만든 사람의 정성과 여러분의 후원으로 운영돼요</b>. 후원하지 않으셔도 모든 기능을 똑같이 쓰실 수 있고, 보내 주신 마음은 서버·AI 비용과 새 기능에 씁니다. 원하실 때, 원하시는 만큼이면 충분해요.</p>
   <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn small ink" onclick="donateOpen()">☕ 후원하기</button><button class="btn small ghost" onclick="donateCopy()">계좌번호 복사</button></div>
   <p class="hint">${esc(DONATE.bank)} ${esc(DONATE.acct)} · 예금주 ${esc(DONATE.name)}</p></section>`; }
@@ -2059,8 +2070,9 @@ addEventListener("resize",()=>{ const p=$("#sunpanel"); if(!p) return; const w=s
   if(innerWidth-w<640){ sunClose(); toast("창이 좁아져 해설 창을 닫았습니다 — 「묵상 길잡이(해설)」를 누르면 카드 아래에 펼쳐집니다"); }
   else if(w!==NSIDE){ NSIDE=w; p.style.width=w+"px"; sideGapPaint(); } });
 // 휴대폰은 처음엔 접힘(쓸 종이가 먼저 보이게) — 한 번 펼치면 그 뒤로는 기억
-const suOpen=()=>{ try{ const v=localStorage.getItem("seojae-open.suOpen"); return v==null?innerWidth>700:v!=="0"; }catch(_){ return innerWidth>700; } };
-function suToggle(){ try{ localStorage.setItem("seojae-open.suOpen",suOpen()?"0":"1"); }catch(_){} paintSu(); }
+let SU_OPEN=false;   // 묵상에 들어올 때마다 성경 본문은 접힌 채로 시작(2026-11-30 팀장님 「기본적으로 접힌 상태」) — 그 자리에서 펴고 접기는 그대로
+const suOpen=()=>SU_OPEN;
+function suToggle(){ SU_OPEN=!SU_OPEN; paintSu(); }
 // 「이 본문으로 쓰기」(2026-11-23 실제 사용자 점검: 이미 쓴 묵상이 열려 있으면 그 글의 본문·제목을 덮던 것) — 다른 본문으로 쓴 글이 열려 있으면 새 묵상으로 열고, 넣은 뒤 쓰는 칸으로 내려감
 function suUse(){ const P=suPassage(SU); if(!P) return; const W=editId?S.writings.find(x=>x.id===editId):null, cur=($("#wpassage")?.value||"").trim();
   if(W&&!wEmpty(W)&&cur&&cur!==P.label){ go("write",{new:true,track:"bible",type:"묵상"}); return setTimeout(()=>suUseFill(P,true),120); }
@@ -2699,7 +2711,7 @@ addEventListener("popstate",e=>{ const st=e.state, ov=sjOverlay();
   if(Date.now()-BACK_WARN<2500){ history.back(); return; }   // 한 번 더 → 앱을 나감
   BACK_WARN=Date.now(); toast("뒤로 한 번 더 누르면 앱을 나갑니다"); try{ history.pushState(SJ_CUR||{sj:++SJ,tab,o:{}},""); }catch(_){} });
 let TRACK_PICK=false;   // 메뉴(묵상/글쓰기)로 갈래를 정해 들어왔는가
-function goInner(t,o){ TRACK_PICK=!!o.track; if(editId&&FRESH[editId]!=null&&o.edit!==editId) dropFresh(editId); if(SCRIV_EDIT){ if($("#scta")) scrivAuto(true); SCRIV_EDIT=null; } if(NEW_BUILD&&t!=="write") setTimeout(tryReload,800); if(RF){ RF=null; $("#rfcard")?.remove(); } if(t!=="write"){ if(AI_MODE!=="research") aiClose(); keepAwake(false); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }   // 미뤄 둔 새 버전은 글 화면을 나갈 때 · 다듬기 상자·AI 창 닫기
+function goInner(t,o){ if(t==="write"&&tab!=="write") SU_OPEN=false; TRACK_PICK=!!o.track; if(editId&&FRESH[editId]!=null&&o.edit!==editId) dropFresh(editId); if(SCRIV_EDIT){ if($("#scta")) scrivAuto(true); SCRIV_EDIT=null; } if(NEW_BUILD&&t!=="write") setTimeout(tryReload,800); if(RF){ RF=null; $("#rfcard")?.remove(); } if(t!=="write"){ if(AI_MODE!=="research") aiClose(); keepAwake(false); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }   // 미뤄 둔 새 버전은 글 화면을 나갈 때 · 다듬기 상자·AI 창 닫기
   if(t==="write"&&!o.edit&&!o.fromNote&&!o.fromWriting&&!o.new){   // 쓰기로 들어오면 오늘 쓴 글이 있을 때 그 글을 이어서 (묵상 먼저). 새로 쓰려면 「새 글」
     const tr=o.track||track, ws=live().filter(w=>w.date===(o.date||today())&&w.track===tr); const w=ws.find(x=>x.type==="묵상")||ws[0]; if(w){ o=Object.assign({},o,{edit:w.id}); } }
   { const ew=o.edit&&S.writings.find(x=>x.id===o.edit); if(ew&&ew.trashed){ t="drawer"; o={sub:"trash"}; setTimeout(()=>toast("휴지통에 있는 글입니다. 「되살리기」를 누른 뒤 열 수 있습니다"),100); } }
@@ -4769,7 +4781,7 @@ function tplPaint(){ const b=$("#wbody"); if(!b) return; const on=tplIn(b.value)
 function tplRemove(){ const b=$("#wbody"); if(!b) return; const tl=tplLineSet(), out=b.value.split("\n").filter(l=>!tl.has(l.trim())&&!tplish(l,tl)).join("\n").replace(/\n{3,}/g,"\n\n").replace(/^\s*\n/,"").replace(/\s+$/,""), kept=!!out.trim();
   tInsert(b,kept?out+"\n":"",0,b.value.length); if(!kept){ b.selectionStart=b.selectionEnd=0; } tplPaint(); toast(`틀을 뺐습니다${kept?" — 쓴 글은 그대로입니다":""} (${undoHint()})`); }
 function qtModeHtml(){ const m=qtMode(), L=[["short","짧게","바쁜 날 네 칸 — 말씀·하나님·응답·기도. 한 칸만 써도 오늘 묵상이에요"],["slow","천천히","여유 있는 날 일곱 칸 — 본문·관찰·하나님·깨달음·적용·기도·나눔 씨앗"],["none","틀 없이","빈 종이로 시작해요 — 필요하면 「틀 넣기」로 언제든"]], cur=(L.find(x=>x[0]===m)||L[0])[1];   // 지금 틀 하나만 보이고 고를 때 펼침(2026-11-30 팀장님 「제목과 글쓰기 사이에 버튼이 너무 많아」)
-  return `<details class="tgrp qttplsel"><summary class="btn small" title="묵상 틀 고르기">틀: ${cur} ▾</summary><div class="tgmenu" role="group" aria-label="묵상 틀">${L.map(([k,n,d])=>`<button type="button" class="qtopt ${m===k?"on":""}" aria-pressed="${m===k}" onclick="tgClose();qtModeSet('${k}')"><b>${n}</b><small>${d}</small></button>`).join("")}<p class="hint" style="margin:2px 0 0">응답은 내 힘으로 해낼 숙제가 아니라, 받은 은혜에 드리는 작은 응답이에요. 틀을 바꿔도 쓴 글은 비슷한 칸으로 옮겨 드려요.</p></div></details>`; }
+  return `<details class="tgrp qttplsel"><summary class="btn small" title="묵상 틀 고르기">${cur==="틀 없이"?cur:"틀: "+cur} ▾</summary><div class="tgmenu" role="group" aria-label="묵상 틀">${L.map(([k,n,d])=>`<button type="button" class="qtopt ${m===k?"on":""}" aria-pressed="${m===k}" onclick="tgClose();qtModeSet('${k}')"><b>${n}</b><small>${d}</small></button>`).join("")}<p class="hint" style="margin:2px 0 0">응답은 내 힘으로 해낼 숙제가 아니라, 받은 은혜에 드리는 작은 응답이에요. 틀을 바꿔도 쓴 글은 비슷한 칸으로 옮겨 드려요.</p></div></details>`; }
 // 틀 바꾸기(2026-11-23 팀장님 「틀을 골라도 변화가 없다」): 끝이 잘린 틀 제목 줄도 틀로 보고, 쓴 글은 비슷한 칸 밑으로 옮겨 틀만 바꿈
 const QT_SLOT=h=>/씨앗/.test(h)?"seed":/본문|말씀/.test(h)?"word":/관찰/.test(h)?"obs":/깨달음|해석/.test(h)?"insight":/하나님/.test(h)?"god":/적용|응답/.test(h)?"resp":/기도/.test(h)?"pray":"other";
 const QT_TO={short:{word:"word",obs:"word",god:"god",insight:"god",resp:"resp",pray:"pray",seed:"pray"},slow:{word:"word",obs:"obs",god:"god",insight:"insight",resp:"resp",pray:"pray",seed:"seed"}};
@@ -4789,7 +4801,7 @@ function qtModeSet(k){ if(qtMode()===k) return; const b=$("#wbody"); try{ localS
       histMark?.(b,"틀 바꾸기"); tInsert(b,r.text.trim()?r.text:"",0,b.value.length); const nl=b.value.indexOf("\n"); try{ b.setSelectionRange(nl+1,nl+1); }catch(_){} msg=r.own?" · 쓴 글은 그대로(⌘Z로 되돌리기)":""; }
     else msg=" · 이 글은 그대로, 다음 새 묵상부터"; }
   else if(b&&k!=="none"){ const nt=typeTpl("bible","묵상"); tInsert(b,nt,0,b.value.length); b.selectionStart=b.selectionEnd=nt.indexOf("\n")+1; }
-  { const nm={slow:"천천히",none:"틀 없이"}[k]||"짧게"; document.querySelectorAll(".qttplsel .qtopt").forEach(x=>{ const on=x.querySelector("b")?.textContent===nm; x.classList.toggle("on",on); x.setAttribute("aria-pressed",on); }); const sm=$(".qttplsel summary"); if(sm) sm.textContent=`틀: ${nm} ▾`; } tplPaint();
+  { const nm={slow:"천천히",none:"틀 없이"}[k]||"짧게"; document.querySelectorAll(".qttplsel .qtopt").forEach(x=>{ const on=x.querySelector("b")?.textContent===nm; x.classList.toggle("on",on); x.setAttribute("aria-pressed",on); }); const sm=$(".qttplsel summary"); if(sm) sm.textContent=`${nm==="틀 없이"?nm:"틀: "+nm} ▾`; } tplPaint();
   toast((k==="none"?"틀 없이 — 빈 종이로":k==="slow"?"천천히 묵상 — 일곱 칸 틀":"짧게 묵상 — 네 칸 틀 (말씀·하나님·응답·기도)")+msg); }
 function tplToggle(){ const b=$("#wbody"); if(!b) return; if(tplIn(b.value)) tplRemove(); else { insertTemplate(); tplPaint(); } }
 function insertNote(id){ const n=S.notes.find(x=>x.id===id), b=$("#wbody"); const txt=`「${n.text}」 (${noteSrc(n)})\n`; tInsert(b,txt); }
