@@ -3164,8 +3164,12 @@ html.use-nowriter #wcount{display:none!important}
 .mp-szbar button{padding:3px 9px;border-radius:999px;border:1px solid var(--line,var(--edge));background:transparent;color:var(--ink);font:12px var(--ui-font);cursor:pointer} .mp-szbar button.on{background:var(--accent-soft,color-mix(in srgb,var(--sepia) 16%,var(--paper)));border-color:var(--sepia)}
 
 /* 원고지 분량·AI 도움 줄 — 노트 바깥 아래(2026-11-30) */
-.wstats{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin:8px 6px 0;font:12.5px/1.5 var(--ui-font);color:var(--ink-soft)} .wstats:empty{display:none}
+.wstats{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin:8px 6px 0;font:12.5px/1.5 var(--ui-font);color:var(--ink-soft)}
 .wstats #wcount:empty{display:none}
 
 /* 해설 영상(#mplayer.suyt): 영상과 크기 고르기만 — 재생 단추·찬송가|CCM·CCM 갈래와 목록·유튜브 앱 단추는 숨김(2026-11-30) */
 #mplayer.suyt .mp-ctl,#mplayer.suyt .mpkind,#mplayer.suyt .mp-ccm,#mplayer.suyt .ccmtabs,#mplayer.suyt .mp-ytapp,#mplayer.suyt .mp-lt,#mplayer.suyt .mp-note,#mplayer.suyt [data-list]{display:none!important}
+
+/* 2026-11-30 사용자 팀 점검 반영 */
+body.focus .wstats{display:flex!important} body.focus .wstats #wcount{display:inline!important}
+.qone .btn+.btn{margin-left:2px}
