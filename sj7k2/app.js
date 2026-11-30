@@ -14,6 +14,7 @@ const ICO=(()=>{ const w=d=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="t
   audio:w("M4.2 14.2v-2.4a7.8 7.8 0 0 1 15.6 0v2.4M4.2 14.2h3v6H5.2a1 1 0 0 1-1-1v-5zM19.8 14.2h-3v6h2a1 1 0 0 0 1-1v-5z"),
   search:w("M10.4 10.4m-5.8 0a5.8 5.8 0 1 0 11.6 0a5.8 5.8 0 1 0-11.6 0M14.8 14.8l5.4 5.4"),
   trash:w("M5 7h14M9.2 7V4.3h5.6V7M7 7l1 13h8l1-13"),
+  video:w("M3.8 6.2h16.4v11.6H3.8zM10.2 9.4v5.2l4.4-2.6z"),
   seed:w("M12 20.5V12M12 12c0-4 2.5-6.5 7-6.5-.2 4.2-2.7 6.5-7 6.5zM12 14.5c0-3-2-5-5.5-5 .2 3.4 2.3 5 5.5 5z"),
   cal:w("M4.5 6.5h15v13.5h-15zM4.5 10.5h15M8.5 3.8v4M15.5 3.8v4M8 14h2M12 14h2M16 14h2M8 17h2M12 17h2")
 }; })();
@@ -1339,7 +1340,7 @@ const NEWS=[
  {id:"2026-11-30y",date:"2026년 11월 30일",title:"화면은 단정하게, 글은 안전하게",items:[
   ["📖","묵상 화면이 단정해졌어요","다른 번역(개역개정·새한글·새번역·NIV)은 장절 옆 작은 글씨로, 「주석 보기」는 「⋯ 더 보기」 안으로 옮겼어요. 「성경 책장」은 「묵상 책장」으로 이름을 바꾸고, 원고지 분량은 노트 아래에 보여 드려요.",""],
   ["💡","들어오실 때마다 오늘의 팁","앱을 열 때마다 아침 서재를 더 잘 쓰는 팁을 하나씩 보여 드려요. 「📖 매뉴얼에서 자세히」로 그 장이 바로 열리고, 팁 창 아래 「팁 창 그만 보기」로 끌 수 있어요.",""],
-  ["✓","누르지 않아도 저절로 간직","글은 쓰는 동안 저절로 간직돼요. PC에서는 Ctrl+Shift+J(맥은 ⌘⇧J)로 어디서든 빠른 메모를 열어요.",""],
+  ["✓","누르지 않아도 저절로 간직","글은 쓰는 동안 저절로 간직돼요. PC에서는 Ctrl+Shift+J(맥은 ⌘⇧J)로 어디서든 빠른 메모를 열어요. 휴대폰 뒤로가기는 묵상 책장 같은 창에서도 한 단계씩 돌아가요.",""],
   ["🔒","내 글을 더 안전하게","앱이 정해 둔 곳하고만 주고받고, 함께 쓰는 컴퓨터에서 연결을 끊으면 그 기기에 남은 글까지 지워요. 남이 준 백업 파일 속 숨은 코드도 걸러요.",""]]},
  {id:"2026-11-27",date:"2026년 11월 27일",title:"이틀 치인 날을 알려 드려요",items:[
   ["📖","「이틀 치」 표시","성경 통독에서 기간(1년 등)을 골라 읽기표를 다시 나누면, 몇 날은 이틀 치가 함께 나와요. 이제 그날은 「오늘의 말씀」에 「이틀 치」 표시가 붙고, 「7일 치」·「8일 치」로 줄을 나눠 보여 드려요. 밀린 분량이 아니에요.",""],
@@ -1919,7 +1920,7 @@ function qtBookSection(){ const k=qbK(); return `<p class="sub" style="margin:0 
   <div class="qbpick">${Object.entries(QB).map(([kk,q])=>`<button type="button" class="plancard ${k===kk?"on":""}" aria-pressed="${k===kk}" onclick="qbSet('${kk}');if(tab==='settings')render()"><div class="pc-head"><b>${kk==="su"?"📘":"🌿"} ${esc(q.n)}</b><span class="muted">${esc(q.org)}</span>${k===kk?`<span class="stamp ok" style="margin-left:auto">지금 쓰는 묵상지</span>`:""}</div><div class="pc-how">${kk==="su"?"오늘 본문·제목·찬송가 · 해설 보기·해설 듣기를 앱 안에서":"오늘 본문·제목·찬송가 · 아침 서재가 정리한 묵상 길잡이(새벽 3시) · 두란노 해설은 링크로"}</div></button>`).join("")}</div>`; }
 function qbMenu(ev){ const r=ev.currentTarget.getBoundingClientRect(); ctxOpen(r.left,r.bottom+4,"묵상지 고르기",Object.entries(QB).map(([k,q])=>({t:(qbK()===k?"✓ ":"")+q.n+" · "+q.org,ic:k==="su"?"📘":"🌿",fn:()=>qbSet(k)})),isTouch()&&innerWidth<=700,"고른 묵상지의 오늘 본문·제목·찬송가가 이 칸에 옵니다"); }
 // 생명의 삶: 해설·영상은 두란노 구독자 화면으로 (앱 안에 넣지 않음 — 로그인이 필요한 유료 저작물)
-function llLinks(date){ return `<button class="btn small ghost" id="subtn" onclick="suNoteToggle()" title="그날 생명의 삶 본문(장절)에 맞춰 아침 서재에서 새벽 3시에 정리해 둔 묵상 길잡이를 봅니다 — 두란노 「생명의 삶」이 제공한 해설이 아닙니다 — 컴퓨터에서는 오른쪽 창으로, 휴대폰에서는 카드 아래에">${ICO.book}${$("#sunpanel")?"길잡이 창 닫기":"묵상 길잡이(해설)"}</button><button class="btn small ghost" id="suytbtn" onclick="suYtPlay()" title="CGN이 유튜브에 올린 그날 생명의 삶 큐티 해설 영상을 앱 안 작은 재생기로 봅니다">🎬 해설 영상</button>`; }
+function llLinks(date){ return `<button class="btn small ghost" id="subtn" onclick="suNoteToggle()" title="그날 생명의 삶 본문(장절)에 맞춰 아침 서재에서 새벽 3시에 정리해 둔 묵상 길잡이를 봅니다 — 두란노 「생명의 삶」이 제공한 해설이 아닙니다 — 컴퓨터에서는 오른쪽 창으로, 휴대폰에서는 카드 아래에">${ICO.book}${$("#sunpanel")?"길잡이 창 닫기":"묵상 길잡이(해설)"}</button><button class="btn small ghost" id="suytbtn" onclick="suYtPlay()" title="CGN이 유튜브에 올린 그날 생명의 삶 큐티 해설 영상을 앱 안 작은 재생기로 봅니다">${ICO.video}해설 영상</button>`; }
 // ───────── 이달의 표지 (2026-11-23 팀장님 「생명의 삶·매일성경처럼 매월 계절과 본문 분위기의 표지 — 월별 다짐이 새로워지게」, 북디자이너·UI 디자이너 검토) ─────────
 // 묵상 화면 본문 카드 위 띠 하나와 카드 왼쪽 선만 그 달 색(--mo, [data-mo]) — 전역 색·단추·본문·쓰기 종이는 그대로. 카드 날짜의 달을 따름(‹ ›로 지난달이면 지난달 호).
 // 계절과 한 마디는 직접 지은 말(묵상지 표지·문구를 따라 하지 않음), 무늬는 선 그림 SVG. 절기(사순절·고난 주간·부활·대림·성탄)에는 무늬만 바꿈. 그달 처음 열 때 한 번 크게, 접기는 이 기기에.
@@ -2092,7 +2093,7 @@ async function paintSu(){
   box.innerHTML=`${nav}
     <div class="sut">${SU.title?`<b class="sutt">${esc(SU.title)}</b>`:""}<span class="supl">${esc(P.label)}</span><span class="suver" role="group" aria-label="다른 번역으로 열기 (새 창)"><a class="verlink" href="${esc(suOfficial(P,"NKRV"))}" target="_blank" rel="noopener" onclick="return popBible(this.href)" title="개역개정은 저작권 때문에 앱 안에 넣을 수 없어 대한성서공회 사이트에서 같은 구절을 엽니다">개역개정</a><a class="verlink" href="${esc(suOfficial(P,"NKT"))}" target="_blank" rel="noopener" onclick="return popBible(this.href)">새한글</a><a class="verlink" href="${esc(suOfficial(P,"RNKSV"))}" target="_blank" rel="noopener" onclick="return popBible(this.href)">새번역</a><a class="verlink" href="${esc(suNiv(P))}" target="_blank" rel="noopener" onclick="return popBible(this.href)">NIV</a><button type="button" class="suverpip pconly" onclick="pipBible()" title="오늘 본문(개역한글·영어)을 다른 창보다 늘 위에 떠 있는 작은 창으로 띄웁니다 (크롬·엣지)">작은 창</button></span>${SU.sched?`<small class="muted" title="두란노 공지의 월별 본문표로 미리 보는 본문입니다 — 제목·찬송가는 그날 아침에 나옵니다">미리 보기</small>`:""}</div>${SU.hymn?`<div class="suhymn" id="hymnbox">${hymnInner()}</div>`:""}
     <div class="links">
-      ${SU.src==="ll"?llLinks(date):`<button class="btn small ghost" id="subtn" onclick="suNoteToggle()" title="그날 매일성경 본문(장절)에 맞춰 아침 서재에서 새벽 3시에 정리해 둔 묵상 길잡이를 봅니다 — 컴퓨터에서는 오른쪽 창으로, 휴대폰에서는 카드 아래에">${ICO.book}${$("#sunpanel")?"길잡이 창 닫기":"묵상 길잡이(해설)"}</button><button class="btn small ghost" id="suytbtn" onclick="suYtPlay()" title="성서유니온이 유튜브에 올린 그날 매일성경 오디오 해설(본문 낭독과 해설)을 앱 안 작은 재생기로 듣습니다">🎧 해설 듣기</button>`}</div>
+      ${SU.src==="ll"?llLinks(date):`<button class="btn small ghost" id="subtn" onclick="suNoteToggle()" title="그날 매일성경 본문(장절)에 맞춰 아침 서재에서 새벽 3시에 정리해 둔 묵상 길잡이를 봅니다 — 컴퓨터에서는 오른쪽 창으로, 휴대폰에서는 카드 아래에">${ICO.book}${$("#sunpanel")?"길잡이 창 닫기":"묵상 길잡이(해설)"}</button><button class="btn small ghost" id="suytbtn" onclick="suYtPlay()" title="성서유니온이 유튜브에 올린 그날 매일성경 오디오 해설(본문 낭독과 해설)을 앱 안 작은 재생기로 듣습니다">${ICO.audio}해설 듣기</button>`}</div>
     ${qtQHtml()}
     <div id="sunote"></div>
     ${open?`<div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap"><span class="muted" style="font-size:12.5px">보기</span><span class="pills">${SU_VIEWS.map(([k,n,tip])=>`<button class="pill ${suView()===k?"on":""}" style="padding:3px 10px;font-size:13px" data-tip="${tip}" onclick="lookSet('suview','${k}');paintSuText()">${n}</button>`).join("")}</span><span class="spacer"></span><span class="row" style="gap:4px" title="매일성경 글자 크기 (이 기기만)"><button class="fsbtn" onclick="suFont(-1)">가−</button><button class="fsbtn" onclick="suFont(1)">가＋</button></span><button class="fsbtn" onclick="lookSet('sutall',applyLook().sutall?'':1);paintSuText()" title="본문 칸을 다 펼쳐 스크롤 없이 봅니다">${applyLook().sutall?"칸 줄이기":"다 펼치기"}</button><button class="fsbtn sufold" onclick="suToggle()" title="성경 본문 칸을 완전히 접습니다 (이 기기에 기억)">접기 ▴</button></div>
@@ -2607,6 +2608,9 @@ function sjRoot(){ if(history.state&&(history.state.sj||history.state.sjRoot)) r
 function qkFab(){ let b=$("#qkfab"); if(!b){ b=document.createElement("button"); b.id="qkfab"; b.className="qkfab"; b.type="button"; b.setAttribute("aria-label","빠른 메모 · AI"); b.title="빠른 메모 — 떠오른 한 줄을 바로 끄적여 둡니다 · AI에게 묻기";
     b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>`; b.onclick=qkOpen; document.body.appendChild(b); }
   b.hidden=tab==="write"||tab==="settings"||tab==="diary"; }   // 일기는 쪽 가장자리를 눌러 넘기므로 가리지 않게
+// 아이폰: 키보드가 올라오면 빠른 메모 판도 키보드 위로(2026-11-30 갤럭시·아이폰 동작 점검 — 「끄적여 두기」 단추가 키보드에 가리던 것)
+function qkFitKb(){ const d=$("#qksheet"), vv=window.visualViewport; if(!d||!vv) return; const gap=Math.max(0,innerHeight-vv.height-vv.offsetTop); d.style.bottom=gap+"px"; d.style.top="auto"; d.style.height=vv.height+"px"; }
+try{ window.visualViewport?.addEventListener("resize",qkFitKb); window.visualViewport?.addEventListener("scroll",qkFitKb); }catch(_){}
 function qkOpen(){ if($("#qksheet")) return qkClose(); statHit("qk");
   const ic=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
   const d=document.createElement("div"); d.id="qksheet"; d.className="qksheet";
@@ -2669,6 +2673,12 @@ useApply();
   addEventListener("resize",h); addEventListener("load",h); setTimeout(h,300);
   document.addEventListener("focusin",()=>{ if(mq.matches&&typing()&&scrollY>70) document.documentElement.classList.add("hdr-hide"); });
 })();
+// 뒤로 갈 자리는 사람이 누르는 순간에 남김(2026-11-30 팀장님 「묵상 책장 → 표지 → 목록에서 뒤로가기를 두 번 누르면 앱이 꺼져」):
+//  안드로이드 크롬은 누르지 않고 만든 기록 칸(뒤로가기 처리 안에서 다시 넣던 pushState)을 뒤로가기 때 건너뛰어 앱을 나감 → 창을 여는 누름 바로 뒤에 칸을 하나 남기고(OV_N),
+//  뒤로가기는 그 칸을 쓰며 한 단계씩 닫음. 창을 ✕로 닫아 남은 칸은 다음 뒤로가기 때 조용히 건너뜀. 묵상 책장은 표지·목록마다 칸을 하나씩 더함(ovPush)
+let OV_N=0;
+function ovPush(){ try{ history.pushState({...(SJ_CUR||{sj:++SJ,tab,o:{}}),ov:Date.now()},""); OV_N++; }catch(_){} }
+["click","keyup"].forEach(ev=>addEventListener(ev,()=>setTimeout(()=>{ try{ if(OV_N===0&&sjOverlay()) ovPush(); }catch(_){} },0),true));
 function sjOverlay(){ const b=document.body.classList;
   if(document.querySelector(".askview,.newsview,#vspop,#tippop,#dictpop,#rfcard,#sugcard,#qksheet")) return "esc";
   if($("#bsview")) return "bs";
@@ -2681,7 +2691,8 @@ function sjCloseOverlay(k){
   document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true}));   // 창마다 Esc 로 닫히는 길을 그대로
   setTimeout(()=>{ if(top&&top.isConnected&&top.matches(".newsview,#vspop,#tippop,#dictpop,#qksheet")) top.remove(); },60); }
 addEventListener("popstate",e=>{ const st=e.state, ov=sjOverlay();
-  if(ov){ sjCloseOverlay(ov); try{ history.pushState(SJ_CUR||{sj:++SJ,tab,o:{}},""); }catch(_){} return; }   // 창만 닫고 제자리(기록 칸을 되돌려 놓음)
+  if(ov){ sjCloseOverlay(ov); if(OV_N>0) OV_N--; else { try{ history.pushState(SJ_CUR||{sj:++SJ,tab,o:{}},""); }catch(_){} } return; }   // 창만 한 단계 닫고 제자리(누를 때 남긴 칸을 씀)
+  if(OV_N>0){ OV_N--; history.back(); return; }   // ✕로 닫아 남은 칸은 건너뜀
   if(st&&st.sj){ BACKNAV=true; try{ if(st.tab==="room"&&st.o&&st.o.st) stOpen(st.o.st); else go(st.tab,st.o||{}); }finally{ BACKNAV=false; } SJ_CUR=st; return; }
   // 맨 처음 칸까지 왔을 때
   if(tab!=="today"){ BACKNAV=true; try{ go("today"); }finally{ BACKNAV=false; } const s2={sj:++SJ,tab:"today",o:{}}; try{ history.pushState(s2,""); SJ_CUR=s2; }catch(_){} return; }
@@ -7985,18 +7996,19 @@ function bsClick(e){ const t=e.target;
   if(t.closest("[data-list]")){ BS_LIST=!BS_LIST; try{ localStorage.setItem("seojae-open.bsList",BS_LIST?"1":"0"); }catch(_){} const i=BS?.i; bsOpen(); return; }
   const sp=t.closest(".bsp,.bsli"); if(sp&&BS?.view==="shelf") return bsCover(+sp.dataset.i,sp);
   if(t.closest("[data-seed]")) return bsSeed();
-  if(t.closest("[data-back]")) return bsBack();
+  if(t.closest("[data-back]")) return bsNavBack();
   const en=t.closest("[data-w]"); if(en){ const id=en.dataset.w; bsClose(); go("write",{edit:id}); return; }
   const jp=t.closest("[data-jump]"); if(jp){ bsJump(jp.dataset.jump); return; }
   const od=t.closest("[data-ord]"); if(od){ BS_ORD=od.dataset.ord==="ch"?"ch":"date"; try{ localStorage.setItem("seojae-open.bsOrd",BS_ORD); }catch(_){} bsPaintPage(); return; }
   const ch=t.closest("[data-ch]"); if(ch){ BS.ch=BS.ch===+ch.dataset.ch?0:+ch.dataset.ch; bsPaintPage(); return; }
   if(t.closest(".bsleaf")&&BS?.view==="cover") return bsOpenBook();
-  if(t.closest("[data-shut]")) return bsBack(); }
-function bsKey(e){ if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); return bsBack(); }
+  if(t.closest("[data-shut]")) return bsNavBack(); }
+function bsKey(e){ if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); return bsNavBack(); }
   if(BS?.view!=="shelf") { if((e.key==="Enter"||e.key===" ")&&BS?.view==="cover"&&e.target.closest?.(".bsleaf")){ e.preventDefault(); bsOpenBook(); } return; }
   const L=[...document.querySelectorAll("#bsview .bsp,#bsview .bsli")], k=L.indexOf(document.activeElement); if(k<0) return;
   const step={ArrowRight:1,ArrowLeft:-1,ArrowDown:BS_LIST?1:8,ArrowUp:BS_LIST?-1:-8,Home:-99,End:99}[e.key]; if(step==null) return;
   e.preventDefault(); L[Math.max(0,Math.min(L.length-1,k+step))].focus(); }
+function bsNavBack(){ if(OV_N>0) history.back(); else bsBack(); }   // 화면 안 「뒤로」·Esc도 기록 칸을 함께 씀
 function bsBack(){ if(!BS) return; if(BS.busy) bsFinish(); if(BS.view==="open") return bsShut(); if(BS.view==="cover") return bsReturn(); bsClose(); }
 // 움직이는 중에 다시 누르면 기다리지 않고 끝 모습으로
 function bsWait(ms,fn){ const ov=$("#bsview"); BS.busy=fn; clearTimeout(BS.t); BS.t=setTimeout(()=>{ if(BS&&BS.busy===fn){ BS.busy=null; fn(); } },bsRM()?0:ms); }
@@ -8049,7 +8061,7 @@ function bsBackFoot(d){ if(!d.S.length&&!d.E.length) return ""; const yy=x=>x.sl
     <p class="bsbackft-w">이 책에서 쓴 글 ${d.E.length}편 · 약 ${d.len.toLocaleString()}자</p></div>`; }
 // 1. 책등 → 표지: 책이 선반에서 살짝 들린 뒤, 그 자리에서 가운데로 오며 표지 크기로 커짐 (2D, 크기·자리만)
 function bsCover(i,sp){ if(BS.busy) bsFinish(); const ov=$("#bsview"), st=ov.querySelector(".bsstage"), bk=st.querySelector(".bsbook"), lf=bk.querySelector(".bsleaf"), d=BS.D[i], Z=bsSize();
-  BS.i=i; BS.ch=0; BS.sp=sp; BS.view="cover"; BS.Z=Z;
+  BS.i=i; BS.ch=0; BS.sp=sp; BS.view="cover"; BS.Z=Z; ovPush();
   bsPlace(st,Z); st.style.setProperty("--lc",BS_LEAF[i<39?0:1]); bk.style.cssText=""; bk.className="bsbook lv"+d.lv;
   lf.querySelector(".bscov").innerHTML=bsCoverHtml(d); lf.setAttribute("tabindex","0"); lf.setAttribute("role","button"); lf.setAttribute("aria-label",`${d.n} 표지 — 누르면 펼쳐집니다`);
   bsPaintPage(); st.hidden=false; st.className="bsstage "+(Z.wide?"wide":"narrow"); const r=sp.getBoundingClientRect(), from=`translate(${r.left-Z.L}px,${r.top-10-Z.T}px) scale(${r.width/Z.W},${r.height/Z.H})`;
@@ -8058,7 +8070,7 @@ function bsCover(i,sp){ if(BS.busy) bsFinish(); const ov=$("#bsview"), st=ov.que
   bsWait(120,()=>{ sp.classList.add("gone"); sp.classList.remove("lift"); st.classList.add("show"); bk.classList.remove("fly0"); bk.offsetWidth; bk.style.transform=""; st.classList.add("cv");
     bsWait(420,()=>{ lf.focus({preventScroll:true}); }); }); }
 // 2. 표지 → 펼침: PC는 왼쪽 가장자리를 축으로 표지가 넘어가며 두 쪽(왼쪽 = 장 칸, 오른쪽 = 목록) · 휴대폰은 아래에서 목록 쪽이 올라옴
-function bsOpenBook(){ if(BS.busy) bsFinish(); if(BS.view!=="cover") return; const st=$("#bsview .bsstage"); BS.view="open"; st.classList.add("op");
+function bsOpenBook(){ if(BS.busy) bsFinish(); if(BS.view!=="cover") return; const st=$("#bsview .bsstage"); BS.view="open"; ovPush(); st.classList.add("op");
   bsSpy(); bsWait(560,()=>{ bsSpy(); st.querySelector(".bspage .bsent,.bspage [data-shut]")?.focus({preventScroll:true}); }); }
 function bsShut(){ const st=$("#bsview .bsstage"); BS.view="cover"; BS.ch=0; st.classList.remove("op"); bsWait(420,()=>{ bsPaintPage(); st.querySelector(".bsleaf")?.focus({preventScroll:true}); }); }
 // 3. 표지 → 책장: 들려 나온 길을 거꾸로, 제자리에 꽂힘
