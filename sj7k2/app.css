@@ -3195,3 +3195,10 @@ body.focus .wstats{display:flex!important} body.focus .wstats #wcount{display:in
 .portions-flow.ticks .ptk svg{width:16px;height:16px}
 .portions-flow.ticks .pitem.on .pl{color:var(--ink-soft);text-decoration:line-through;text-decoration-color:var(--faint)}
 .portions-flow.ticks .pitem.on .ptk{border-color:var(--bible);background:color-mix(in srgb,var(--bible) 10%,var(--paper))}
+
+/* 장절 옆 번역 링크(2026-11-30 팀장님 「번역은 장절 옆에, 아래 번역 단추는 삭제」) */
+.sucard .sut .suver{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin-left:10px;vertical-align:middle;font:500 13px/1.6 var(--ui-font)}
+.sucard .sut .suver .verlink{color:var(--bible);text-decoration:none;border:0;padding:0;background:none;font:inherit}
+.sucard .sut .suver .verlink::after{content:" ↗";font-size:11px;color:var(--faint)} .sucard .sut .suver .verlink:hover{text-decoration:underline;background:none}
+.sucard .sut .suver .suverpip{border:0;background:none;padding:0;color:var(--ink-soft);font:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+@media (max-width:440px){ .sucard .sut .suver{display:flex;margin:4px 0 0;gap:2px 12px} }
