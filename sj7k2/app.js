@@ -244,7 +244,7 @@ const statSet=o=>{ try{ localStorage.setItem(ST_KEY,JSON.stringify(Object.assign
 const statDnt=()=>navigator.doNotTrack==="1"||window.doNotTrack==="1"||navigator.globalPrivacyControl===true;
 const statMe=()=>{ const c=statCfg(); if(c.me) return true; try{ if(isAdmin()){ statSet({me:1}); return true; } }catch(_){} return false; };   // 관리자(4gospel) 기기는 세지 않음(2026-11-30 팀장님 「내가 들어가는 횟수도 잡혀 부정확해 — PC·모바일 모두」) — 한 번 4gospel로 이은 기기는 이 기기에 표시(me)가 남아 잇기를 끊어도 계속 빠짐
 // 팀장님이 확인용으로 쓰는 다른 구글 계정도 세지 않음(2026-11-30 「이 계정 연결도 통계에 잡히지 않도록」) — 공개 코드라 메일 글자 대신 지문(SHA-256, 소문자)만 둠
-const ST_ME_H=new Set(["c9807d6fd1755ec38e819f4aaeb7e2c6794abf297937143fa5c006f10d1fba70"]);
+const ST_ME_H=new Set(["c9807d6fd1755ec38e819f4aaeb7e2c6794abf297937143fa5c006f10d1fba70","97dee5858fefc39405b2c6a2cef8e730ba0a8db439af4556b9286ec41d57355c"]);   // 팀장님 확인용 계정 둘(2026-11-30)
 async function statMeCheck(){ try{ const e=String(DRV?.email||"").trim().toLowerCase(); if(!e||statCfg().me) return; const h=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(e)))).map(b=>b.toString(16).padStart(2,"0")).join(""); if(ST_ME_H.has(h)) statSet({me:1}); }catch(_){} }
 const statOn=()=>{ if(statMe()) return false; const c=statCfg(); return c.off==null?!statDnt():!c.off; };
 // 2026-11-30 고침(팀장님 「어제 클릭수가 많았을 텐데 열어본 수가 안 잡혀」): ① 「구글로 시작/이 기기에서」를 고르기 전(s:"wait")에도 하루 한 번 셈 ② 기능 횟수는 쓰는 동안 2분마다·화면을 떠날 때 그날 몫을 바로(예전: 다음에 열 때 하루 늦게, 다시 안 열면 사라짐) ③ 창구가 받지 못했으면 보낸 것으로 치지 않음 ④ 초대 암호 창이 뜬 날은 statDoor(암호 없이 「문 앞」 숫자만)
