@@ -2509,7 +2509,7 @@ details.more[open]>summary{margin-bottom:var(--sp-1)}
 @media (max-width:700px){ .gdf textarea,.binder .bsumin{font-size:16px} .hsband .hgwrap{margin-left:0;width:100%} }
 
 
-/* ───────── 성경 책장 (2026-11-21) — 화면 가득, 종이 톤 벽 · 참나무 선반 · 두 가지 가죽(구약 밤색·신약 포도주)을 진하기 4단계로 ───────── */
+/* ───────── 묵상 책장 (2026-11-21) — 화면 가득, 종이 톤 벽 · 참나무 선반 · 두 가지 가죽(구약 밤색·신약 포도주)을 진하기 4단계로 ───────── */
 .bsview{--bs-ot:#6f4a2e;--bs-nt:#6b2f36;--bs-sp:#ebdfc4;--bs-l2:45%;--bs-tx-lo:#3d2a18;--bs-tx-hi:#f2e0b4;--bs-dot-lo:#8a5a2b;--bs-dot-hi:#e4c98e;--bs-wall:#efe6d3;--bs-wall2:#e6dbc4;--bs-ink:#3d2a18;--bs-soft:#7a6650;--bs-pc:#ebdfc4;--bs-paper:#faf5ea;--bs-line:rgba(90,60,30,.16);--bs-gold:#e4c98e;--bs-dot:#8a5a2b;
   position:fixed;inset:0;z-index:138;display:flex;flex-direction:column;color:var(--bs-ink);background:radial-gradient(120% 80% at 50% 0%,var(--bs-wall),var(--bs-wall2));animation:bsin .22s ease-out}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bsview{--bs-ot:#dcaa7a;--bs-nt:#e09aa6;--bs-sp:#3a3028;--bs-l2:38%;--bs-tx-lo:#f2e0b4;--bs-tx-hi:#2a1c10;--bs-dot-lo:#e2c48a;--bs-dot-hi:#5a3a1c;--bs-wall:#231d17;--bs-wall2:#1a1511;--bs-ink:#ece2d2;--bs-soft:#b5a58c;--bs-pc:#5a4a38;--bs-paper:#2c251e;--bs-line:rgba(236,226,210,.14);--bs-dot:#e2c48a}}
