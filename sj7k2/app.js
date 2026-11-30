@@ -1332,6 +1332,7 @@ const MANUALS=[["quick","간단 매뉴얼","읽자마자 바로 써 보는 한 �
 // 새 소식 — 후원하기는 무엇을 바꿔도 여기에 넣지 않음(2026-11-24 팀장님 「팝업 알림으로 가지 않도록」)
 const NEWS=[
  {id:"2026-11-30e",date:"2026년 11월 30일",title:"묵상 화면을 단정하게",items:[
+  ["☑️","이틀 치인 날도 장마다 체크","기간에 맞춰 읽다가 이틀 치가 함께 나온 날에도, 오늘의 말씀 장마다 작은 체크칸이 붙어 읽은 장부터 하나씩 표시할 수 있어요.",""],
   ["📖","묵상 화면이 단정해졌어요","묵상 카드의 단추를 한 줄로 모았어요. 다른 번역과 「본문 작은 창」은 「📖 번역 ▾」 안에, 「주석 보기」는 「⋯ 더 보기」 안에 있어요. 묵상 틀은 「틀: 짧게 ▾」를 눌러 고르고, 「오늘의 질문」 옆 ↻·↘로 질문을 바꾸거나 노트에 넣어요.",""]]},
  {id:"2026-11-30d",date:"2026년 11월 30일",title:"쓰시는 분들의 이야기를 듣고 다듬었어요",items:[
   ["🔥","빠뜨린 날을 채우면 다시 이어져요","하루를 놓쳤어도 묵상 카드의 ‹로 그날에 가서 묵상을 채우면, 그날도 아침이 이어진 날로 셉니다. 「다시, 아침」 창에서도 바로 채우러 갈 수 있어요.",""],
@@ -2436,8 +2437,8 @@ function mergeChip(i){ const m=planMerge(i); if(!m) return ""; const k=m.b-m.a, 
   const sm=(SPANS.find(x=>x[0]===S.settings.plan.spanM)||[])[1];
   return tipHtml(`밀린 분량이 아니에요. 설정 → 성경 통독 → 기간에서 「${sm||"기간"}」을 고르셔서, ${by} 원래 ${m.len}일 읽기표를 읽는 날 ${m.n}일에 나누었어요. 그래서 몇 날은 ${mergeWord(k)} 치를 함께 읽어요(오늘은 원래 읽기표의 ${ds}일 치). 기간에서 「기본」을 고르면 하루에 하루 치씩, 못 읽은 날은 다음 날 그 분량부터 이어 읽어요.`,`${mergeWord(k)} 치`); }
 // 여러 날 치가 모인 날: 원래 날마다 한 줄씩, 앞에 「7일 치」 꼬리표
-function mergeFlow(i,portions,item){ const m=planMerge(i); if(!m) return portions.map(item).join("");
-  let k=0; return m.parts.map((c,x)=>`<div class="pgrp"><i class="pday">${m.a+x+1}일 치</i>${portions.slice(k,k+=c).map(item).join("")}</div>`).join(""); }
+function mergeFlow(i,portions,item){ const m=planMerge(i); if(!m) return portions.map((x,j)=>item(x,j)).join("");   // item(글, 그날 조각 번호)
+  let k=0; return m.parts.map((c,x)=>{ const k0=k; k+=c; return `<div class="pgrp"><i class="pday">${m.a+x+1}일 치</i>${portions.slice(k0,k).map((y,j)=>item(y,k0+j)).join("")}</div>`; }).join(""); }
 // ───────── 기간에 맞춰 읽기: 남은 분량을 '읽는 요일'만 세어 하루 장 수를 계산 ─────────
 const SPANS=[[3,"3개월"],[6,"6개월"],[12,"1년"],[18,"1년 6개월"]];
 function addMonths(key,m){ const d=new Date(key+"T00:00"), day=d.getDate(); d.setDate(1); d.setMonth(d.getMonth()+m); d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate())); return dkey(d); }   // 11월 30일+3개월 → 2월 말일
@@ -4079,7 +4080,8 @@ function todayBibleCard(){
   return `<section class="sheet tape">
     <p class="label bible">오늘의 말씀</p>
     <div class="planline"><b>${esc(plan.name)}</b> · ${i+1}일째 <span class="muted">/ ${days.length}일</span>${mergeChip(i)}${many||planMerge(i)?"":tipHtml("읽은 곳을 하나씩 눌러 표시하세요. 모두 표시하면 오늘 읽기가 끝납니다. 잘못 눌렀으면 한 번 더 누르면 풀립니다.")}${rtBtn()}</div>
-    ${many?`<div class="portions-flow ${done?"done":""}">${mergeFlow(i,portions,x=>`<span class="pl" title="${bibleVer()[1]}으로 읽기" onclick="openBible(${jsArg(x)})">${esc(x)}</span>`)}</div>`
+    ${many?`<div class="portions-flow ${done?"done":""} ${planMerge(i)?"ticks":""}">${mergeFlow(i,portions,(x,k)=>{ const pl=`<span class="pl" title="${bibleVer()[1]}으로 읽기" onclick="openBible(${jsArg(x)})">${esc(x)}</span>`; if(!planMerge(i)) return pl; const on=done||p.checks.includes(k);   /* 이틀 치인 날은 장마다 작은 체크칸(2026-11-30 팀장님) */
+      return `<span class="pitem ${on?"on":""}"><button type="button" class="ptk" onclick="togglePortion(${k})" aria-pressed="${on}" title="${on?"읽음 표시 풀기":"읽었으면 눌러 표시"}" aria-label="${esc(x)} 읽음">${tickSvg(on)}</button>${pl}</span>`; })}</div>`
       :`<div class="portions">${portions.map((x,k)=>{ const on=done||p.checks.includes(k);
         return `<button class="portion ${on?"on":""}" onclick="togglePortion(${k})"><span class="tick">${tickSvg(on)}</span>${plan.labels?`<span class="plab">${plan.labels[k]}</span>`:""}<span class="ptext">${esc(x).replace(/(\S*-\S*)/g,'<span class="nw">$1</span>')}</span><span class="plink" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();this.click();}" title="${bibleVer()[1]}으로 읽기" onclick="event.stopPropagation();openBible(${jsArg(x)})">${bookSvg()}<span class="pl-t">읽기</span></span></button>`; }).join("")}</div>`}
     <div class="progress" style="margin-top:14px"><i style="width:${pr.pct}%;background:var(--bible)"></i></div>
