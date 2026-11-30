@@ -3173,3 +3173,16 @@ html.use-nowriter #wcount{display:none!important}
 /* 2026-11-30 사용자 팀 점검 반영 */
 body.focus .wstats{display:flex!important} body.focus .wstats #wcount{display:inline!important}
 .qone .btn+.btn{margin-left:2px}
+
+/* 묵상 화면 위쪽 단추 줄이기(2026-11-30 팀장님 「제목과 글쓰기 사이에 버튼이 너무 많아」) */
+.qttplsel .tgmenu{left:0;right:auto} .vermenu .tgmenu{right:0;left:auto} .vermenu .tgmenu{min-width:min(280px,86vw)} .vermenu .vgk{font-size:12px}
+.vermenu .vergrp{display:flex;flex-wrap:wrap;gap:6px} .vermenu .vergrp .verlink{padding:6px 10px;border:1px solid var(--line,var(--edge));border-radius:999px;text-decoration:none}
+.qttplsel .tgmenu{min-width:min(300px,86vw)} .qtopt{display:grid;gap:2px;width:100%;text-align:left;padding:8px 10px;border:1px solid var(--line,var(--edge));border-radius:10px;background:transparent;color:var(--ink);font:13.5px var(--ui-font);cursor:pointer}
+.qtopt small{color:var(--ink-soft);font-size:12px;line-height:1.5} .qtopt.on{border-color:var(--sepia);background:var(--accent-soft,color-mix(in srgb,var(--sepia) 12%,var(--paper)))}
+.sucard .qone .qbtns{display:inline-flex;gap:4px;flex:none} .sucard .qone .qib{width:32px;height:32px;border-radius:50%;border:1px solid var(--line,var(--edge));background:transparent;color:var(--ink-soft);font-size:15px;cursor:pointer} .sucard .qone .qib:hover{color:var(--ink);background:var(--fill,rgba(0,0,0,.04))}
+@media (max-width:440px){
+  .sucard .links .btn.small:not(.ink){padding:0 10px;font-size:13px} .sucard .links .btn.small:not(.ink) svg{display:none}
+  .sucard .qone .qq{flex:1 1 0;min-width:0} .sucard .qone{flex-wrap:nowrap}
+  .toolbar.qtmin .tmore{font-size:0;min-width:36px} .toolbar.qtmin .tmore::before{content:"⋯";font-size:17px;line-height:1} .toolbar.qtmin.open .tmore::before{content:"▴"}
+  .toolbar .histgrp .histl{display:none}
+}
