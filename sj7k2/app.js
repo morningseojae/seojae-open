@@ -1220,7 +1220,7 @@ async function mpPlay(id,title,sub,slot,ym){ if(slot!=="su") statHit("hymn"); mp
   MUSIC.cur=id; MUSIC.slot=slot||""; MUSIC.view=slot==="hymn"?"hymn":"ccm"; MUSIC.playing=false; MUSIC.q=slot==="hymn"?`새찬송가 ${hymnNo()}장`:[title,sub].filter(Boolean).join(" "); MUSIC.ym=!!ym;   // 유튜브뮤직으로 넘길 때 찾을 말
   if(MP&&MP.loadVideoById){ MP.loadVideoById(id); MP.setVolume(mpVol()); }
   else { $("#mpbox").innerHTML=`<div id="mpvid"></div>`; const z=$("#mplayer")?.dataset.size||"m"; MP=new YT.Player("mpvid",{width:z==="l"?330:z==="s"?200:224,height:z==="l"?330:200,videoId:id,playerVars:{autoplay:1,playsinline:1,rel:0,modestbranding:1},
-    events:{onReady:e=>{ try{ e.target.setVolume(mpVol()); e.target.playVideo(); }catch(_){} }, onStateChange:e=>{ MUSIC.playing=e.data===1; if(e.data===0){ MUSIC.playing=false; setTimeout(mpNext,600); } if(e.data===1){ const sa=$("#suplayer audio"); if(sa&&!sa.paused) sa.pause(); } paintHymnCtl(); paintCcm(); }, onError:mpErr}}); }
+    events:{onReady:e=>{ try{ e.target.setVolume(mpVol()); e.target.playVideo(); }catch(_){} }, onStateChange:e=>{ MUSIC.playing=e.data===1; try{ bgmHold("yt",e.data===1||e.data===3); }catch(_){} if(e.data===0){ MUSIC.playing=false; setTimeout(mpNext,600); } if(e.data===1){ const sa=$("#suplayer audio"); if(sa&&!sa.paused) sa.pause(); } paintHymnCtl(); paintCcm(); }, onError:mpErr}}); }
   paintHymnCtl(); paintCcm(); }
 async function mpErr(){ const wasHymn=MUSIC.slot==="hymn";
   if(wasHymn&&!MUSIC.retry){ MUSIC.retry=true; try{ const r=await musicCall({hymn:hymnNo(),refresh:true}); if(r.hymn?.id&&r.hymn.id!==MUSIC.cur){ MUSIC.v=r.hymn; return mpPlay(r.hymn.id,`새찬송가 ${hymnNo()}장`,r.hymn.title,"hymn"); } }catch(_){} }
@@ -1411,10 +1411,13 @@ const MANUALS=[["quick","간단 매뉴얼","읽자마자 바로 써 보는 한 �
 // 새 소식을 더할 때: NEWS 맨 앞에 넣고 id 는 날짜(같은 날 둘째는 2026-11-02b 처럼 — 글자 순서로 새것이 뒤). 본 소식 id 는 이 기기에만(seojae-open.newsSeen)
 // 새 소식 — 후원하기는 무엇을 바꿔도 여기에 넣지 않음(2026-11-24 팀장님 「팝업 알림으로 가지 않도록」)
 const NEWS=[
- {id:"2026-12-09",date:"2026년 12월 9일",title:"말씀 알림과 집중 시간",items:[
+ {id:"2026-12-09b",date:"2026년 12월 9일",title:"잔잔한 배경 음악",items:[
+  ["🎹", "열면 잔잔한 배경 음악", "아침 서재를 열면 CCM 피아노 연주가 작은 소리에서 서서히 흘러요. 맨 위 ▶ 왼쪽 악기 그림을 누르면 CCM → 첼로 → 피아노로 바뀌고, 「❚❚ 멈춤」을 누르면 이번에 연 동안만 쉬어요.", "휴대폰은 화면을 한 번 누르면 시작돼요"],
+  ["🎧", "다른 소리가 나면 잠시 쉬어요", "말씀 듣기·찬송가·해설 영상이 나오거나 집중 시간 방해금지 동안은 음악이 잠시 멈췄다가, 끝나면 다시 서서히 흘러요. 곡마다 듣던 자리도 기억해요.", ""]]},
+{id:"2026-12-09",date:"2026년 12월 9일",title:"말씀 알림과 집중 시간",items:[
   ["🔔", "하루 세 번 말씀 알림", "설정 맨 위 「하루 세 번 알림」에서 켜면 아침엔 하루를 여는 말씀, 낮엔 쉼을 주는 말씀, 밤엔 오늘을 주님께 올려 드리는 물음이 와요. 누르면 묵상·일기로 바로 열려요. 시각은 직접 고를 수 있어요.", "아이폰은 홈 화면에 추가한 아침 서재에서 켤 수 있어요"],
   ["⏱", "집중 시간이 더 똑똑해졌어요", "오늘 화면 오른쪽 위 시계를 누르면 작은 창에서 15·25·45·50분을 고르고, 「무엇에 집중할까요?」에서 오늘의 묵상·읽는 책·쓰는 원고를 골라 시작해요. 시작하면 맨 위에 작은 입체 시계가 떠요.", ""],
-  ["🔕", "집중하는 동안은 방해금지", "집중을 시작하면 새 소식 같은 창이 잠시 멈추고, 화면도 꺼지지 않아요. 휴대폰 자체의 방해 금지를 켜는 법은 처음 한 번 알려 드려요.", ""],
+  ["🔕", "집중하는 동안은 방해금지", "집중을 시작하면 배경 음악과 새 소식 같은 창이 잠시 멈추고, 화면도 꺼지지 않아요. 휴대폰 자체의 방해 금지를 켜는 법은 처음 한 번 알려 드려요.", ""],
   ["🗃", "맨 위가 가벼워졌어요", "글씨 크기는 설정 → 화면 꾸미기 「보기 크기」에서, 서랍은 「글방」 홈의 「내 원고」 줄 오른쪽 「서랍」 단추에서 열어요. 컴퓨터는 위 메뉴의 「서랍」 그대로예요.", ""],
   ["📚","책장을 가볍게","책장 화면이 짙은 갈색 대신 옅은 참나무와 종이빛 뒤판으로 바뀌어 한결 밝아졌어요. 책등과 선반 모양은 그대로예요(어두운 화면은 예전 그대로).",""]]},
  {id:"2026-11-30z",date:"2026년 11월 30일",title:"묵상이 더 편해졌어요",items:[
@@ -9678,7 +9681,7 @@ function pomoDnd(on,min){ const c=pomoSet(); if(!c.dnd) return; if(on) runShortc
 // ① 무엇에 집중할지: 오늘 묵상·읽는 책·쓰는 원고에서 고름(P.ctx 글 — 집중 화면 위에 보임)
 // ② 방해금지(앱 안): 새 소식·팁·응원 같은 창을 띄우지 않음 · 화면 꺼짐 막기(Wake Lock) — 휴대폰 자체의 방해 금지는 웹앱이 켤 수 없어
 //    아이폰은 단축어(설정 「방해금지 단축어」)로, 갤럭시는 처음 한 번 켜는 법을 알려 드림
-setTimeout(()=>{ if(P.on&&P.phase==="focus"&&pomoSet().quiet){ POMO_QUIET=true; document.documentElement.classList.add("pomo-quiet"); pomoWake(); } },0);   // 집중 중에 다시 열어도 조용히
+setTimeout(()=>{ if(P.on&&P.phase==="focus"&&pomoSet().quiet){ POMO_QUIET=true; document.documentElement.classList.add("pomo-quiet"); try{ BGM_HOLD.add("pomo"); }catch(_){} pomoWake(); } },0);   // 집중 중에 다시 열어도 조용히
 function piCtxList(){ const L=[];   // 아침 서재: 무엇에 집중할지 = 오늘 묵상 · 읽는 책 · 쓰는 원고(수신록은 플래너 할 일)
   L.push([0,"오늘의 묵상"]);
   (S.books||[]).filter(b=>b&&b.title&&b.status!=="완료"&&!b.deleted).slice(-2).reverse().forEach((b,i)=>L.push([1+i,"책 · "+b.title]));
@@ -9692,6 +9695,7 @@ let POMO_WL=null, POMO_QUIET=false;
 async function pomoWake(){ try{ if(POMO_QUIET&&navigator.wakeLock&&!POMO_WL&&document.visibilityState==="visible"){ POMO_WL=await navigator.wakeLock.request("screen"); POMO_WL.addEventListener("release",()=>{ POMO_WL=null; }); } }catch(_){ POMO_WL=null; } }
 document.addEventListener("visibilitychange",()=>{ if(POMO_QUIET&&document.visibilityState==="visible") pomoWake(); });
 function pomoQuiet(on){ const c=pomoSet(); if(on&&!c.quiet) return; POMO_QUIET=!!on; document.documentElement.classList.toggle("pomo-quiet",POMO_QUIET);
+  try{ if(POMO_QUIET&&!BGM_PLAY) BGM_HOLD.add("pomo"); else bgmHold("pomo",POMO_QUIET); }catch(_){}
   if(POMO_QUIET){ pomoWake(); dndGuide(true); } else { try{ POMO_WL?.release(); }catch(_){} POMO_WL=null; } }
 const isIOSdev=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const isAndroid=()=>/Android/i.test(navigator.userAgent);
@@ -9774,6 +9778,114 @@ function pomoCardHtml(sz=188){
 // 보내는 곳 = 아침 서재 전용 Cloudflare 일꾼 seojae-push(비공개 저장소 알림서버/ — 수신록 일꾼과 따로). 일꾼에는 알림 주소·열쇠·시각만(글·이름 없음)
 // 기기마다(구독이 기기마다라서) seojae-open.push = {on, h:{m,n,e}}
 const SJ_GW="https://seojae-push.susindee503.workers.dev";
+/* ── 배경 음악(2026-12-09 팀장님 「아침 서재도 들어가면 자동으로 음악이 — 수신록처럼, 수신록 음악 그대로, 첫 곡은 CCM」) — 수신록 0.37~0.55의 bgm* 그대로 옮김
+   소리 파일은 아침 서재 알림 일꾼 SJ_GW+"/bgm"(D1에 조각 — 수신록 D1에서 복사, 공개 저장소에 두지 않음). 키우고 줄이는 것은 Web Audio(아이폰은 audio.volume이 안 먹음)
+   브라우저는 사람이 화면을 한 번 누르기 전엔 소리를 막으니 막히면 첫 누름에(bgmArm). 머리 줄 ▶로 멈추면 이번에 연 동안만 — 다시 열면 늘 다시 흐름
+   다른 소리(말씀 듣기·찬송가·CCM·해설 영상)가 나는 동안과 집중 시간 방해금지 동안은 잠시 멈췄다가(bgmHold) 끝나면 다시 서서히
+   곡 = CCM(찬양 피아노) → 첼로 → 피아노, 머리 줄 악기 단추 bgmPick로 바꿈 · 고른 곡만 반복 · 듣던 자리는 곡마다(공개판도 — 2026-12-09 팀장님 「배경음악은 사용해도 괜찮아」) */
+const BGM_TRACKS=[3,2,1], BGM_NAME=["CCM","첼로","피아노"], BGM_ICO=["🎹","🎻","🎹"], BGM_TK="seojae-open.bgmTrack";
+let BGM_TI=0, BGM_SEEK=0;
+const bgmTo=n=>n+(/[A-Za-z]$/.test(n)?"으로":jp(n,"으로","로"));   // 「CCM으로」(영문 이름은 「으로」)
+const BGM_V="1", BGM_PK="seojae-open.bgmPos", BGM_VOL=0.55, BGM_FADE=4;
+let BGM=null, BGM_AC=null, BGM_G=null, BGM_PLAY=false, BGM_BUSY=false, BGM_WAIT=false, BGM_T=0;
+const BGM_HOLD=new Set();
+// 2026-12-08 팀장님 「끄고 닫았다 다시 열어도 무조건 음악이」 → 멈춤은 이번에 연 동안만(BGM_OFF), 이 기기에 남기지 않음
+let BGM_OFF=false;
+const bgmWant=()=>!BGM_OFF;
+function bgmSrc(ti){ const t=BGM_TRACKS[ti||0]||1; return SJ_GW+"/bgm?v="+BGM_V+(t>1?"&t="+t:""); }
+function bgmPosAll(){ let o=null; try{ o=JSON.parse(localStorage.getItem(BGM_PK)||"null"); }catch(_){}
+  if(typeof o==="number") return [o]; if(o&&Array.isArray(o.ps)) return o.ps.map(x=>+x||0);
+  if(o&&typeof o==="object"){ const a=[]; a[o.t|0]=+o.p||0; return a; } return []; }
+function bgmSavePos(p){ try{ if(!BGM||(p==null&&BGM._tr!==BGM_TI)) return; if(p==null&&!(BGM.currentTime>1)) return;
+  const ps=bgmPosAll(); ps[BGM_TI]=p!=null?p:Math.floor(BGM.currentTime); localStorage.setItem(BGM_PK,JSON.stringify({ps:BGM_TRACKS.map((_,i)=>+ps[i]||0)})); }catch(_){} }
+function bgmTrackGet(){ let t=0; try{ t=parseInt(localStorage.getItem(BGM_TK)||"0",10)||0; }catch(_){} return t>=0&&t<BGM_TRACKS.length?t:0; }
+function bgmLoadPos(){ BGM_TI=bgmTrackGet(); BGM_SEEK=+bgmPosAll()[BGM_TI]||0; }
+function bgmEl(){
+  if(BGM) return BGM; bgmLoadPos(); const src=bgmSrc(BGM_TI); if(!src) return null;
+  const a=new Audio(); a.crossOrigin="anonymous"; a.preload="metadata"; a.loop=true; a._tr=BGM_TI;   // 고른 곡만 반복
+  a.addEventListener("loadedmetadata",()=>{ const p=BGM_SEEK; BGM_SEEK=0; if(p>1&&isFinite(a.duration)&&p<a.duration-3) try{ a.currentTime=p; }catch(_){} });
+  a.addEventListener("ended",()=>{ if(BGM!==a) return; bgmSavePos(0); try{ a.currentTime=0; }catch(_){} if(BGM_PLAY) a.play().catch(()=>{ BGM_PLAY=false; bgmPaint(); if(bgmWant()) bgmArm(); }); });   // loop가 안 먹는 브라우저 대비
+  a.addEventListener("timeupdate",()=>{ const n=Date.now(); if(n-BGM_T>4000){ BGM_T=n; bgmSavePos(); } });
+  a.addEventListener("error",()=>{ if(BGM!==a) return; BGM_PLAY=false; BGM=null; try{ BGM_AC&&BGM_AC.close(); }catch(_){} BGM_AC=null; BGM_G=null; bgmPaint(); });   // 못 받았으면 버리고 다음에 새로
+  a.src=src; BGM=a; return a;
+}
+function bgmGraph(){
+  if(BGM_AC||!BGM) return; const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+  try{ BGM_AC=new AC(); const s=BGM_AC.createMediaElementSource(BGM); BGM_G=BGM_AC.createGain(); BGM_G.gain.value=0; s.connect(BGM_G); BGM_G.connect(BGM_AC.destination); }catch(_){ BGM_AC=null; BGM_G=null; }
+}
+function bgmRamp(to,sec){
+  if(BGM_G){ const t=BGM_AC.currentTime, g=BGM_G.gain; g.cancelScheduledValues(t); g.setValueAtTime(Math.max(0.0001,g.value),t); g.linearRampToValueAtTime(to,t+sec); return; }
+  if(!BGM) return; const from=BGM.volume, t0=performance.now();
+  const step=()=>{ const k=Math.min(1,(performance.now()-t0)/(sec*1000)); try{ BGM.volume=from+(to-from)*k; }catch(_){} if(k<1&&BGM._ramp===step) requestAnimationFrame(step); };
+  BGM._ramp=step; requestAnimationFrame(step);
+}
+async function bgmPlay(fade){
+  const a=bgmEl(); if(!a||BGM_BUSY) return false; BGM_BUSY=true;
+  try{
+    bgmGraph();
+    if(BGM_AC&&BGM_AC.state!=="running"){ await Promise.race([BGM_AC.resume().catch(()=>{}),new Promise(r=>setTimeout(r,400))]); if(BGM_AC.state!=="running") return false; }   // 누르기 전이라 소리가 막힘
+    if(BGM_G) BGM_G.gain.value=0.0001; else try{ a.volume=0; }catch(_){}
+    await a.play();
+    BGM_PLAY=true; bgmRamp(BGM_VOL,fade||BGM_FADE); bgmPaint(); return true;
+  }catch(_){ BGM_PLAY=false; bgmPaint(); return false; }
+  finally{ BGM_BUSY=false; }
+}
+function bgmStop(sec){
+  sec=sec||0.8; const was=BGM_PLAY; BGM_PLAY=false; bgmPaint(); if(!BGM||!was) return;
+  bgmRamp(0,sec); const a=BGM; setTimeout(()=>{ if(!BGM_PLAY){ try{ a.pause(); }catch(_){} bgmSavePos(); } },sec*1000+80);
+}
+function bgmArm(){
+  if(BGM_WAIT) return; BGM_WAIT=true; const ev=["click","keydown","touchend","pointerup"];
+  const off=()=>ev.forEach(k=>removeEventListener(k,go,true));
+  const go=e=>{ if(e?.target?.closest?.("#bgmbtn,#bgmpick,#bgmhint")){ off(); BGM_WAIT=false; return; } off(); BGM_WAIT=false;
+    if(bgmWant()&&!BGM_PLAY&&!BGM_HOLD.size) bgmPlay().then(ok=>{ if(!ok&&!BGM_PLAY&&bgmWant()) bgmArm(); }); };
+  ev.forEach(k=>addEventListener(k,go,true));
+}
+function bgmToggle(){ 
+  if(BGM_PLAY){ BGM_OFF=true; BGM_HOLD.clear(); bgmStop(); return; }
+  BGM_OFF=false; BGM_HOLD.clear();
+  const b=$("#bgmbtn"); b&&b.classList.add("wait");
+  bgmPlay(1.5).then(ok=>{ b&&b.classList.remove("wait"); if(!ok&&!BGM_PLAY) toast("음악을 불러오지 못했어요 — 인터넷 연결을 확인해 주세요"); });
+}
+function bgmHold(k,on){
+  if(on){ if(BGM_PLAY){ BGM_HOLD.add(k); bgmStop(0.6); } else if(BGM_HOLD.size) BGM_HOLD.add(k); return; }
+  if(BGM_HOLD.delete(k)&&!BGM_HOLD.size&&bgmWant()&&!BGM_PLAY) bgmPlay(2.5);
+}
+let BGM_PICKING=0;
+function bgmPick(){    // 악기 단추: 다른 곡으로 바꾸고 곧바로 그 곡을 (그 곡에서 듣던 자리부터) 틂
+  try{ localStorage.setItem(BGM_HINT,"9"); }catch(_){} document.getElementById("bgmhint")?.remove(); document.getElementById("bgmpick")?.classList.remove("hinting");
+  if(!BGM) BGM_TI=bgmTrackGet();
+  bgmSavePos(); const next=(BGM_TI+1)%BGM_TRACKS.length, my=++BGM_PICKING;
+  try{ localStorage.setItem(BGM_TK,String(next)); }catch(_){}
+  BGM_TI=next; BGM_OFF=false; BGM_HOLD.clear(); bgmPaint(true);
+  toast(BGM_ICO[next]+" "+bgmTo(BGM_NAME[next])+" 바꿨어요");
+  const a=BGM;
+  if(!a){ bgmPlay(3).then(ok=>{ if(!ok&&!BGM_PLAY) toast("음악을 불러오지 못했어요 — 인터넷 연결을 확인해 주세요"); }); return; }
+  const was=BGM_PLAY; if(was){ BGM_PLAY=false; bgmRamp(0,0.4); }
+  setTimeout(()=>{ if(my!==BGM_PICKING||BGM!==a) return;
+    try{ a.pause(); }catch(_){} BGM_SEEK=+bgmPosAll()[next]||0; a._tr=next; a.src=bgmSrc(next);
+    bgmPlay(3).then(ok=>{ if(!ok&&!BGM_PLAY&&my===BGM_PICKING) bgmArm(); }); }, was?450:0);   // 그 곡에서 듣던 자리부터 3초 동안 서서히
+}
+// 「악기 그림을 누르면 곡이 바뀐다는 걸 모르는 분이 있어요」(수신록 2026-12-08) → 처음 세 번은 단추가 살짝 흔들리고 아래에 말풍선
+const BGM_HINT="seojae-open.bgmHint";
+function bgmHintShow(){ const k=$("#bgmpick"); if(!k||k.offsetParent===null) return; let n=0; try{ n=+localStorage.getItem(BGM_HINT)||0; }catch(_){} if(n>=3) return;
+  try{ localStorage.setItem(BGM_HINT,String(n+1)); }catch(_){} if(document.querySelector(".newsview,.askview,#manview,#sbview")) return;
+  k.classList.add("hinting"); const r=k.getBoundingClientRect(), b=document.createElement("div"); b.id="bgmhint"; b.className="bgmhint"; b.setAttribute("role","status");
+  b.innerHTML=`<b>♪ 눌러서 음악을 바꿔요</b><span>CCM → 첼로 → 피아노</span>`; b.onclick=()=>bgmPick();
+  document.body.appendChild(b); const w=b.offsetWidth; b.style.top=(r.bottom+10)+"px"; b.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+"px"; b.style.setProperty("--ax",(r.left+r.width/2-parseFloat(b.style.left))+"px");
+  const off=()=>{ b.classList.add("bye"); k.classList.remove("hinting"); setTimeout(()=>b.remove(),400); removeEventListener("scroll",off); }; setTimeout(off,7000); addEventListener("scroll",off,{once:true,passive:true}); }
+function bgmPaint(flip){ const k=$("#bgmpick"); if(k){ const t=BGM?BGM_TI:bgmTrackGet(), o=BGM_NAME[(t+1)%BGM_TRACKS.length]||"";
+    k.dataset.t=String(t); k.classList.toggle("lit",BGM_PLAY); k.title="지금 "+BGM_NAME[t]+" — 누르면 "+bgmTo(o); k.setAttribute("aria-label","배경 음악 고르기 — 지금 "+BGM_NAME[t]);
+    if(flip===true){ k.classList.remove("bgmswap"); void k.offsetWidth; k.classList.add("bgmswap"); } }
+  const b=$("#bgmbtn"); if(!b) return; b.classList.toggle("on",BGM_PLAY); b.setAttribute("aria-pressed",BGM_PLAY?"true":"false"); b.title=BGM_PLAY?"음악이 흐르는 중 — 누르면 멈춰요":"배경 음악 틀기"; b.setAttribute("aria-label",BGM_PLAY?"배경 음악 멈추기":"배경 음악 틀기"); }
+{
+  document.addEventListener("play",e=>{ const t=e.target; if(t!==BGM&&t instanceof HTMLMediaElement) bgmHold(t,true); },true);
+  ["pause","ended"].forEach(k=>document.addEventListener(k,e=>{ const t=e.target; if(t!==BGM&&t instanceof HTMLMediaElement) bgmHold(t,false); },true));
+  addEventListener("pagehide",bgmSavePos);
+  document.addEventListener("visibilitychange",()=>{ if(document.hidden) bgmSavePos(); else if(BGM_PLAY&&BGM_AC&&BGM_AC.state!=="running") BGM_AC.resume().catch(()=>{}); });
+  setTimeout(bgmHintShow,3200);
+  setTimeout(()=>{ bgmPaint(); if(bgmWant()&&bgmSrc()) bgmPlay().then(ok=>{ if(!ok&&!BGM_PLAY) bgmArm(); }); },700);
+}
 const PUSH_K="seojae-open.push", PUSH_SLOTS=[["m","아침","말씀으로 여는 아침 ☀️ — 하루를 여는 말씀 한 구절, 누르면 묵상으로",7],["n","낮","한낮, 잠시 주님 앞에 🙏 — 쉼을 주는 말씀",12],["e","밤","오늘을 주님께 올려 드려요 🌙 — 감사 한 가지·일기 한 줄",21]];
 const pushGet=()=>{ try{ return JSON.parse(localStorage.getItem(PUSH_K)||"null")||{}; }catch(_){ return {}; } };
 const pushPut=o=>{ try{ localStorage.setItem(PUSH_K,JSON.stringify(o)); }catch(_){} };
