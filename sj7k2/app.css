@@ -1258,6 +1258,17 @@ button.rtc:hover{border-color:var(--sepia)} button.rtc.r:hover{filter:brightness
 .stul1{fill:none;stroke:#2f5d8a;stroke-width:2.4;stroke-linejoin:round} .stul2{fill:none;stroke:#d08a2a;stroke-width:2;stroke-dasharray:4 3} .stud1{fill:#2f5d8a}
 .stuwrap{position:relative;touch-action:pan-y} .stuchart{cursor:crosshair} .stuvl{stroke:var(--ink-soft);stroke-width:1;stroke-dasharray:3 3} .stuh1{fill:#2f5d8a;stroke:var(--paper);stroke-width:2} .stuh2{fill:#d08a2a;stroke:var(--paper);stroke-width:2}
 .stutip{position:absolute;pointer-events:none;z-index:2;padding:7px 10px;border-radius:9px;border:1px solid var(--edge);background:var(--paper);box-shadow:0 4px 14px rgba(0,0,0,.14);font:12.5px/1.5 var(--ui-font,sans-serif);color:var(--ink);white-space:nowrap}
+/* 관리 스튜디오 탭·시간 열지도·처음 쓴 주 표(2026-12-09 — 수신록 스튜디오처럼 더 나눠 보기) */
+.stutabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.stutabs button{font:700 13px var(--ui-font,sans-serif);padding:6px 12px;border-radius:999px;border:1px solid var(--edge);background:var(--paper);color:var(--ink-soft);cursor:pointer}
+.stutabs button.on{background:#2f5d8a;border-color:#2f5d8a;color:#fff}
+.stuheat{display:grid;grid-template-columns:24px repeat(24,minmax(0,1fr));gap:2px;align-items:center;font:10.5px var(--ui-font,sans-serif);color:var(--faint)}
+.stuheat i{display:block;aspect-ratio:1;border-radius:3px;background:color-mix(in srgb,#2f5d8a calc(var(--v) * 100%),var(--paper-2,#efe9dd))}
+.stuheat .hh{text-align:center} .stuheat .hd{font-weight:700;color:var(--ink-soft)}
+.stucohw{overflow-x:auto} .stucoh{width:100%;border-collapse:collapse;font:12px var(--ui-font,sans-serif);min-width:520px}
+.stucoh th,.stucoh td{padding:5px 6px;text-align:center;border-bottom:1px solid var(--edge);white-space:nowrap} .stucoh thead th{color:var(--ink-soft);font-weight:700}
+.stucoh tbody th{text-align:left;color:var(--ink-soft)} .stucoh td.c{background:color-mix(in srgb,#2e7d4f calc(var(--v) * 65%),transparent);color:var(--ink)} .stucoh td.na{background:none}
+@media (max-width:520px){ .stuheat{grid-template-columns:18px repeat(24,minmax(0,1fr));gap:1px} .stuheat i{border-radius:2px} .stutabs button{padding:5px 10px;font-size:12.5px} }
 .stutip b{display:block;font-weight:800;margin-bottom:2px} .stutip span{display:flex;align-items:center;gap:6px} .stutip i{display:inline-block;width:12px;height:3px;border-radius:2px} .stutip i.l1{background:#2f5d8a} .stutip i.l2{background:#d08a2a}
 .stu2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 10px}
 .stub{display:grid;grid-template-columns:minmax(80px,auto) 1fr auto;gap:8px;align-items:center;margin:5px 0;font:13px var(--ui-font,sans-serif)}
@@ -3312,3 +3323,27 @@ html.pomo-quiet .qkfab{opacity:0;pointer-events:none}
 .pushpanel{margin:0 0 14px;border:1px solid var(--line,#e4ddd2);border-top:0;border-radius:0 0 var(--r-lg,16px) var(--r-lg,16px);background:var(--card,#fff);padding:4px 14px 12px}
 .pushpanel .pushset{margin:0;border:0;box-shadow:none;background:none;padding:0}
 .pushpanel .pushset>.label{display:none}
+
+/* ── 가벼운 책장(2026-12-09 팀장님 「책장 디자인이 너무 무겁게 보여」) — 밝은 화면에서는 짙은 호두나무 대신 옅은 참나무 테두리 + 종이빛 뒤판.
+   선반·책등·이름표의 모양은 그대로, 색만 가볍게(어두운 화면은 예전 짙은 책장 그대로). 이 묶음은 책장 규칙보다 뒤에 둘 것 */
+:root[data-theme="light"] .libcase{--o1:#d9bf98;--o2:#cdaf85;--o3:#b99872;--o4:#a5845f;--back:#f4ecdc;--edge:#e3cca8;
+  background:linear-gradient(90deg,#c9a97f,#d8bf9a 5%,#d8bf9a 95%,#c9a97f);
+  box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 12px 26px -20px rgba(90,60,25,.35),0 1px 3px rgba(90,60,25,.12)}
+:root[data-theme="light"] .libcrown{height:22px;background:linear-gradient(180deg,#e6d2b1,#d6bb93);box-shadow:inset 0 -1px 0 rgba(120,85,45,.18)}
+:root[data-theme="light"] .libcrown span{color:#6b4c2c;text-shadow:0 1px 0 rgba(255,250,238,.6);font-size:11px}
+:root[data-theme="light"] .libbooks{background:linear-gradient(180deg,rgba(120,85,45,.14),rgba(120,85,45,.04) 18px,transparent 60%,rgba(120,85,45,.05)),
+    linear-gradient(90deg,rgba(120,85,45,.10),transparent 16px,transparent calc(100% - 16px),rgba(120,85,45,.10)),linear-gradient(#f6efe1,#f1e7d3)}
+:root[data-theme="light"] .libshelf.open .libbooks{background-image:repeating-linear-gradient(180deg,transparent 0 var(--rh),#e8d6b8 var(--rh),#d6bb93 calc(var(--rh) + 2px),#c9a97f calc(var(--rh) + 8px),rgba(120,85,45,.18) calc(var(--rh) + 8px),transparent calc(var(--rh) + 12px)),linear-gradient(#f6efe1,#f1e7d3);background-size:auto,auto}
+:root[data-theme="light"] .librow::after{height:8px;background:linear-gradient(180deg,#ecdcc0 0,#ecdcc0 2px,#d8bf9a 2px,#c9a97f);box-shadow:0 3px 5px -2px rgba(90,60,25,.25)}
+:root[data-theme="light"] .libbase{height:8px;background:linear-gradient(180deg,#d6bb93,#c4a37a)}
+:root[data-theme="light"] .libend{background:linear-gradient(90deg,#c4a37a,#e6d2b1 40%,#d0b38b);box-shadow:1px 1px 3px rgba(90,60,25,.25)}
+:root[data-theme="light"] .libplate{background:#fffaf0;border-color:#d8c09a;box-shadow:0 1px 2px rgba(90,60,25,.12)}
+:root[data-theme="light"] .libplate .lbay{background:#a8794c}
+:root[data-theme="light"] .libord{color:#8a6a48}
+:root[data-theme="light"] .libempty p{color:#8a6a48}
+:root[data-theme="light"] .libcase .bookc .t{color:var(--ink,#3a2a1a);opacity:.9}
+:root[data-theme="light"] .libcase .bookc .progress{background:rgba(120,85,45,.14)}
+:root[data-theme="light"] .lsp{box-shadow:-1px 0 0 rgba(90,60,25,.22),0 2px 3px -2px rgba(90,60,25,.35)}
+@media (hover:hover){:root[data-theme="light"] .lsp:hover{box-shadow:-1px 0 0 rgba(90,60,25,.22),0 8px 10px -6px rgba(90,60,25,.45)}}
+:root[data-theme="light"] .lsp:focus-visible{outline-color:#a8794c}
+:root[data-theme="light"] .lsp.on{box-shadow:0 0 0 2px #a8794c,0 12px 14px -6px rgba(90,60,25,.45)}
