@@ -3215,3 +3215,100 @@ body.focus .wstats{display:flex!important} body.focus .wstats #wcount{display:in
 .stucheer{grid-column:1/-1}
 .dnband-cheer{border:1px solid color-mix(in srgb,var(--sepia) 30%,var(--paper));background:var(--paper);color:var(--ink);border-radius:999px;padding:7px 14px;font:600 13.5px var(--ui-font);cursor:pointer}
 .cheercard textarea{width:100%;min-height:110px} .cheercard .field{margin-top:10px}
+
+/* ═════ 집중 시간 새 모양 — 수신록(2026-12-08)에서 옮김(2026-12-09 팀장님 「이 앱도 그렇게」) ═════ */
+/* 머리 줄 입체 집중 시계(2026-12-08 팀장님 「뽀모도로 시계는 상단에 예쁘게 입체적으로」) — 집중·쉼 동안 이어진 날 알약 자리에 도톰한 알약 + 볼록한 시계 단추 */
+.stkcol.pm-on .streak{display:none}
+#pomomini{display:block;background:none;border:0;box-shadow:none;padding:0}
+#pomomini[hidden]{display:none}
+.hpomo{position:relative;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px 0 4px;border:0;border-radius:999px;cursor:pointer;color:var(--ink);-webkit-tap-highlight-color:transparent;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--paper) 92%,#fff),color-mix(in srgb,var(--fill,var(--paper-2)) 85%,var(--paper)));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1.5px 0 rgba(20,30,70,.07),0 1px 2px rgba(20,30,70,.10),0 8px 16px -8px rgba(30,45,110,.38);
+  transition:transform .15s,box-shadow .2s}
+.hpomo:active{transform:translateY(1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 2px rgba(20,30,70,.12),0 4px 8px -6px rgba(30,45,110,.3)}
+.hp-puck{position:relative;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;flex:none;
+  background:radial-gradient(circle at 34% 28%,#fff 0,#f1f3f9 45%,#d5dbea 100%);
+  box-shadow:0 3px 5px -1px rgba(20,30,80,.32),0 1px 1px rgba(20,30,80,.18),inset 0 -2px 3px rgba(20,30,80,.16),inset 0 1px 1px #fff;
+  transform:perspective(70px) rotateX(12deg)}
+.hp-puck::after{content:"";position:absolute;left:5px;right:5px;top:2px;height:45%;border-radius:50% 50% 45% 45%;background:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,0));pointer-events:none}
+.hp-dial svg{display:block;width:26px;height:26px}
+.hp-ph{font:600 11.5px/1 var(--ui-font,sans-serif);color:var(--sepia);letter-spacing:.02em}
+#pomomini .hp-tm{font:700 16px/1 var(--ui-font,sans-serif);font-variant-numeric:tabular-nums;letter-spacing:.01em;color:var(--ink);text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.hpomo.short .hp-ph,.hpomo.long .hp-ph{color:var(--book)}
+#pomomini .hpomo.paused .hp-tm{opacity:.5} .hpomo.waiting{animation:pmw 1.6s ease-in-out infinite}
+@media (max-width:420px){ .hpomo .hp-ph{display:none} .hpomo{gap:6px;padding-right:11px} }
+@media (prefers-reduced-motion:reduce){ .hpomo.waiting{animation:none} }
+html[data-theme="dark"] .hp-puck,:root.dark .hp-puck{background:radial-gradient(circle at 34% 28%,#4a5068 0,#353a4d 50%,#23263a 100%);box-shadow:0 3px 6px -1px rgba(0,0,0,.6),inset 0 -2px 3px rgba(0,0,0,.4),inset 0 1px 1px rgba(255,255,255,.18)}
+html[data-theme="dark"] .hp-puck::after,:root.dark .hp-puck::after{background:linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,0))}
+html[data-theme="dark"] .hp-tm,:root.dark .hp-tm{text-shadow:none}
+/* 머리 줄 시계를 누르면 그 아래로 조작 창 */
+.pisle.hdrpop{left:auto;transform:none;border-radius:22px}
+.pisle.hdrpop .pi-main{display:none} .pisle.hdrpop .pi-pop{padding-top:16px}
+html.bside .pisle.hdrpop{left:auto}
+/* 시계는 하나만(2026-12-08): 집중·쉼 동안엔 맨 위 시계(#pomomini)만 — 인사 띠의 작은 시계는 멈춰 있을 때 여는 단추로만 */
+.tgreet .tg-clock.on,.tg-clock.on{display:none}
+/* 머리 줄 시계 조작 창 — 작고 단정하게(2026-12-08 팀장님 「조금 더 작고 예쁘게」): 왼쪽 작은 볼록 시계 · 오른쪽 시간 · 아래 작은 단추 한 줄 */
+.pisle.hdrpop .pi-pop{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:10px 14px;min-width:0;padding:14px 16px 14px}
+.pisle.hdrpop .pi-pdial{position:relative;display:grid;place-items:center;width:84px;height:84px;border-radius:50%;
+  background:radial-gradient(circle at 34% 28%,#fff 0,#f2f4fa 55%,#dde2ef 100%);box-shadow:0 6px 12px -4px rgba(30,45,110,.28),0 1px 2px rgba(30,45,110,.14),inset 0 -2px 4px rgba(30,45,110,.12),inset 0 1px 1px #fff}
+.pisle.hdrpop .pi-pdial svg{display:block;width:76px;height:76px}
+.pisle.hdrpop .pi-pinfo{display:grid;gap:3px;justify-items:start;text-align:left}
+.pisle.hdrpop .pi-ptm{font:300 28px/1.05 var(--ui-font,-apple-system,sans-serif);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.pisle.hdrpop .pi-pinfo .pph{font:600 11.5px/1 var(--ui-font,sans-serif)}
+.pisle.hdrpop .prounds i{width:7px;height:7px}
+.pisle.hdrpop .pctl{grid-column:1/-1;justify-content:center;gap:8px;margin-top:2px}
+.pisle.hdrpop .pplay.sm{width:38px;height:38px} .pisle.hdrpop .pplay.sm svg{width:15px;height:15px}
+.pisle.hdrpop .pico{width:34px;height:34px} .pisle.hdrpop .pico svg{width:15px;height:15px}
+:root[data-theme="dark"] .pisle.hdrpop .pi-pdial{background:radial-gradient(circle at 34% 28%,#4a5068 0,#353a4d 55%,#23263a 100%);box-shadow:0 6px 12px -4px rgba(0,0,0,.6),inset 0 -2px 4px rgba(0,0,0,.4),inset 0 1px 1px rgba(255,255,255,.15)}
+/* 머리 줄 시계 알약도 한 치 작게 */
+.hpomo{height:32px;gap:6px;padding:0 11px 0 3px}
+.hp-puck{width:26px;height:26px} .hp-dial svg{width:22px;height:22px}
+#pomomini .hp-tm{font-size:14.5px}
+/* 「집중」을 누르면 뜨는 작은 창(멈춰 있을 때) — 시간 고르기 알약 한 줄 */
+.pisle.hdrpop .pi-len{grid-column:1/-1;justify-content:center;gap:6px;margin:2px 0 0;flex-wrap:nowrap}
+.pisle.hdrpop .pi-len .pill{padding:5px 10px;font-size:12.5px;min-height:0}
+/* 집중 창: 무엇에 집중할지 · 방해금지(2026-12-08) */
+.pi-ctx{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:8px}
+.pi-ctxl{width:100%;font:600 11.5px var(--ui-font);color:var(--ink-soft)}
+.pi-ctx .pill{font-size:12px;padding:4px 10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pi-dnd{grid-column:1/-1;display:flex;align-items:center;gap:6px;margin-top:8px;padding:6px 10px;border-radius:12px;background:var(--fill,rgba(0,0,0,.04));font:600 12.5px var(--ui-font);color:var(--ink);cursor:pointer}
+.pi-dnd input{width:16px;height:16px;margin:0;accent-color:var(--sepia)}
+.pi-dnd small{margin-left:auto;font-weight:400;font-size:10.5px;color:var(--faint)}
+.dndg ol{padding-left:20px;line-height:1.7} .dndg li{margin:4px 0}
+html.pomo-quiet .qkfab{opacity:0;pointer-events:none}
+.pisle.hdrpop.open{max-width:calc(100vw - 16px);box-sizing:border-box}
+/* 집중 창 닫기 ✕ (0.68 — 눌러 보고 싶게: 바탕 원이 늘 보이게) */
+.pisle .pi-pop{position:relative}
+.pisle .pi-x{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;padding:0;border:1px solid var(--line,rgba(0,0,0,.12));background:var(--fill,rgba(0,0,0,.05));color:var(--ink-soft,#5b5249);cursor:pointer;z-index:2}
+.pisle .pi-x svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.pisle .pi-x:hover{background:var(--accent-soft,rgba(0,0,0,.09));color:var(--ink)}
+.pisle .pi-x:active{transform:scale(.92)}
+.pisle .pi-x::after{content:"";position:absolute;inset:-7px}
+.pisle.hdrpop .pi-pop{padding-top:34px}
+.pisle.hdrpop{max-width:calc(100vw - 16px);box-sizing:border-box}
+
+/* 머리 줄 정리(2026-12-09 — 수신록처럼): 보기 크기는 설정 → 화면 꾸미기, 서랍은 글방 홈 「내 원고」 줄 오른쪽(PC는 위 메뉴 그대로) */
+.sth1row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.sth1row .sth1{margin-right:auto}
+.sthdrawer{display:inline-flex;align-items:center;gap:6px;flex:none;padding:6px 13px;border:1px solid var(--line,var(--edge));border-radius:999px;background:var(--fill,transparent);color:var(--ink-soft);font:600 13px/1.2 var(--ui-font,sans-serif);cursor:pointer}
+.sthdrawer svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sthdrawer:hover{color:var(--sepia)} .sthdrawer:active{transform:scale(.96)}
+/* 하루 세 번 알림 띠(2026-12-09 — 수신록에서 옮김, 설정 맨 위) */
+.nickband{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line,#e4ddd2);border-radius:var(--r-lg,16px);background:var(--card,#fff)}
+.nickband .nbic{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--accent-soft,#f1ebe0);color:var(--sepia);font-size:16px}
+.nickband .nbtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.nickband small{font:600 11.5px/1.2 var(--ui-font);color:var(--soft)}
+.nickband b{font:700 15.5px/1.3 var(--ui-font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nickband .btn{flex:none}
+/* 하루 세 번 알림 칸 */
+.pushrows{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.pushrow{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"n d s" "n d t";align-items:center;column-gap:10px;row-gap:4px;padding:8px 10px;border:1px solid var(--line,#e4ddd2);border-radius:12px;background:var(--fill,#faf7f1)}
+.pushrow .pushn{grid-area:n;font:700 13px/1 var(--ui-font);color:var(--sepia);min-width:2.2em}
+.pushrow .pushd{grid-area:d;font:500 12.5px/1.45 var(--ui-font);color:var(--soft);min-width:0}
+.pushrow select{grid-area:s;font-size:14px;padding:4px 6px;border-radius:8px}
+.pushrow .btn{grid-area:t;justify-self:end}
+@media (max-width:420px){ .pushrow{grid-template-columns:auto 1fr;grid-template-areas:"n s" "d d" "t t"} .pushrow select{justify-self:end} }
+.pushband.open{border-bottom-left-radius:6px;border-bottom-right-radius:6px;margin-bottom:0}
+.pushpanel{margin:0 0 14px;border:1px solid var(--line,#e4ddd2);border-top:0;border-radius:0 0 var(--r-lg,16px) var(--r-lg,16px);background:var(--card,#fff);padding:4px 14px 12px}
+.pushpanel .pushset{margin:0;border:0;box-shadow:none;background:none;padding:0}
+.pushpanel .pushset>.label{display:none}
