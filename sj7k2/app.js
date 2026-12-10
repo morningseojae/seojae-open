@@ -238,7 +238,7 @@ function aiLaneDrop(bg,msg){ const W=bg?AIW_BG:AIW; try{ W&&W.terminate(); }catc
 // ───────── 익명 사용 통계(공개판만, 2026-11-01): 하루 한 번 숫자만 공개 창구로(stat). 글·제목·이름·메일·기기 번호는 보내지 않음 ─────────
 // 이 기기에 남는 것(seojae-open.stat): 처음 쓴 날·보낸 날·오늘 기능 횟수. 설정 맨 아래 「익명 사용 통계」(또는 개인정보처리방침 페이지 단추)에서 끄면 보내지 않음. 브라우저 「추적 안 함」이면 처음부터 보내지 않음
 const ST_KEY="seojae-open.stat", ST_ADMIN="4gospel@gmail.com";
-const ST_FEATS=new Set(["today","qt","write","room","diary","shelf","drawer","settings","rt","rtcheck","read","ai","save","also","install","guide","listen","hymn","qk","bs","book","fb","donate","open","tip","push"]);   // 새로 세려면 창구 ST_FEATS·스튜디오 FN에도(2026-11-24 길잡이·해설 듣기·찬송가·빠른 메모·묵상 책장·책·의견·후원 더함)
+const ST_FEATS=new Set(["today","qt","write","room","diary","shelf","drawer","settings","rt","rtcheck","read","ai","save","also","install","guide","listen","hymn","qk","bs","book","fb","donate","open","tip","push","ham","hampost"]);   // 새로 세려면 창구 ST_FEATS·스튜디오 FN에도(2026-11-24 길잡이·해설 듣기·찬송가·빠른 메모·묵상 책장·책·의견·후원 더함)
 const statCfg=()=>{ try{ return JSON.parse(localStorage.getItem(ST_KEY)||"null")||{}; }catch(_){ return {}; } };
 const statSet=o=>{ try{ localStorage.setItem(ST_KEY,JSON.stringify(Object.assign(statCfg(),o))); }catch(_){} };
 const statDnt=()=>navigator.doNotTrack==="1"||window.doNotTrack==="1"||navigator.globalPrivacyControl===true;
@@ -252,7 +252,7 @@ const statOn=()=>{ if(statMe()) return false; const c=statCfg(); return c.off==n
 //   앱을 연 시각(몇 시) · 화면별 머문 초(화면이 보이고 5분 안에 손을 댄 동안만) · 지난날 하루 머문 시간 · 처음 쓴 주(월요일)와 「이번 주 처음 연 기기」 · 최근 7일·30일 중 연 날 수 · 운영체제 종류 · 알림 켬 · 어두운 화면.
 //   기기 번호·글·제목·이름·메일은 여전히 보내지 않음(서버는 날짜별 합계만 남기고 180일 뒤 지움). 관리 스튜디오가 이 숫자로 시간대·머문 시간·다시 오는 비율(처음 쓴 주별)을 그림
 // c.f = {d:날짜, c:{기능·h시:횟수}, t:{화면:초}, sc·st:{보낸 만큼}, su:[보낸 기능]} · c.p = 지난날 몫 중 아직 못 보낸 것 · c.ld = 오늘 머문 초 {d,s} · c.ldq = 보낼 지난날 머문 초 · c.ad = 연 날(최근 30일) · c.wk = 「이번 주 처음」을 보낸 주(월요일)
-const ST_GW="https://seojae-push.susindee503.workers.dev", ST_SCR=new Set(["today","qt","write","room","diary","shelf","drawer","settings"]);
+const ST_GW="https://seojae-push.susindee503.workers.dev", ST_SCR=new Set(["today","qt","write","room","diary","shelf","drawer","settings","ham"]);
 const stMon=d=>{ const t=new Date(d+"T00:00:00"); t.setDate(t.getDate()-((t.getDay()+6)%7)); return dkey(t); };
 const stOs=()=>{ const u=navigator.userAgent||""; return /iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?"ios":/Android/.test(u)?"android":/Mac OS X|Macintosh/.test(u)?"mac":/Windows/.test(u)?"win":"other"; };
 const stDark=()=>{ const th=document.documentElement.getAttribute("data-theme"); return th==="dark"||(th!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches); };
@@ -324,9 +324,9 @@ function stuHover(e){ const C=STU.cd, w=$("#studioview .stuwrap"), svg=w?.queryS
 function studioSum(days,key){ return days.reduce((a,x)=>a+(+x.a[key]||0),0); }
 // 2026-12-09 팀장님 「관리자 스튜디오도 수신록처럼 좀 더 분석을 잘 할 수 있도록」 — 탭 일곱(요약·시간대·머문 시간·다시 오는 비율·기능·기기·환경·응원)과 표 받기(CSV).
 // 숫자는 모두 날짜별 익명 합계(공개판 앱 → 아침 서재 서버 st 표, 예전 앱 몫은 공개 창구 st:날짜 — 창구 statAdmin_이 날마다 더해 줌). 시간대·머문 시간·처음 쓴 주는 2026-12-09(공개판 4.3)부터 쌓임
-const STU_FN={today:"오늘",qt:"묵상",write:"글방 글쓰기",room:"글방",diary:"일기",shelf:"책장",drawer:"서랍",settings:"설정",rt:"성경읽기표 열기",rtcheck:"읽기표 장 체크",read:"말씀 다 읽음",ai:"AI 부르기",save:"글 간직",also:"함께 읽기 더함",install:"앱 설치",guide:"묵상 길잡이(해설) 보기",listen:"해설 영상 듣기",hymn:"찬송가·CCM 듣기",qk:"빠른 메모(＋)",bs:"묵상 책장",book:"상세 매뉴얼 책 펴기",fb:"의견 보내기",donate:"후원 창 열기",open:"앱 열기(횟수)",tip:"팁 창(매뉴얼·다른 팁)",push:"말씀 알림 켬"};
-const STU_SCR={today:"오늘",qt:"묵상",write:"글방 글쓰기",room:"글방",diary:"일기",shelf:"책장",drawer:"서랍",settings:"설정",other:"그 밖의 창"};
-const STU_TABS=[["sum","요약"],["time","시간대"],["stay","머문 시간"],["ret","다시 오는 비율"],["feat","기능"],["env","기기·환경"],["cheer","응원"]];
+const STU_FN={today:"오늘",qt:"묵상",write:"글방 글쓰기",room:"글방",diary:"일기",shelf:"책장",drawer:"서랍",settings:"설정",rt:"성경읽기표 열기",rtcheck:"읽기표 장 체크",read:"말씀 다 읽음",ai:"AI 부르기",save:"글 간직",also:"함께 읽기 더함",install:"앱 설치",guide:"묵상 길잡이(해설) 보기",listen:"해설 영상 듣기",hymn:"찬송가·CCM 듣기",qk:"빠른 메모(＋)",bs:"묵상 책장",book:"상세 매뉴얼 책 펴기",fb:"의견 보내기",donate:"후원 창 열기",open:"앱 열기(횟수)",tip:"팁 창(매뉴얼·다른 팁)",push:"말씀 알림 켬",ham:"함께",hampost:"함께 나눔"};
+const STU_SCR={today:"오늘",qt:"묵상",write:"글방 글쓰기",room:"글방",diary:"일기",shelf:"책장",drawer:"서랍",settings:"설정",ham:"함께",other:"그 밖의 창"};
+const STU_TABS=[["sum","요약"],["time","시간대"],["stay","머문 시간"],["ret","다시 오는 비율"],["feat","기능"],["env","기기·환경"],["ham","함께"],["cheer","응원"]];
 const stuMin=s=>{ const m=Math.round((+s||0)/60); return m<60?m+"분":Math.floor(m/60)+"시간"+(m%60?" "+m%60+"분":""); };
 const stuPct=(a,b)=>b?Math.round(a/b*100):0;
 const stuDay=s=>{ const t=new Date(s+"T00:00:00"); return isNaN(t)?s:`${t.getMonth()+1}.${t.getDate()}`; };
@@ -401,6 +401,7 @@ function studioPaint(){ const ov=$("#studioview"); if(!ov) return; const D=STU.d
     const feats=Object.keys(STU_FN).map(k=>({k,n:sum("f."+k),u:sum("u."+k)})).filter(x=>x.n).sort((a,b)=>b.n-a.n);
     body=`<div class="stu2">${sec(`많이 쓰는 기능 <small>(${STU.days}일 · 횟수 · 쓴 기기 날 수)</small>`,stuBars(feats.map(f=>({l:STU_FN[f.k],v:f.n,s:` · ${f.u}`}))))}${sec(`기능을 쓴 기기 비율 <small>(연 기기 날 가운데)</small>`,stuBars(feats.filter(f=>f.k!=="open").map(f=>({l:STU_FN[f.k],v:stuPct(f.u,sum("dev")),f:v=>v+"%"})).sort((a,b)=>b.v-a.v)))}</div>`
       +sec(`창구가 대신 한 일 <small>(${STU.days}일)</small>`,stuGrp(days,"gw.",{aiShared:"함께 쓰는 AI",llGuide:"생명의 삶 길잡이",suGuide:"매일성경 길잡이",dailyLL:"생명의 삶 본문",dailyBible:"매일성경 본문",searchBooks:"책 찾기",bookDetail:"책 정보",musicFind:"찬송가·CCM 찾기",feedback:"의견 보내기",suYt:"해설 영상 찾기"})+`<p class="hint" style="margin-top:8px">AI 켠 기기 날 수 ${sum("aiOn").toLocaleString()} · 함께 읽기 쓰는 기기 날 수 ${sum("alsoOn").toLocaleString()} · 말씀 알림 켠 기기 날 수 ${sum("pushOn").toLocaleString()}</p>`);
+  } else if(T==="ham"){ body=hamAdmHtml();
   } else if(T==="env"){
     const vers={}; days.forEach(x=>Object.keys(x.a).forEach(k=>{ if(k.startsWith("v.")) vers[k.slice(2)]=(vers[k.slice(2)]||0)+x.a[k]; }));
     const K=D.keys||{}, dv=sum("dev");
@@ -514,7 +515,7 @@ function connectView(){
         <details class="more"><summary>구글로 시작하면 어떻게 되나요?</summary><ul class="steps sub">
           <li>구글 계정으로 로그인하고 「허용」을 누르면 끝입니다.</li>
           <li>아침 서재는 <b>이 앱이 만든 파일만</b> 볼 수 있습니다. 드라이브의 다른 파일·메일·사진은 보지도 고치지도 못합니다.</li>
-          <li>글은 아침 서재를 만든 사람의 서버를 지나지 않습니다. 내 브라우저에서 내 드라이브로 바로 갑니다.</li></ul></details></div>
+          <li>글은 아침 서재를 만든 사람의 서버를 지나지 않습니다. 내 브라우저에서 내 드라이브로 바로 갑니다. 다른 분께 보이는 것은 내가 「함께」에 나누기로 고른 글뿐입니다.</li></ul></details></div>
       <div class="startcard">
         <button class="btn startbtn" onclick="locStart(this)">구글 없이 이 기기에서 시작하기</button>
         <p class="sub">구글 계정이 없거나 나중에 하고 싶을 때. 글은 <b>이 기기에만</b> 간직됩니다. 날마다 이 기기 안에 사본을 남기고, 가끔 「백업 파일 받기」로 카카오톡 「나와의 채팅」이나 메일에 사본을 보내 두면 안전합니다. 나중에 언제든 구글로 이어 글을 옮길 수 있습니다.</p></div>
@@ -765,7 +766,7 @@ function save(){
   if(!SERVER){ if(GAS) setDirty(true); return; }   // 구글에 못 닿은 동안 쓴 것도 표시 → 닿으면 덮지 않고 합침
   setDirty(true);                                          // 구글에 닿을 때까지 '아직 못 감' 표시
   clearTimeout(saveT);
-  saveT=setTimeout(()=>{ saveT=null; pushSave(); },300);
+  saveT=setTimeout(()=>{ saveT=null; pushSave(); },300); hamKick(9000);   // 「함께」에 나눈 글이 바뀌었으면 조금 뒤 맞춤
 }
 function flushSave(){ if(saveT){ clearTimeout(saveT); saveT=null; pushSave(); } }
 let SAVING=false, AGAIN=false;
@@ -1421,6 +1422,11 @@ const MANUALS=[["quick","간단 매뉴얼","읽자마자 바로 써 보는 한 �
 // 새 소식을 더할 때: NEWS 맨 앞에 넣고 id 는 날짜(같은 날 둘째는 2026-11-02b 처럼 — 글자 순서로 새것이 뒤). 본 소식 id 는 이 기기에만(seojae-open.newsSeen)
 // 새 소식 — 후원하기는 무엇을 바꿔도 여기에 넣지 않음(2026-11-24 팀장님 「팝업 알림으로 가지 않도록」)
 const NEWS=[
+ {id:"2026-12-10",date:"2026년 12월 10일",title:"마음을 나누는 자리, ‘함께’",items:[
+  ["🌿","새 메뉴 「함께」","묵상과 읽고 있는 책을 나누는 조용한 자리가 생겼어요. 조회 수도 순위도 없으니 잘 쓴 글이 아니어도 괜찮아요. 읽고 쉬었다 가셔도, 한 줄만 두고 가셔도 좋아요.",""],
+  ["🔒","처음은 늘 「비밀글」","지금까지 쓴 글은 모두 그대로 나만 봐요. 나누고 싶은 날만 묵상 화면의 「간직하기」에서 「비밀글」 체크를 풀고 간직하세요. 다시 체크하면 ‘함께’에서 바로 사라져요. 이름 없이 나눌 수도 있어요.",""],
+  ["📖","읽고 있는 책도","책장에서 책을 눌러 「비밀」 체크를 풀면 표지와 제목만 보여요. 쪽수·독후감·밑줄은 나가지 않아요.",""],
+  ["⚙️","별명과 중요한 설정은 맨 위에","별명은 저절로 지어 드렸어요. 설정 맨 위 「별명 바꾸기」에서 바꿀 수 있고, 구글 설정·알림·묵상지도 그 자리에 모았어요.",""]]},
  {id:"2026-12-09b",date:"2026년 12월 9일",title:"잔잔한 배경 음악",items:[
   ["🎹", "열면 잔잔한 배경 음악", "아침 서재를 열면 CCM 피아노 연주가 작은 소리에서 서서히 흘러요. 맨 위 ▶ 왼쪽 악기 그림을 누르면 CCM → 첼로 → 피아노로 바뀌고, 「❚❚ 멈춤」을 누르면 이번에 연 동안만 쉬어요.", "휴대폰은 화면을 한 번 누르면 시작돼요"],
   ["🎧", "다른 소리가 나면 잠시 쉬어요", "말씀 듣기·찬송가·해설 영상이 나오거나 집중 시간 방해금지 동안은 음악이 잠시 멈췄다가, 끝나면 다시 서서히 흘러요. 곡마다 듣던 자리도 기억해요.", ""],
@@ -2674,8 +2680,8 @@ setInterval(()=>{ const d=today(), p=tgPart(); if(d===SHOWN_DAY&&p===SHOWN_PART)
 // 흐름: 밑줄(읽다 붙잡은 문장) → 글(그 문장으로 쓴 묵상·설교·에세이) → 원고(글을 모아 엮는 책)
 let AUTOKEEP_ON=false, SCRIV_EDIT=null, SCRIV_T=0, SCRIV_PREV=false, SCRIV_BASE=null;   // 이어 읽기 「고치기」 (아래 scrivHtml)
 let AI_MODE="write";   // 오른쪽 AI 창: write 글쓰기 도우미 · research 조사 도우미 (아래 「AI 조사 도우미」)
-const NAV_ICO={today:'<path d="M3.5 17.5h17M7 17.5a5 5 0 0 1 10 0M12 5.5v2.2M5.7 9.2l1.5 1.5M18.3 9.2l-1.5 1.5M3.5 13.8h2.2M18.3 13.8h2.2"/>',qt:'<path d="M12 6.8C10 5.3 7 5 4 5.8v12.4c3-.8 6-.5 8 1 2-1.5 5-1.8 8-1V5.8c-3-.8-6-.5-8 1zM12 6.8v12.4"/>',diary:'<path d="M6.5 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5h-11zM9.5 3.5v17M12.5 8h3.5M12.5 11.5h2.5"/>',drawer:'<path d="M4.5 4.5h15v15h-15zM4.5 12h15M10 8.2h4M10 15.8h4"/>',shelf:'<path d="M5 4.5h3.2v15H5zM9.6 6.5h3.2v13H9.6zM14.4 5.6l3-.8 3.2 13.9-3 .8zM3.5 19.5h17"/>'};
-const TABS=[["today","오늘"],["qt","묵상"],["shelf","책장"],["diary","일기"],["drawer","서랍"],["write","글방"]];   // 순서(팀장님 2026-10-31): 오늘(집) · 묵상 · 책장 · 일기 · 서랍(보관함, 서랍 모양)   // 글쓰기(글방)는 따로 떨어진 특별한 방 — 맨 오른쪽, 다른 모양   // 묵상 = 말씀 글(묵상·설교), 글쓰기 = 책 글·자유 글. 둘 다 같은 쓰기 화면(track 만 다름). 설정은 오른쪽 위 톱니
+const NAV_ICO={ham:'<path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.5 19c.3-3.3 2.5-5 5.5-5s5.2 1.7 5.5 5M15.5 5.3a3 3 0 0 1 0 5.5M16.8 14.3c2.1.5 3.5 2.1 3.7 4.7"/>',today:'<path d="M3.5 17.5h17M7 17.5a5 5 0 0 1 10 0M12 5.5v2.2M5.7 9.2l1.5 1.5M18.3 9.2l-1.5 1.5M3.5 13.8h2.2M18.3 13.8h2.2"/>',qt:'<path d="M12 6.8C10 5.3 7 5 4 5.8v12.4c3-.8 6-.5 8 1 2-1.5 5-1.8 8-1V5.8c-3-.8-6-.5-8 1zM12 6.8v12.4"/>',diary:'<path d="M6.5 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5h-11zM9.5 3.5v17M12.5 8h3.5M12.5 11.5h2.5"/>',drawer:'<path d="M4.5 4.5h15v15h-15zM4.5 12h15M10 8.2h4M10 15.8h4"/>',shelf:'<path d="M5 4.5h3.2v15H5zM9.6 6.5h3.2v13H9.6zM14.4 5.6l3-.8 3.2 13.9-3 .8zM3.5 19.5h17"/>'};
+const TABS=[["today","오늘"],["qt","묵상"],["shelf","책장"],["diary","일기"],["ham","함께"],["drawer","서랍"],["write","글방"]];   // 순서(팀장님 2026-10-31): 오늘(집) · 묵상 · 책장 · 일기 · 서랍(보관함, 서랍 모양)   // 글쓰기(글방)는 따로 떨어진 특별한 방 — 맨 오른쪽, 다른 모양   // 묵상 = 말씀 글(묵상·설교), 글쓰기 = 책 글·자유 글. 둘 다 같은 쓰기 화면(track 만 다름). 설정은 오른쪽 위 톱니
 // 손으로 그린 듯 조금씩 다른 톱니 — 놋쇠 열쇠 같은 아날로그 느낌
 function gearSvg(){
   const n=9, cx=24, cy=24, pts=[];
@@ -2717,7 +2723,7 @@ function sjRoot(){ if(history.state&&(history.state.sj||history.state.sjRoot)) r
 //   떠오른 한 줄을 바로 끄적이기에 · 오늘 묵상·일기·끄적이기 판·AI로 한 번에. 휴대폰 아래 메뉴에서 뺀 「AI」도 여기로. 쓰는 화면(글·묵상)과 설정에서는 숨김. 새 저장 칸 없음(끄적임 S.jots 그대로)
 function qkFab(){ let b=$("#qkfab"); if(!b){ b=document.createElement("button"); b.id="qkfab"; b.className="qkfab"; b.type="button"; b.setAttribute("aria-label","빠른 메모 · AI"); b.title="빠른 메모 — 떠오른 한 줄을 바로 끄적여 둡니다 · AI에게 묻기";
     b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>`; b.onclick=qkOpen; document.body.appendChild(b); }
-  b.hidden=tab==="write"||tab==="settings"||tab==="diary"; }   // 일기는 쪽 가장자리를 눌러 넘기므로 가리지 않게
+  b.hidden=tab==="write"||tab==="settings"||tab==="diary"||tab==="ham"; }   // 일기는 쪽 가장자리를 눌러 넘기므로 가리지 않게
 // 아이폰: 키보드가 올라오면 빠른 메모 판도 키보드 위로(2026-11-30 갤럭시·아이폰 동작 점검 — 「끄적여 두기」 단추가 키보드에 가리던 것)
 function qkFitKb(){ const d=$("#qksheet"), vv=window.visualViewport; if(!d||!vv) return; const gap=Math.max(0,innerHeight-vv.height-vv.offsetTop); d.style.bottom=gap+"px"; d.style.top="auto"; d.style.height=vv.height+"px"; }
 try{ window.visualViewport?.addEventListener("resize",qkFitKb); window.visualViewport?.addEventListener("scroll",qkFitKb); }catch(_){}
@@ -2809,7 +2815,7 @@ addEventListener("popstate",e=>{ const st=e.state, ov=sjOverlay();
   if(Date.now()-BACK_WARN<2500){ history.back(); return; }   // 한 번 더 → 앱을 나감
   BACK_WARN=Date.now(); toast("뒤로 한 번 더 누르면 앱을 나갑니다"); try{ history.pushState(SJ_CUR||{sj:++SJ,tab,o:{}},""); }catch(_){} });
 let TRACK_PICK=false;   // 메뉴(묵상/글쓰기)로 갈래를 정해 들어왔는가
-function goInner(t,o){ if(t==="write"&&tab!=="write") SU_OPEN=false; TRACK_PICK=!!o.track; if(editId&&FRESH[editId]!=null&&o.edit!==editId) dropFresh(editId); if(SCRIV_EDIT){ if($("#scta")) scrivAuto(true); SCRIV_EDIT=null; } if(NEW_BUILD&&t!=="write") setTimeout(tryReload,800); if(RF){ RF=null; $("#rfcard")?.remove(); } if(t!=="write"){ if(AI_MODE!=="research") aiClose(); keepAwake(false); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }   // 미뤄 둔 새 버전은 글 화면을 나갈 때 · 다듬기 상자·AI 창 닫기
+function goInner(t,o){ HAM_W=null; hamKick(2500); if(t==="write"&&tab!=="write") SU_OPEN=false; TRACK_PICK=!!o.track; if(editId&&FRESH[editId]!=null&&o.edit!==editId) dropFresh(editId); if(SCRIV_EDIT){ if($("#scta")) scrivAuto(true); SCRIV_EDIT=null; } if(NEW_BUILD&&t!=="write") setTimeout(tryReload,800); if(RF){ RF=null; $("#rfcard")?.remove(); } if(t!=="write"){ if(AI_MODE!=="research") aiClose(); keepAwake(false); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }   // 미뤄 둔 새 버전은 글 화면을 나갈 때 · 다듬기 상자·AI 창 닫기
   if(t==="write"&&!o.edit&&!o.fromNote&&!o.fromWriting&&!o.new){   // 쓰기로 들어오면 오늘 쓴 글이 있을 때 그 글을 이어서 (묵상 먼저). 새로 쓰려면 「새 글」
     const tr=o.track||track, ws=live().filter(w=>w.date===(o.date||today())&&w.track===tr); const w=ws.find(x=>x.type==="묵상")||ws[0]; if(w){ o=Object.assign({},o,{edit:w.id}); } }
   { const ew=o.edit&&S.writings.find(x=>x.id===o.edit); if(ew&&ew.trashed){ t="drawer"; o={sub:"trash"}; setTimeout(()=>toast("휴지통에 있는 글입니다. 「되살리기」를 누른 뒤 열 수 있습니다"),100); } }
@@ -2821,7 +2827,7 @@ function goInner(t,o){ if(t==="write"&&tab!=="write") SU_OPEN=false; TRACK_PICK=
 const FLOW=`<div class="flow"><span><b>묵상</b> 날마다 말씀 앞에서 쓴 글</span><i>→</i><span><b>끄적이기</b> 수시로 적어 두는 글감</span><i>→</i><span><b>글쓰기</b> 책을 읽고, 생각을 엮어 쓴 글</span><i>→</i><span><b>원고</b> 글을 모아 엮는 한 권의 책</span></div>`;
 // 화면 넘김 (2026-10-31 팀장님: 「모든 화면이 넘어갈 때 페이드 인·아웃」): 화면 이름이 바뀔 때만 — 같은 화면을 다시 그릴 때·일기장 넘기기·동작 줄이기면 안 함
 let FADE_K=null;
-const fadeKey=()=>tab+"|"+(tab==="room"?ST_ACT:tab==="write"?(editId||"new")+track:tab==="drawer"?drawerSub:"");
+const fadeKey=()=>tab+"|"+(tab==="room"?ST_ACT:tab==="write"?(editId||"new")+track:tab==="drawer"?drawerSub:tab==="ham"?HAM.kind:"");
 function fadeGhost(){ const m=$("#main"); if(!m||!m.firstElementChild||document.documentElement.dataset.vsize==="s") return null;
   const r=m.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return null;
   const g=document.createElement("div"); g.className="pgghost"; g.setAttribute("aria-hidden","true"); g.inert=true;
@@ -2842,7 +2848,7 @@ function render0(){
   // 같은 쓰기 화면을 다시 그릴 때(말씀/책 바꾸기, 합친 뒤 등) 쓰던 제목·본문을 그대로 지켜 줍니다
   const keep=!NAV&&tab==="write"&&$("#wbody")?{e:editId,t:$("#wtitle").value,b:$("#wbody").value,p:$("#wpassage")?.value}:null;
   const gb=$("#gearbtn"); if(gb){ if(!gb.firstChild) gb.innerHTML=gearSvg(); gb.classList.toggle("on",tab==="settings"); }
-  $("#nav").innerHTML=TABS.map(([k,n])=>`<button class="${k==="write"?"navroom ":k==="today"?"navhome ":k==="drawer"?"navdrawer ":""}${(k==="qt"?tab==="write"&&track==="bible":k==="write"?tab==="room"||(tab==="write"&&track!=="bible"):k===tab)?"on":""}" onclick="${k==="qt"?"go('write',{track:'bible'})":k==="write"?"go('room')":`go('${k}')`}">${k==="write"?`${ICO.pen}<span>${n}</span>`:NAV_ICO[k]?`<svg class="nvi" viewBox="0 0 24 24" aria-hidden="true">${NAV_ICO[k]}</svg><span class="nvt">${n}</span>`:n}</button>`).join("")+`<button class="navai ${AI_MODE==="research"&&$("#aipanel")?"on":""}" onclick="rsToggle()" title="AI 조사 도우미 — 오른쪽 창에서 대화하며 자료를 찾습니다">✦<span>AI</span></button>`; qkFab(); useApply(); $("#hdrdrawer")?.classList.toggle("on",tab==="drawer");
+  $("#nav").innerHTML=TABS.map(([k,n])=>`<button class="${k==="write"?"navroom ":k==="today"?"navhome ":k==="drawer"?"navdrawer ":k==="ham"?"navham ":""}${(k==="qt"?tab==="write"&&track==="bible":k==="write"?tab==="room"||(tab==="write"&&track!=="bible"):k===tab)?"on":""}" onclick="${k==="qt"?"go('write',{track:'bible'})":k==="write"?"go('room')":`go('${k}')`}">${k==="write"?`${ICO.pen}<span>${n}</span>`:NAV_ICO[k]?`<svg class="nvi" viewBox="0 0 24 24" aria-hidden="true">${NAV_ICO[k]}</svg><span class="nvt">${n}</span>`:n}</button>`).join("")+`<button class="navai ${AI_MODE==="research"&&$("#aipanel")?"on":""}" onclick="rsToggle()" title="AI 조사 도우미 — 오른쪽 창에서 대화하며 자료를 찾습니다">✦<span>AI</span></button>`; qkFab(); useApply(); $("#hdrdrawer")?.classList.toggle("on",tab==="drawer"); hamDot();
   paintStreak();
   if(NEED_CONNECT||AUTH_FAIL){ $("#main").innerHTML=connectView(); return; }
   $("#main").innerHTML=(DRV_NEED?`<div class="notice">구글 드라이브와 잠시 떨어져 이 기기의 사본을 보여 드립니다. 쓰는 글은 이 기기에 남아 있다가, 이으면 드라이브로 갑니다. <button class="btn small ink" onclick="drvStart(this)">구글 드라이브에 잇기</button></div>`:SERVER?"":GAS?`<div class="notice">구글 서버에 아직 닿지 못해 이 기기의 사본을 보여 드립니다. 인터넷을 확인한 뒤 <a href="#" onclick="fetchFresh(false);return false">다시 시도</a></div>`:location.protocol==="file:"?`<div class="notice">파일로 직접 연 상태라 저장이 되지 않습니다. 아침 서재 주소(인터넷)로 열어 주세요.</div>`:"")+locNudge()+VIEWS[tab]();
@@ -3692,6 +3698,7 @@ document.addEventListener("pointercancel",()=>{ const g=STK_DRAG; if(!g) return;
 document.addEventListener("keydown",e=>{ if(STK_SEL&&(e.key==="Delete"||e.key==="Backspace")&&!e.target.matches?.("input,textarea,select,[contenteditable]")){ e.preventDefault(); stkAct("x"); } });
 
 const VIEWS={
+ham(){ return hamView(); },
 diary(){ return diaryPage(); },
 today(){
   const d=new Date(), t=today(), b=curBook();
@@ -3847,6 +3854,7 @@ write0(){
           <button class="seal" id="sealbtn" onclick="pressSeal()" aria-label="간직">${waxSeal()}</button>
           <div class="sealtext"><b class="ttl">${dtype==="설교초안"?"설교초안 봉인":"봉인을 누르면"}</b><span>${PLACE()}에 저장${track==="bible"&&(dtype||"묵상")==="묵상"&&canSync()?"되고, 노션에도 실립니다.":canNotion()?"됩니다. 노션은 「노션에 보내기」로.":"됩니다."}</span><span class="sealkey">✓ 쓰는 동안 저절로 간직돼요(자동 저장)${matchMedia("(pointer:coarse)").matches?"":` · ${/Mac|iPhone|iPad/.test(navigator.platform||"")?"⌘S":"Ctrl+S"}로 바로 간직`}</span></div>
         </div>
+        ${hamSeal(w,dtype)}
         <div id="syncstamp">${syncStamp(w)}${w?.syncError?`<div class="muted" style="margin-top:8px">${esc(w.syncError)}</div>`:""}</div>
         <div class="row sideacts"><button class="btn small" onclick="copyW()" title="제목과 본문을 복사해 카톡·블로그 등에 붙여 넣을 수 있습니다">글 복사</button>
         ${w?.type==="묵상을설교로"&&!PUB?`<button class="btn small" onclick="pullNotion('${w.id}')" title="설교작성 프로젝트가 노션 이 페이지에 쓴 글을 앱으로 가져옵니다">${ICO.down}노션에서 가져오기</button>`:""}${w&&CONF.notion?`<button class="btn small" onclick="syncWriting(S.writings.find(x=>x.id==='${w.id}'),false,true)">${w.notion?.page?"노션에 다시 보내기":"노션에 보내기"}</button>`:""}${w?`<button class="btn small danger" onclick="delWriting('${w.id}')">휴지통에 넣기</button>`:""}</div>
@@ -3920,14 +3928,15 @@ drawer(){
 },
 settings(){ const g=setGroups(), need=g.flatMap(x=>x.rows).filter(r=>r.st==="need"&&r.body);
   return `<div class="setpage"><div class="sethead"><h2>설정</h2><span class="spacer"></span>${need.length?`<a href="#" class="setneed" onclick="setJump('${need[0].k}');return false">설정 필요 ${need.length}곳 →</a>`:""}<button class="setall" onclick="setAll()">${g.flatMap(x=>x.rows).filter(r=>r.body).some(r=>!(r.k in SET_OPEN?SET_OPEN[r.k]:r.st==="need"))?"모두 펼치기":"모두 접기"}</button></div>
+  ${setKeys()}
   ${donateBand()}
   ${bookBand()}
-  ${pushBand()}
   <div class="setlay"><nav class="setnav" aria-label="설정 갈래">${g.map(x=>`<a href="#setg-${x.id}" data-g="${x.id}" style="--acc:${x.acc}" onclick="setGo('${x.id}');return false"><span>${x.ic}</span>${x.t}</a>`).join("")}</nav>
   <div class="setlist">${g.map(x=>{ const rows=x.rows.map(r=>setItem(r)).join(""); return rows?`<section class="setgrp" id="setg-${x.id}" style="--acc:${x.acc}"><h3>${x.t}</h3><div class="setpanel">${rows}</div></section>`:""; }).join("")}</div></div></div>`;
 }
 };
 const AFTER={
+  ham(){ setTimeout(hamClamp,30); if(HAM.kind==="mine") hamMine(); if(Date.now()-HAM.at>12000) hamLoad(); },
   diary(){ paintPalette(); stkFitAll(); },
   write(){ if($("#aipanel")){ if(AI_KEY!==aiKeyNow()) aiLoad(); aiDraw(); } READVIEW=false; EDIT_BASE=editId?(S.writings.find(x=>x.id===editId)?.updated||null):null; EDIT_WARNED=false; grow(); countW(); restoreDraft(); stDraftPaint(); paintPalette(); stkFitAll(); paintSu(); keepAwake(true); },
   drawer(){ if(drawerSub==="all") renderArchive(); },
@@ -4948,7 +4957,7 @@ function keepWriting(auto){
   render(); if(focus) toggleFocus();
   syncWriting(w); return w;
 }
-function saveWriting(){ keepWriting(false); }
+function saveWriting(k){ const p=k==="key"?null:hamBefore(), w=keepWriting(false); try{ hamAfter(w,p); }catch(_){} }   // ⌘S는 간직만(함께 나누기는 봉인·「간직」 단추로)
 let AUTOKEEP_T;
 // 자동 간직: 손을 3초 쉬면 저절로 간직하고 「✓ 간직됨 시각」을 작게 보임 (쓰는 동안은 「✎ 쓰는 중…」). 「간직」은 누르지 않아도 됨
 function autoKeepKick(){ clearTimeout(AUTOKEEP_T); AUTOKEEP_ON=true; const el=$("#draftstamp"); if(el&&el.dataset.st!=="w"){ el.dataset.st="w"; el.textContent="✎ 쓰는 중…"; el.classList.add("busy"); }
@@ -4992,7 +5001,7 @@ function waxSeal(){
 }
 function pressSeal(){
   const b=$("#sealbtn"); b.classList.remove("press"); void b.offsetWidth; b.classList.add("press");
-  setTimeout(saveWriting,300);
+  setTimeout(()=>saveWriting(),300);
 }
 // ───────── 휴지통: 지운 글은 30일 동안 휴지통에 두었다가(되살리기 가능) 그 뒤에 완전히 지웁니다 ─────────
 const live=()=>S.writings.filter(w=>!w.trashed);
@@ -5448,6 +5457,7 @@ function openBook(id){
     ${b.oneLine&&REVIEW_OPEN!==b.id?`<p style="font:500 15.5px/1.6 var(--memo-font);color:var(--sepia);margin:8px 0 0">“${esc(b.oneLine)}”</p>`:""}
     ${b.review&&REVIEW_OPEN!==b.id?`<details class="more"><summary>독후감 ${b.reviewNotion?.page?`<a class="nstate ok" href="${esc(safeUrl(b.reviewNotion.url)||"#")}" target="_blank" style="text-decoration:none;margin-left:6px"><i></i>노션 독서 노트</a>`:""}</summary><p class="sub pre" style="margin:6px 0">${esc(b.review)}</p><button class="btn small" onclick="REVIEW_OPEN='${b.id}';openBook('${b.id}')">고치기</button></details>`:""}
     ${REVIEW_OPEN===b.id?reviewBox(b):""}
+    ${hamBookHtml(b)}
     <div class="row" style="margin-top:12px"><button class="btn ink small" onclick="saveBook('${b.id}')">간직</button>${b.status==="완료"&&REVIEW_OPEN!==b.id&&!b.review?`<button class="btn small" onclick="REVIEW_OPEN='${b.id}';openBook('${b.id}')">${ICO.pen}독후감 쓰기</button>`:""}
       ${b.id!==S.settings.currentBook&&b.status!=="완료"?`<button class="btn small" onclick="pickBook('${b.id}')">지금 읽는 책으로</button>`:""}
       ${b.status!=="완료"?`<button class="btn small" onclick="finishBook('${b.id}')">다 읽었습니다</button>`:`<button class="btn small" onclick="reopenBook('${b.id}')">다시 읽기</button>`}
@@ -9933,6 +9943,14 @@ function pushSection(){ const o=pushGet(), h=pushHours(), on=!!o.on, perm=("Noti
   <div class="pushrows">${PUSH_SLOTS.map(([k,n,d])=>`<label class="pushrow"><span class="pushn">${n}</span><span class="pushd">${esc(d)}</span><select onchange="pushHourSet('${k}',this.value)" aria-label="${n} 알림 시각">${hrs(h[k])}</select>${on&&h[k]>=0?`<button type="button" class="btn small ghost" onclick="event.preventDefault();pushTestNow('${k}')" title="지금 이 알림을 하나 받아 봐요">받아 보기</button>`:""}</label>`).join("")}</div>
   ${pushCan()?`<div class="row" style="gap:6px"><button type="button" class="btn small ${on?"ghost":"ink"}" onclick="pushToggle(${!on})">${on?"알림 끄기":"알림 켜기"}</button>${perm==="denied"?`<small class="hint">알림이 막혀 있어요 — 휴대폰 설정 → 앱(또는 크롬) → 알림에서 허용해 주세요</small>`:""}</div>`:""}
   <p class="hint">이 기기에만 켜져요. 다른 휴대폰에서도 받으려면 그 기기에서도 켜 주세요. 알림에는 글 내용이 담기지 않아요.</p></section>`; }
+// 설정 맨 위(2026-12-10 팀장님 「설정 상단에 별명 바꾸기, 구글 설정 등 중요한 설정은 잘 보이도록」)
+function setKeys(){ const q=(k,t)=>`<button type="button" class="btn small" onclick="setJump('${k}')">${t}</button>`;
+  return `<section class="setkeys" aria-label="중요한 설정"><p class="setkt">중요한 설정</p>${hamBand()}${gBand()}${pushBand()}<div class="setq">${q("qtbook","묵상지")}${q("plan","성경 통독")}${q("look","화면·글씨 크기")}${q("callname","나를 부르는 호칭")}${q("backup","백업")}</div></section>`; }
+function gBand(){ const ok=DRV&&!DRV_NEED, row=(s,b,btn)=>`<div class="nickband"><span class="nbic" aria-hidden="true">${ok?"☁︎":"⇄"}</span><div class="nbtx"><small>${s}</small><b>${b}</b></div>${btn}</div>`;
+  if(ok) return row("구글 드라이브에 간직하고 있어요",esc(DRV.email||"구글에 이어짐"),`<button type="button" class="btn small" onclick="setJump('conn')">구글 설정</button>`);
+  if(DRV) return row("구글과 잠시 떨어져 있어요","다시 이으면 글이 올라가요",`<button type="button" class="btn small ink" onclick="drvStart(this)">다시 잇기</button>`);
+  if(LOCALMODE) return row("구글 연결 — 지금은 이 기기에만","구글에 간직하기",`<button type="button" class="btn small ink" onclick="drvStart(this)">구글로 잇기</button>`);
+  return ""; }
 let PUSH_OPEN=false;
 function pushBand(){ const on=!!pushGet().on;
   return `<div class="nickband pushband${PUSH_OPEN?" open":""}"><span class="nbic" aria-hidden="true">🔔</span><div class="nbtx"><small>하루 세 번 알림</small><b>${esc(pushSum())}</b></div><button type="button" class="btn small ${on||PUSH_OPEN?"ghost":"ink"}" aria-expanded="${PUSH_OPEN}" onclick="PUSH_OPEN=!PUSH_OPEN;renderSettingsKeep()">${PUSH_OPEN?"접기":on?"시각 바꾸기":"알림 켜기"}</button></div>${PUSH_OPEN?`<div class="pushpanel">${pushSection()}</div>`:""}`; }
@@ -10027,7 +10045,7 @@ setTimeout(()=>{ if(P.on&&Date.now()>=P.endsAt) pomoEnd(false); pomoPaint(true);
 document.addEventListener("focusin",e=>{ if(e.target.matches?.("textarea,input:not([type=checkbox]):not([type=file]),select,[contenteditable]:not([contenteditable=false])")) document.body.classList.add("typing"); });
 document.addEventListener("focusout",()=>setTimeout(()=>{ if(!document.activeElement?.matches?.("textarea,input,select,[contenteditable]:not([contenteditable=false])")) document.body.classList.remove("typing"); },60));
 document.addEventListener("keydown",e=>{
-  if((e.metaKey||e.ctrlKey)&&e.key==="s"&&tab==="write"){ e.preventDefault(); saveWriting(); }
+  if((e.metaKey||e.ctrlKey)&&e.key==="s"&&tab==="write"){ e.preventDefault(); saveWriting("key"); }
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="s"&&tab==="room"&&ROOM_CODEX&&$(".codexpage")){ e.preventDefault(); codexSave(ROOM_CODEX,true); }   // 노트 화면 「간직」 (⌘S·Ctrl+S) — 화면을 다시 그리지 않아 커서 그대로
   if(e.ctrlKey&&!e.metaKey&&e.key==="y"&&tab==="write"&&e.target.matches?.("#wbody")){ e.preventDefault(); tUndo(true); }   // 윈도우식 다시 하기 (⌘Z·⇧⌘Z·Ctrl+Z 는 브라우저가 그대로 처리)
   if(e.key==="Escape"&&document.body.classList.contains("focus")) toggleFocus();
@@ -10064,4 +10082,185 @@ async function invReady(){ try{ if(invCode()&&await invHash(invCode())===INV_HAS
       if(!ok){ msg.textContent="암호가 맞지 않습니다. 초대해 주신 분께 다시 확인해 주세요"; inp.select(); return; }
       try{ localStorage.setItem(INV_KEY,v); }catch(_){}
       ov.remove(); done(); }; }); }
+/*함께-시작*/
+/* ── 함께 (2026-12-10 팀장님 「범용에도 함께 메뉴 — 묵상·읽고 있는 책 나누기·비밀글·부담 없이 마음을 나누는 공간」, 「내 개인 프로그램에서도 함께를 보고 범용과 공유」)
+   두 판이 같은 코드 — 고칠 곳은 안내서 저장소 함께/together.js·together.css, 넣기는 `python3 함께/넣기.py`. 서버는 알림서버/worker.src.js 「함께」(tgHome·tgPut…)
+   지킬 것: ① 나누는 것은 묵상과 책 둘뿐(일기·설교·글방 글은 없음), 글마다 사람이 고른 것만 — 공개판은 「비밀글」이 기본, 개인용은 팀장님 말씀으로 나누기가 기본
+            ② 부담 없이: 본 사람 수·반응 수·순위·이어진 날을 세지 않음, 올리라고 조르지 않음  ③ 구글 계정은 서버에 보내지 않음(앱이 만든 무작위 열쇠) */
+const HAM_PUB=typeof PUB!=="undefined"&&!!PUB, HAM_K=HAM_PUB?"seojae-open.ham":"seojae.ham", HAM_LOCAL=["localhost","127.0.0.1"].includes(location.hostname);
+const HAM_URL=HAM_LOCAL?location.origin+"/tg":SJ_GW;
+const hamLs=(k,v)=>{ try{ if(v===undefined) return JSON.parse(localStorage.getItem(HAM_K+k)||"null"); if(v===null) localStorage.removeItem(HAM_K+k); else localStorage.setItem(HAM_K+k,JSON.stringify(v)); }catch(_){} return null; };
+const HAM_RX={med:[["heart","🤍","마음이 닿았어요"],["amen","🌿","아멘"],["pray","🙏","함께 기도할게요"]],book:[["heart","🤍","마음이 닿았어요"],["want","📖","나도 읽고 싶어요"]]};
+const HAM_ADJ=["고요한","잔잔한","따뜻한","맑은","포근한","다정한","은은한","소박한","푸른","환한","느긋한","싱그러운","반가운","넉넉한","해맑은","산뜻한"];
+const HAM_NOUN=["시냇물","올리브나무","새벽별","등불","참새","옹달샘","오솔길","겨자씨","밀알","들꽃","포도나무","종달새","돌담길","햇살","나룻배","백합","무화과","솔바람","달빛","아침 이슬"];
+const hamPick=L=>L[Math.floor(Math.random()*L.length)], hamRandNick=()=>hamPick(HAM_ADJ)+" "+hamPick(HAM_NOUN);
+const hamNick=()=>S.settings.hamNick||"";
+const hamDef=()=>S.settings.hamDef||(HAM_PUB?"sec":"open");   // 새 묵상·읽는 책의 처음 자리: sec 비밀글 · open 함께 나누기
+// 별명은 처음에 저절로(팀장님) — 기록을 다 받은 뒤 한 번. 설정 맨 위·「함께」 화면에서 언제든 바꿈
+function hamEnsure(){ if(!READY||hamNick()) return; S.settings.hamNick=hamRandNick(); save(); }
+// 열쇠: 공개판은 이 사람의 기록 안에 둔 무작위 열쇠(기기끼리 같음), 개인용은 개인 서버가 4gospel 로그인으로 받아 온 열쇠
+let HAM_KEYP=null;
+async function hamKey(make){
+  if(HAM_PUB||HAM_LOCAL){ if(!S.settings.hamKey&&make){ const u=crypto.getRandomValues(new Uint8Array(32)); S.settings.hamKey=btoa(String.fromCharCode(...u)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); save(); } return S.settings.hamKey||""; }
+  const c=hamLs("Pass"); if(c) return c; if(!GAS) throw new Error("구글과 이어진 뒤에 볼 수 있어요");
+  HAM_KEYP=HAM_KEYP||gcall("tgPass").then(r=>{ if(!r||!r.key) throw new Error("열쇠를 받지 못했어요"); hamLs("Pass",r.key); return r.key; }).finally(()=>{ HAM_KEYP=null; }); return HAM_KEYP; }
+async function hamCall(fn,a,make){ const key=await hamKey(make), o={...(a||{})}; if(key) o.key=key; if(hamNick()) o.nick=o.nick||hamNick(); if(HAM_PUB) o.inv=invCode();
+  let r; try{ r=await fetch(HAM_URL,{method:"POST",body:JSON.stringify({fn,args:[o]})}); }catch(_){ throw new Error(navigator.onLine===false?"인터넷에 연결되면 다시 보여 드릴게요":"잠시 닿지 못했어요"); }
+  const j=await r.json().catch(()=>({})); if(!j.ok) throw new Error(j.error||"잠시 닿지 못했어요"); return j.result; }
+// ── 무엇을 나누나: 묵상은 글의 meta.ham(1 별명 · a 이름 없이 · 0 비밀글), 책은 b.ham(같은 뜻)
+const hamIsMed=w=>!!w&&w.track==="bible"&&(w.type||"묵상")==="묵상"&&!w.trashed&&!wEmpty(w);
+const hamWOn=w=>hamIsMed(w)&&(w.meta?.ham==="1"||w.meta?.ham==="a");
+const hamBooksAuto=()=>hamDef()!=="open"?[]:S.books.filter(b=>b.title&&b.status!=="완료"&&b.ham==null).sort((a,b)=>(b.id===S.settings.currentBook)-(a.id===S.settings.currentBook)||String(b.started||"").localeCompare(String(a.started||""))).slice(0,10);
+const hamBOn=b=>!!b&&!!b.title&&(b.ham==="1"||hamBooksAuto().includes(b));
+function hamPlain(body){ const L=stripMk(stripMemo(String(body||"").replace(/\[\^\^?[^\]]*\]/g,""))).split("\n").filter(l=>!/^\s*〔[^〕]*〕\s*$/.test(l)), out=[];   // 빈 틀 칸(■ 제목만 있는 칸)은 빼고
+  for(let i=0;i<L.length;i++){ if(/^\s*■/.test(L[i])){ let j=i+1; while(j<L.length&&!/^\s*■/.test(L[j])&&!L[j].trim()) j++; if(j>=L.length||/^\s*■/.test(L[j])){ i=j-1; continue; } } out.push(L[i]); }
+  return out.join("\n").replace(/\n{3,}/g,"\n\n").trim(); }
+const hamWPay=w=>({wid:w.id,kind:"med",title:String(w.title||"").slice(0,120),body:hamPlain(w.body).slice(0,6000),date:w.date||"",tag:String(w.passage||"").slice(0,80),anon:w.meta?.ham==="a"});
+const hamBPay=b=>({wid:"bk-"+b.id,kind:"book",title:String(b.title||"").slice(0,120),body:String(b.hamLine||"").slice(0,300),tag:((b.authors||[]).join(", ").slice(0,60)+"|"+(b.status==="완료"?"다 읽었어요":"읽는 중")),img:/^https:\/\//.test(b.cover||"")?b.cover:/^http:\/\//.test(b.cover||"")?b.cover.replace(/^http:/,"https:"):""});
+function hamOff(wid){ const p=hamLs("Pub")||{}; if(!p[wid]){ p[wid]="?"; hamLs("Pub",p); } }   // 다른 기기에서 나눈 글이어도 꼭 거두게
+const hamSig=p=>{ let h=5381; for(const c of JSON.stringify(p)) h=((h*33)^c.charCodeAt(0))>>>0; return h.toString(36); };
+function hamWant(){ const m=new Map(), put=p=>{ if(p.kind==="med"?p.body:p.title) m.set(p.wid,p); }; S.writings.forEach(w=>{ if(hamWOn(w)) put(hamWPay(w)); }); S.books.forEach(b=>{ if(hamBOn(b)) put(hamBPay(b)); }); return m; }
+// 맞추기: 나눈 글이 바뀌었으면 다시 보내고, 비밀글·휴지통이 된 것은 거둠. 못 보내면 다음에 저절로 다시
+let HAM_T=null, HAM_DUE=0, HAM_BUSY=false, HAM_ERR="";
+function hamKick(ms){ const at=Date.now()+(ms||1500); if(HAM_T&&HAM_DUE<=at) return; clearTimeout(HAM_T); HAM_DUE=at; HAM_T=setTimeout(()=>{ HAM_T=null; hamSync().catch(()=>{}); },ms||1500); }
+async function hamSync(all){ if(!READY||NEED_CONNECT||HAM_BUSY) return; const pub=hamLs("Pub")||{}, want=hamWant(), up=[...want.values()].filter(p=>pub[p.wid]!==hamSig(p)&&(all||!(tab==="write"&&editId===p.wid))), del=Object.keys(pub).filter(k=>!want.has(k)); HAM_ERR="";
+  if(!up.length&&!del.length) return; HAM_BUSY=true; let n=0;
+  try{ for(let i=0;i<del.length;i+=30){ const part=del.slice(i,i+30); await hamCall("tgDel",{wids:part},true); part.forEach(k=>delete pub[k]); hamLs("Pub",pub); n++; hamDrop(part); }
+    for(let i=0;i<up.length;i+=8){ const part=up.slice(i,i+8), r=await hamCall("tgPut",{posts:part},true); part.forEach(p=>pub[p.wid]=hamSig(p)); hamLs("Pub",pub); n++; hamPutLocal(part,r); } }
+  catch(e){ HAM_ERR=e.message; throw e; }
+  finally{ HAM_BUSY=false; if(n) hamPaint(); } }
+async function hamNow(){ clearTimeout(HAM_T); HAM_T=null; for(let i=0;HAM_BUSY&&i<60;i++) await new Promise(r=>setTimeout(r,150)); await hamSync(true); }
+// 처음 나눌 때 한 번 여쭘(공개판 — 묵상은 신앙·마음 이야기라 꼭 알고 나누시게)
+function hamOk(){ if(!HAM_PUB||S.settings.hamOk) return true;
+  if(!confirm("‘함께’에 처음 나누시네요 🌿\n\n• 초대받은 분들이 내 별명과 나눈 글을 볼 수 있어요.\n• 묵상에는 신앙과 마음 이야기가 담기니, 실명·연락처나 다른 분의 사정은 빼고 나눠 주세요.\n• 언제든 「비밀글」로 바꾸면 서버에서 바로 지워져요.\n\n함께 나눌까요?")) return false;
+  S.settings.hamOk=today(); save(); return true; }
+// ── 글 화면의 봉인 칸: 「🔒 비밀글」 체크. 풀고 간직하면 함께에 나눠짐
+let HAM_W=null;   // 지금 글에서 고른 것 {sec,anon} — 글을 옮기면 비움
+function hamWState(w){ if(HAM_W) return HAM_W; const v=w?.meta?.ham; if(v==="1"||v==="a") return {sec:false,anon:v==="a"}; if(v==="0") return {sec:true,anon:false};
+  return {sec:!(hamDef()==="open"&&(!w||String(w.date||"")>=dkey(new Date(Date.now()-1296e5)))),anon:false}; }   // 예전에 쓴 글은 다시 간직해도 저절로 나눠지지 않게(비밀글), 새 글만 처음 자리를 따름
+function hamSeal(w,type){ if(track!=="bible"||(type||"묵상")!=="묵상") return ""; return `<div class="ham-seal" id="hamseal">${hamSealIn(w)}</div>`; }
+function hamSealIn(w){ const s=hamWState(w), on=hamWOn(w);
+  return `<label class="ham-sec"><input type="checkbox" ${s.sec?"checked":""} onchange="hamSecSet(this.checked)"><b>🔒 비밀글</b><span>나만 봐요</span></label>${s.sec?"":`<div class="ham-open"><p>${on?`‘함께’에 나눠 둔 글이에요. 고친 뒤 간직하면 그쪽도 바뀌어요.`:`간직하면 <b>‘함께’</b>에 ${s.anon?"이름 없이":`<b>${esc(hamNick())}</b> 이름으로`} 나눠져요.`}</p><label class="ham-sec sm"><input type="checkbox" ${s.anon?"checked":""} onchange="hamAnonSet(this.checked)"><span>이름 없이 나누기</span></label><div class="ham-sealb"><button type="button" class="btn small ink" onclick="saveWriting()">${on?"간직하기":"간직하고 함께 나누기"}</button>${on?`<button type="button" class="btn small ghost" onclick="go('ham')">보러 가기</button>`:""}</div></div>`}`; }
+const hamCurW=()=>editId?S.writings.find(x=>x.id===editId):null;
+function hamSealPaint(){ const b=$("#hamseal"); if(b) b.innerHTML=hamSealIn(hamCurW()); }
+function hamSecSet(on){ if(!on&&!hamOk()) return hamSealPaint(); const w=hamCurW(); hamEnsure(); HAM_W={sec:on,anon:hamWState(w).anon}; if(on&&w&&(hamWOn(w)||hamDef()==="open")){ const was=hamWOn(w); metaSet(w.id,"ham","0"); if(was) hamOff(w.id); if(was) hamNow().then(()=>toast("비밀글로 바꿨어요 — ‘함께’에서도 거두었어요")).catch(()=>toast("비밀글로 바꿨어요 — 인터넷이 되면 ‘함께’에서도 거둘게요")); } hamSealPaint(); }
+function hamAnonSet(on){ const w=hamCurW(); HAM_W={sec:false,anon:on}; hamSealPaint(); }
+// 사람이 「간직」을 눌렀을 때(봉인·단추·⌘S) — 저절로 간직될 때는 아무것도 나누지 않음
+function hamBefore(){ if(tab!=="write"||track!=="bible"||($("#wtype")?.value||"묵상")!=="묵상") return null; return {...hamWState(hamCurW())}; }
+function hamAfter(w,p){ if(!p||!w||!hamIsMed(w)) return; const v=p.sec?"":p.anon?"a":"1", cur=w.meta?.ham||"";
+  if(p.sec){ if(hamWOn(w)){ hamOff(w.id); metaSet(w.id,"ham","0"); } else if(hamDef()==="open"&&cur!=="0") metaSet(w.id,"ham","0"); else return; hamKick(300); return; }
+  hamEnsure(); const first=!hamWOn(w); if(cur!==v) metaSet(w.id,"ham",v); HAM_W=null; hamSealPaint();
+  if(!hamWant().has(w.id)) return; try{ statHit("hampost"); }catch(_){}
+  if(first) toast("간직했어요 · ‘함께’에 나누는 중…");
+  hamNow().then(()=>{ if(first) toast("간직하고 ‘함께’에 나눴어요 🌿"); hamSealPaint(); }).catch(e=>toast("간직했어요 · "+(e.message||"")+" — ‘함께’에는 곧 저절로 나눌게요")); }
+// ── 책: 책 정보 아래 한 줄
+function hamBookHtml(b){ const on=hamBOn(b);
+  return `<div class="ham-bk"><label class="ham-sec"><input type="checkbox" ${on?"":"checked"} onchange="hamBookSet('${b.id}',!this.checked)"><b>🔒 비밀</b><span>나만 봐요</span></label>${on?`<p>‘함께’에 표지와 제목을 나눠 두었어요.${b.hamLine?` “${esc(b.hamLine)}”`:""} <button type="button" class="linkbtn" onclick="hamBookLine('${b.id}')">${b.hamLine?"한 줄 고치기":"한 줄 덧붙이기"}</button></p>`:`<p class="muted">체크를 풀면 ‘함께’에 이 책의 표지와 제목만 나눠요. 쪽수·독후감·밑줄은 나가지 않아요.</p>`}</div>`; }
+function hamBookSet(id,on){ const b=S.books.find(x=>x.id===id); if(!b) return; if(on&&!hamOk()){ const x=document.querySelector("#bookdetail .ham-bk"); if(x) x.outerHTML=hamBookHtml(b); return; } hamEnsure(); b.ham=on?"1":"0"; if(!on) hamOff("bk-"+id); save(); if(on) try{ statHit("hampost"); }catch(_){}
+  const box=document.querySelector("#bookdetail .ham-bk"); if(box) box.outerHTML=hamBookHtml(b);
+  hamNow().then(()=>toast(on?"‘함께’에 이 책을 나눴어요 🌿":"나만 보는 책으로 두었어요")).catch(()=>toast(on?"인터넷이 되면 ‘함께’에 나눌게요":"인터넷이 되면 ‘함께’에서 거둘게요")); }
+async function hamBookLine(id){ const b=S.books.find(x=>x.id===id); if(!b) return; const v=await askText("이 책에서 머문 한 줄 — 비워 두셔도 괜찮아요",b.hamLine||"",{ok:"간직"}); if(v==null) return; b.hamLine=v.trim().slice(0,300); save();
+  const box=document.querySelector("#bookdetail .ham-bk"); if(box) box.outerHTML=hamBookHtml(b); hamNow().then(()=>{ if(tab==="ham") hamPaint(); }).catch(()=>{}); }
+// ── 받기: 앱을 열면 미리 받아 두고(기기 기억), 열면 그것부터 바로 보임 → 뒤에서 새로 받음
+let HAM={kind:"med",at:0,busy:false,err:"",open:new Set(),say:"",mine:null,more:{},fresh:null}, HAM_D=null;
+function hamCache(){ if(!HAM_D) HAM_D=hamLs("Cache")||{med:{posts:[]},book:{posts:[]},touch:""}; return HAM_D; }
+const hamKeep=()=>{ const d=hamCache(); hamLs("Cache",{med:{posts:d.med.posts.slice(0,40),more:d.med.more},book:{posts:d.book.posts.slice(0,40),more:d.book.more},touch:d.touch}); };
+async function hamLoad(quiet){ if(HAM.busy||!READY||NEED_CONNECT) return; HAM.busy=true;
+  try{ const r=await hamCall("tgHome",{}), old=hamCache(); HAM.err=""; HAM.at=Date.now();
+    if(Array.isArray(r.wids)){ const on=new Set(r.wids), pub=hamLs("Pub")||{}, want=hamWant(); let ch=false;   // 다른 기기에서 나눈 것과 맞춤: 서버에 있는데 여기서는 비밀글·지운 글이면 거두고, 서버에 없으면 다시 올릴 수 있게
+      for(const k of on) if(!pub[k]){ const id=k.replace(/^bk-/,""), L=k.startsWith("bk-")?S.books:S.writings; if(want.has(k)){ pub[k]=hamSig(want.get(k)); ch=true; } else if(L.some(x=>x.id===id)||S.deleted?.[id]){ pub[k]="?"; ch=true; } }
+      for(const k of Object.keys(pub)) if(!on.has(k)){ delete pub[k]; ch=true; }
+      if(ch){ hamLs("Pub",pub); hamKick(1200); } delete r.wids; }
+    const top=(old[HAM.kind].posts[0]||{}).pid, ntop=(r[HAM.kind].posts[0]||{}).pid, hold=tab==="ham"&&quiet&&HAM.kind!=="mine"&&top&&top!==ntop&&(scrollY>260||hamBusyTyping());
+    HAM_D=r; hamKeep(); hamDot(); if(tab==="ham"){ if(hold||hamBusyTyping()) { HAM.fresh=true; hamFreshPaint(); } else hamPaint(); } }
+  catch(e){ HAM.err=e.message; if(tab==="ham"&&!quiet) hamPaint(); } finally{ HAM.busy=false; } }
+const hamBusyTyping=()=>{ const a=document.activeElement; return !!(a&&a.closest&&a.closest("#hamlist form")&&(a.value||"").trim()); };
+function hamFreshPaint(){ const b=$("#hamfresh"); if(b) b.hidden=!HAM.fresh; }
+function hamFresh(){ HAM.fresh=null; hamPaint(); scrollTo({top:0,behavior:"smooth"}); }
+async function hamMine(){ try{ const r=await hamCall("tgList",{kind:"mine"}); HAM.mine=r.posts||[]; HAM.err=""; }catch(e){ HAM.err=e.message; HAM.mine=HAM.mine||[]; } if(tab==="ham"&&HAM.kind==="mine") hamPaint(); }
+async function hamMore(){ const d=hamCache()[HAM.kind]; if(!d||!d.posts.length) return; try{ const r=await hamCall("tgList",{kind:HAM.kind,before:d.posts[d.posts.length-1].created}); const have=new Set(d.posts.map(p=>p.pid)); d.posts.push(...r.posts.filter(p=>!have.has(p.pid))); d.more=r.more; hamPaint(); }catch(e){ toast(e.message); } }
+function hamPutLocal(list,r){ const d=hamCache(), T=new Date().toISOString(); (r?.done||[]).forEach(x=>{ const p=list.find(y=>y.wid===x.wid); if(!p) return; const L=d[p.kind].posts, i=L.findIndex(y=>y.pid===x.pid), o={re:[],my:[],says:[],created:x.created||T,...(i>=0?L[i]:{}),pid:x.pid,nick:p.anon?"이름 없는 벗":hamNick(),anon:!!p.anon,kind:p.kind,title:p.title,body:p.body,date:p.date||"",tag:p.tag||"",img:p.img||"",updated:T,mine:true,wid:p.wid}; if(i>=0) L[i]=o; else L.unshift(o); }); HAM.mine=null; hamKeep(); }
+function hamDrop(wids){ const d=hamCache(), s=new Set(wids); ["med","book"].forEach(k=>d[k].posts=d[k].posts.filter(p=>!(p.mine&&s.has(p.wid)))); HAM.mine=null; hamKeep(); }
+function hamDot(){ const b=document.querySelector("#nav .navham"), t=hamCache().touch||""; if(b) b.classList.toggle("dot",!!t&&t>(hamLs("Seen")||"")); }   // 내 글에 마음이 남았을 때만 작은 점(숫자 없음)
+setTimeout(function pf(){ if(!READY||NEED_CONNECT) return setTimeout(pf,2000); hamEnsure(); hamSync().catch(()=>{}).then(()=>hamLoad(true)); },3500);
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&Date.now()-HAM.at>(tab==="ham"?15000:180000)) setTimeout(()=>hamLoad(true),700); });
+addEventListener("online",()=>{ hamKick(2000); });
+setInterval(()=>{ if(tab==="ham"&&!document.hidden&&Date.now()-HAM.at>45000) hamLoad(true); },15000);
+// ── 화면
+const hamHue=s=>[...String(s)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)%360;
+const hamAv=(n,cls="")=>`<span class="ham-av ${cls}" style="--h:${hamHue(n)}" aria-hidden="true">${n==="이름 없는 벗"?"🌿":esc([...String(n||"벗").trim()][0]||"벗")}</span>`;
+function hamWhen(iso){ const t=new Date(iso), m=(Date.now()-t)/6e4; if(isNaN(m)) return ""; if(m<2) return "방금"; if(m<60) return Math.round(m)+"분 전"; if(m<60*20) return Math.round(m/60)+"시간 전"; const d=dkey(t); if(d===today()) return "오늘"; if(d===dkey(new Date(Date.now()-864e5))) return "어제"; return `${t.getMonth()+1}월 ${t.getDate()}일`; }
+function hamText(b){ return esc(b).replace(/^\s*■\s*(.+)$/gm,'<b class="ham-h">$1</b>').replace(/<\/b>\n/g,"</b>").replace(/\n/g,"<br>"); }
+function hamView(){ hamEnsure(); const tb=(k,n)=>`<button type="button" role="tab" aria-selected="${HAM.kind===k}" class="${HAM.kind===k?"on":""}" onclick="hamTab('${k}')">${n}</button>`;
+  return `<section class="ham"><header class="ham-head"><div><h2>함께</h2><p>잘 쓴 글이 아니어도 괜찮아요. 읽고 쉬었다 가셔도, 한 줄만 두고 가셔도 좋아요.</p></div><button type="button" class="ham-me" onclick="hamNickOpen()" title="내 별명 바꾸기">${hamAv(hamNick(),"sm")}<span>${esc(hamNick()||"별명")}</span><i aria-hidden="true">✎</i></button></header>
+  <div class="ham-tabs" role="tablist">${tb("med","묵상")}${tb("book","읽고 있는 책")}${tb("mine","내가 나눈 것")}</div>
+  <div class="ham-bar"><button type="button" class="btn small" onclick="hamPickOpen()">🌿 ${HAM.kind==="book"?"내 책 나누기":"내 묵상 나누기"}</button><button type="button" class="ham-fresh" id="hamfresh" hidden onclick="hamFresh()">새로 나눈 글이 있어요 ↑</button></div>
+  <div id="hamlist" class="${HAM.kind==="book"?"books":""}">${hamListHtml()}</div></section>`; }
+function hamTab(k){ HAM.kind=k; HAM.say=""; HAM.open.clear(); HAM.fresh=null; render(); if(k==="mine"){ hamLs("Seen",new Date().toISOString()); hamDot(); hamMine(); } }
+function hamListHtml(){ const mine=HAM.kind==="mine", L=mine?(HAM.mine||[...hamCache().med.posts,...hamCache().book.posts].filter(p=>p.mine)):hamCache()[HAM.kind].posts;
+  const err=HAM.err?`<p class="ham-err">${esc(HAM.err)} <button type="button" class="linkbtn" onclick="HAM.err='';hamPaint();hamLoad();${mine?"hamMine();":""}">다시</button></p>`:"";
+  if(!L.length) return err+(!HAM.at&&!HAM.err&&!mine?`<div class="ham-empty"><p>불러오는 중이에요…</p></div>`:`<div class="ham-empty"><span aria-hidden="true">${HAM.kind==="book"?"📖":"🌿"}</span><p>${mine?"아직 나눈 글이 없어요.<br>그래도 괜찮아요. 마음이 머무는 날 천천히 나눠 주세요.":HAM.kind==="book"?"아직 조용한 책꽂이예요.":"아직 조용한 아침이에요."}</p></div>`);
+  const more=!mine&&hamCache()[HAM.kind].more;
+  return err+L.map(p=>p.kind==="book"?hamBookCard(p):hamCard(p)).join("")+(more?`<button type="button" class="btn small ham-morebtn" onclick="hamMore()">더 보기</button>`:L.length>3?`<p class="ham-end">여기까지예요. 오늘도 평안하세요.</p>`:""); }
+function hamPaint(){ const b=$("#hamlist"); if(!b||tab!=="ham") return; b.className=HAM.kind==="book"?"books":""; b.innerHTML=hamListHtml(); HAM.fresh=null; hamFreshPaint(); hamDot(); setTimeout(hamClamp,0); }
+function hamClamp(){ document.querySelectorAll("#hamlist .ham-b.clamp").forEach(e=>{ if(e.scrollHeight<=e.clientHeight+6){ e.classList.remove("clamp"); e.parentNode.querySelector(".ham-more")?.remove(); } }); }
+const hamFind=pid=>[...hamCache().med.posts,...hamCache().book.posts,...(HAM.mine||[])].filter(p=>p.pid===pid);
+const hamAdm=()=>HAM_PUB?typeof isAdmin==="function"&&isAdmin():true;
+function hamMenu(p){ return `<details class="ham-dots"><summary aria-label="더 보기" title="더 보기">⋯</summary><div>${p.mine?`${p.kind==="med"&&S.writings.some(w=>w.id===p.wid)?`<button type="button" onclick="go('write',{edit:'${esc(p.wid)}'})">내 글 열기</button>`:""}<button type="button" data-ham="sec">🔒 비밀글로 바꾸기</button>`:`<button type="button" data-ham="report">불편한 글 알리기</button>`}${hamAdm()?`<button type="button" data-ham="hide">가리기(관리자)</button>`:""}</div></details>`; }
+function hamFoot(p){ const R=HAM_RX[p.kind]||HAM_RX.med, n=(p.says||[]).length, op=HAM.say===p.pid;
+  return (p.mine?(p.re?.length?`<p class="ham-got">누군가 마음을 두고 갔어요 — ${R.filter(([k])=>p.re.includes(k)).map(([,i,t])=>`${i} <b>${t}</b>`).join(" · ")}</p>`:""):`<div class="ham-rx">${R.map(([k,i,t])=>`<button type="button" class="${p.my?.includes(k)?"on":""}" aria-pressed="${!!p.my?.includes(k)}" data-rx="${k}" title="${t}"><span aria-hidden="true">${i}</span>${t}</button>`).join("")}</div>`)
+    +`<button type="button" class="ham-sayb ${n?"has":""}" data-ham="say" aria-expanded="${op}">${op?"접기":n?"💬 남겨진 한마디":"💬 한마디 건네기"}</button>`
+    +(op?`<div class="ham-says">${(p.says||[]).map(c=>`<div class="ham-say">${hamAv(c.nick,"sm")}<div><b>${esc(c.nick)}</b>${c.by?`<i>글쓴이</i>`:""}<small>${esc(hamWhen(c.at))}</small>${c.mine||p.mine?`<button type="button" class="linkbtn" data-unsay="${esc(c.cid)}">거두기</button>`:`<button type="button" class="linkbtn" data-sayrep="${esc(c.cid)}">알리기</button>`}<p>${esc(c.text).replace(/\n/g,"<br>")}</p></div></div>`).join("")}<form data-hamsay><input maxlength="300" placeholder="따뜻한 한마디, 짧아도 좋아요" aria-label="한마디" enterkeyhint="send"><button class="btn small ink">건네기</button></form></div>`:""); }
+function hamCard(p){ const op=HAM.open.has(p.pid), d=p.date&&p.date!==dkey(new Date(p.created))?` · ${+p.date.slice(5,7)}월 ${+p.date.slice(8,10)}일 묵상`:"";
+  return `<article class="ham-p" data-pid="${esc(p.pid)}"><div class="ham-ph">${hamAv(p.nick)}<div><b>${esc(p.nick)}${p.mine?`<i>내 글</i>`:""}</b><small>${esc(hamWhen(p.created))}${d}</small></div>${hamMenu(p)}</div>${p.hid?`<p class="ham-got">관리자가 잠시 가려 둔 글이에요.</p>`:""}${p.tag?`<p class="ham-tag">${esc(p.tag)}</p>`:""}${p.title?`<h3>${esc(p.title)}</h3>`:""}<div class="ham-b ${op?"":"clamp"}">${hamText(p.body)}</div>${op?"":`<button type="button" class="linkbtn ham-more" data-ham="open">이어 읽기</button>`}${hamFoot(p)}</article>`; }
+function hamBookCard(p){ const [au,st]=String(p.tag||"").split("|");
+  return `<article class="ham-p book" data-pid="${esc(p.pid)}"><div class="ham-bkrow">${p.img&&safeUrl(p.img)?`<img src="${esc(safeUrl(p.img))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;ham-nocv&quot;>📖</span>'">`:`<span class="ham-nocv">📖</span>`}<div class="ham-bkt"><div class="ham-ph">${hamAv(p.nick,"sm")}<div><b>${esc(p.nick)}${p.mine?`<i>내 책</i>`:""}</b></div>${hamMenu(p)}</div><h3>${esc(p.title)}</h3><small>${esc(au||"")}${st?` · ${esc(st)}`:""}</small>${p.body?`<p class="ham-line">“${esc(p.body)}”</p>`:""}</div></div>${hamFoot(p)}</article>`; }
+document.addEventListener("click",async e=>{ if(tab!=="ham") return; const art=e.target.closest("#hamlist .ham-p"); document.querySelectorAll(".ham-dots[open]").forEach(d=>{ if(!d.contains(e.target)) d.open=false; }); if(!art) return; const pid=art.dataset.pid, Ps=hamFind(pid), p=Ps[0]; if(!p) return;
+  const redo=()=>{ const el=document.querySelector(`#hamlist .ham-p[data-pid="${CSS.escape(pid)}"]`); if(el){ el.outerHTML=p.kind==="book"?hamBookCard(p):hamCard(p); hamClamp(); } };
+  const rx=e.target.closest("[data-rx]"); if(rx){ const r=rx.dataset.rx, on=!(p.my||[]).includes(r); Ps.forEach(q=>q.my=on?[...(q.my||[]),r]:(q.my||[]).filter(x=>x!==r)); rx.classList.toggle("on",on); rx.setAttribute("aria-pressed",on); hamKeep();
+    try{ await hamCall("tgReact",{pid,r,on},true); }catch(err){ Ps.forEach(q=>q.my=on?q.my.filter(x=>x!==r):[...q.my,r]); redo(); toast(err.message); } return; }
+  const un=e.target.closest("[data-unsay]"); if(un){ if(!confirm("이 한마디를 거둘까요?")) return; const cid=un.dataset.unsay; try{ await hamCall("tgUnsay",{cid},true); Ps.forEach(q=>q.says=(q.says||[]).filter(c=>c.cid!==cid)); hamKeep(); redo(); }catch(err){ toast(err.message); } return; }
+  const sr=e.target.closest("[data-sayrep]"); if(sr) return hamReport(pid,sr.dataset.sayrep);
+  const b=e.target.closest("[data-ham]"); if(!b) return; const k=b.dataset.ham;
+  if(k==="open"){ HAM.open.add(pid); return redo(); }
+  if(k==="say"){ const was=HAM.say; HAM.say=was===pid?"":pid; if(was&&was!==pid){ const o=document.querySelector(`#hamlist .ham-p[data-pid="${CSS.escape(was)}"]`), q=hamFind(was)[0]; if(o&&q) o.outerHTML=q.kind==="book"?hamBookCard(q):hamCard(q); } redo(); return; }
+  if(k==="sec"){ if(!confirm("이 글을 비밀글로 바꿀까요?\n\n내 기록에는 그대로 남고, ‘함께’에서는 바로 사라져요.")) return; hamWidSet(p.wid,false); return; }
+  if(k==="report") return hamReport(pid,"");
+  if(k==="hide"){ if(!confirm("이 글을 ‘함께’에서 가릴까요?")) return; try{ await hamAdminCall({act:"hide",pid}); ["med","book"].forEach(x=>hamCache()[x].posts=hamCache()[x].posts.filter(q=>q.pid!==pid)); hamKeep(); hamPaint(); toast("글을 가렸어요"); }catch(err){ toast(err.message); } } });
+document.addEventListener("submit",async e=>{ const f=e.target.closest?.("form[data-hamsay]"); if(!f) return; e.preventDefault(); const inp=f.querySelector("input"), t=inp.value.trim(), pid=f.closest(".ham-p").dataset.pid, Ps=hamFind(pid), p=Ps[0]; if(!t||!p) return; inp.disabled=true;
+  try{ const r=await hamCall("tgSay",{pid,text:t},true); Ps.forEach(q=>q.says=[...(q.says||[]),{cid:r.cid,nick:p.mine&&p.anon?"이름 없는 벗":r.nick,by:p.mine,mine:true,text:t,at:r.at}]); hamKeep(); const el=f.closest(".ham-p"); inp.value=""; inp.blur(); el.outerHTML=p.kind==="book"?hamBookCard(p):hamCard(p); hamClamp(); }
+  catch(err){ inp.disabled=false; toast(err.message); } });
+async function hamReport(pid,cid){ const why=await askText("불편한 글 알리기 — 어떤 점이 불편하셨는지 짧게 적어 주세요. 만든 사람이 살펴볼게요","",{ok:"알리기"}); if(why==null) return; try{ await hamCall("tgReport",{pid,cid,why},true); toast("알려 주셔서 고마워요. 살펴볼게요"); }catch(err){ toast(err.message); } }
+function hamWidSet(wid,on){ if(on&&!hamOk()){ document.querySelector("#hampick")?._close?.(); return; } if(!on) hamOff(wid); if(String(wid).startsWith("bk-")){ const b=S.books.find(x=>x.id===wid.slice(3)); if(b){ b.ham=on?"1":"0"; save(); } } else if(S.writings.some(w=>w.id===wid)) metaSet(wid,"ham",on?"1":"0");
+  hamEnsure(); hamNow().then(()=>{ toast(on?"‘함께’에 나눴어요 🌿":"나만 보게 두었어요"); if(tab==="ham"){ if(HAM.kind==="mine") hamMine(); else hamPaint(); } }).catch(()=>toast(on?"인터넷이 되면 저절로 나눌게요":"인터넷이 되면 저절로 거둘게요")); }
+// 내 묵상(책) 나누기: 최근 것에서 체크로 고름 — 체크한 것만 나눠짐
+function hamSheet(id,title,body){ $("#"+id)?.remove(); const ov=document.createElement("div"); ov.id=id; ov.className="newsview hamview"; ov.innerHTML=`<article class="newscard ham-sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="rthead"><p class="newsk">함께</p><button class="rtx" data-x aria-label="닫기" title="닫기 (Esc)">✕</button></div><h3>${esc(title)}</h3>${body}</article>`; document.body.appendChild(ov);
+  const close=()=>{ ov.remove(); removeEventListener("keydown",k,true); }, k=e=>{ if(e.key==="Escape"&&!document.querySelector(".askview")){ e.preventDefault(); e.stopImmediatePropagation(); close(); } };
+  ov.addEventListener("click",e=>{ if(e.target===ov||e.target.closest("[data-x]")) close(); }); addEventListener("keydown",k,true); ov._close=close; return ov; }
+function hamPickOpen(){ const book=HAM.kind==="book", L=book?S.books.filter(b=>b.title).sort((a,b)=>(a.status==="완료")-(b.status==="완료")||String(b.finished||b.started||"").localeCompare(String(a.finished||a.started||""))).slice(0,30):live().filter(hamIsMed).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,30);
+  hamSheet("hampick",book?"내 책 나누기":"내 묵상 나누기",`<p class="sub">${book?"체크한 책만 표지와 제목이 보여요. 쪽수·독후감·밑줄은 나가지 않아요.":"체크한 묵상만 보여요. 언제든 체크를 풀면 바로 사라져요."}</p>${L.length?`<div class="ham-picks">${L.map(x=>{ const on=book?hamBOn(x):hamWOn(x); return `<label><input type="checkbox" ${on?"checked":""} onchange="hamWidSet('${book?"bk-":""}${esc(x.id)}',this.checked)"><span><b>${esc(x.title||x.passage||"(제목 없는 묵상)")}</b><small>${esc(book?[(x.authors||[]).join(", "),x.status==="완료"?"다 읽은 책":"읽는 중"].filter(Boolean).join(" · "):[x.passage,x.date].filter(Boolean).join(" · "))}</small></span></label>`; }).join("")}</div>`:`<p class="ham-end">${book?"책장에 꽂은 책이 여기 나와요.":"묵상을 쓰면 여기 나와요."}</p>`}`); }
+// 별명·나눔 설정 (설정 맨 위와 함께 화면이 같이 씀)
+function hamNickOpen(){ hamEnsure(); const open=hamDef()==="open";
+  const ov=hamSheet("hamnick","내 별명",`<p class="sub">‘함께’에는 이 별명만 보여요. 이름이나 메일은 나가지 않아요.</p><div class="ham-nk"><input id="hamnk" maxlength="16" value="${esc(hamNick())}" aria-label="별명" enterkeyhint="done"><button type="button" class="btn small" data-dice title="다른 별명 뽑기">🎲 다른 별명</button></div><p class="hint" id="hamnkm" role="status"></p><button type="button" class="btn ink ham-nksave" data-save>이 별명으로</button>
+  <hr class="dash"><p class="label">새로 쓰는 묵상${HAM_PUB?"":"과 읽는 책"}은</p><label class="ham-sec"><input type="radio" name="hamdef" ${open?"":"checked"} onchange="hamDefSet('sec')"><b>비밀글로 시작</b><span>나누고 싶은 것만 골라요</span></label><label class="ham-sec"><input type="radio" name="hamdef" ${open?"checked":""} onchange="hamDefSet('open')"><b>함께 나누기로 시작</b><span>봉인을 누르면 나눠지고, 읽는 중인 책도 보여요</span></label>
+  <details class="more"><summary>나눈 것 모두 거두기</summary><p class="hint">‘함께’에 올린 내 묵상·책·한마디를 서버에서 완전히 지워요. 내 기록은 그대로 남아요.</p><button type="button" class="btn small danger" onclick="hamLeave()">모두 거두기</button></details>`);
+  const inp=ov.querySelector("#hamnk"), msg=ov.querySelector("#hamnkm"); ov.querySelector("[data-dice]").onclick=()=>{ inp.value=hamRandNick(); msg.textContent=""; };
+  const go1=async()=>{ const v=inp.value.replace(/\s+/g," ").trim(); if(v.length<2){ msg.textContent="두 글자부터 쓸 수 있어요"; return; } if(v===hamNick()){ ov._close(); return; } msg.textContent="바꾸는 중…";
+    try{ if(HAM_PUB?S.settings.hamKey:true) await hamCall("tgNick",{nick:v},true); S.settings.hamNick=v; save(); const d=hamCache(); ["med","book"].forEach(k=>d[k].posts.forEach(p=>{ if(p.mine&&!p.anon) p.nick=v; (p.says||[]).forEach(c=>{ if(c.mine&&!(p.mine&&p.anon)) c.nick=v; }); })); HAM.mine=null; hamKeep(); ov._close(); toast(`이제 「${v}」(으)로 보여요`); if(tab==="settings"||tab==="ham"){ const y=scrollY; render(); scrollTo(0,y); } }catch(err){ msg.textContent=err.message; } };
+  ov.querySelector("[data-save]").onclick=go1; inp.onkeydown=e=>{ if(e.key==="Enter"&&!e.isComposing){ e.preventDefault(); go1(); } }; }
+function hamDefSet(v){ if(v==="open"&&!hamOk()){ document.querySelector("#hamnick")?._close?.(); return; } S.settings.hamDef=v; save(); hamKick(1200); toast(v==="open"?"새 묵상은 함께 나누기로 시작해요":"새 묵상은 비밀글로 시작해요"); }
+async function hamLeave(){ if(!confirm("‘함께’에 나눈 묵상·책·한마디를 모두 거둘까요?\n\n서버에서 완전히 지워져 되돌릴 수 없어요. 내 기록은 그대로 남아요.")) return;
+  try{ await hamCall("tgLeave",{},true); S.settings.hamDef="sec"; live().filter(hamWOn).forEach(w=>metaSet(w.id,"ham","0")); S.books.forEach(b=>{ if(b.ham==="1") b.ham="0"; }); save(); hamLs("Pub",{}); HAM_D=null; hamLs("Cache",null); HAM.mine=null; document.querySelector("#hamnick")?._close?.(); hamLoad(); if(tab==="ham"||tab==="settings") render(); toast("모두 거두었어요"); }catch(err){ toast(err.message); } }
+// 설정 맨 위 띠
+function hamBand(){ hamEnsure(); return `<div class="nickband"><span class="nbic" aria-hidden="true">🌿</span><div class="nbtx"><small>‘함께’에서 쓰는 내 별명</small><b>${esc(hamNick()||"곧 지어 드려요")}</b></div><button type="button" class="btn small ink" onclick="hamNickOpen()">별명 바꾸기</button></div>`; }
+// 관리 스튜디오 「함께」 탭(관리자): 알려 온 글·가린 글
+let HAM_ADM=null, HAM_ADMB=false;
+async function hamAdminCall(a){ if(!HAM_PUB&&!HAM_LOCAL) return gcall("tgAdm",a); const r=await fetch(HAM_URL+"/admin",{method:"POST",body:JSON.stringify({fn:"tgAdmin",tok:HAM_LOCAL?"":await drvToken(false),...a})}), j=await r.json().catch(()=>({})); if(!j.ok) throw new Error(j.error||"닿지 못했어요"); return j.result; }
+async function hamAdmAct(act,pid,cid){ try{ HAM_ADM=await hamAdminCall({act,pid,cid}); }catch(e){ toast(e.message); } studioPaint(); }
+function hamAdmHtml(){ if(!HAM_ADM){ if(!HAM_ADMB){ HAM_ADMB=true; hamAdminCall({}).then(r=>HAM_ADM=r).catch(e=>HAM_ADM={err:e.message,reports:[],hidden:[],n:{}}).finally(()=>{ HAM_ADMB=false; studioPaint(); }); } return `<p class="hint">불러오는 중…</p>`; }
+  const D=HAM_ADM, n=D.n||{}, bt=(a,p,c,t)=>`<button type="button" class="btn small" onclick="hamAdmAct('${a}','${esc(p||"")}','${esc(c||"")}')">${t}</button>`;
+  return (D.err?`<p class="hint">${esc(D.err)}</p>`:"")+`<div class="stusec"><p class="label">나눔 <small>(지금 올라와 있는 것)</small></p><p class="sub">묵상 ${+n.med||0} · 책 ${+n.book||0} · 한마디 ${+n.says||0} · 나눈 사람 ${+n.users||0} <button type="button" class="linkbtn" onclick="HAM_ADM=null;studioPaint()">새로 보기</button></p></div>
+  <div class="stusec"><p class="label">알려 온 글 ${D.reports.length}</p>${D.reports.map(r=>`<div class="ham-adm"><small>${esc(hamWhen(r.at))} · ${esc(r.why||"까닭 없음")}</small><p><b>${esc((r.cid?r.snick:r.nick)||"(거둔 글)")}</b> ${esc(r.cid?r.text||"":[r.title,r.body].filter(Boolean).join(" — "))}</p><div class="row" style="gap:6px">${(r.cid?r.shid:r.hidden)?bt("show",r.pid,r.cid,"다시 보이기"):bt("hide",r.pid,r.cid,"가리기")}${bt("done",r.pid,r.cid,"괜찮아요")}${bt("ban",r.pid,r.cid,"이 사람 나눔 막기")}</div></div>`).join("")||`<p class="hint">알려 온 글이 없어요.</p>`}</div>
+  <div class="stusec"><p class="label">가린 글 ${D.hidden.length}</p>${D.hidden.map(p=>`<div class="ham-adm"><p><b>${esc(p.nick)}</b> ${esc([p.title,p.body].filter(Boolean).join(" — "))}</p><div class="row" style="gap:6px">${bt("show",p.pid,"","다시 보이기")}${bt("unban",p.pid,"","나눔 막은 것 풀기")}</div></div>`).join("")||`<p class="hint">없어요.</p>`}</div>`; }
+/*함께-끝*/
 invReady().then(()=>load()).then(()=>{ ensurePlan(); ensureMs(); try{ qtTplMigrate(); }catch(_){} render(); try{ splashOff(); }catch(_){} goToStart(); setTimeout(()=>{ try{ pushKeep(); }catch(_){} },4000); setTimeout(checkUpdate,1500); setTimeout(moveWelcome,1200); setTimeout(newsCheck,1800); setTimeout(manualFirst,2200); setTimeout(streakBreakCheck,2600); statHit("open"); setTimeout(statPing,5000); });
