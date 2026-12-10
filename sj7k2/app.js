@@ -1422,9 +1422,9 @@ const MANUALS=[["quick","간단 매뉴얼","읽자마자 바로 써 보는 한 �
 // 새 소식을 더할 때: NEWS 맨 앞에 넣고 id 는 날짜(같은 날 둘째는 2026-11-02b 처럼 — 글자 순서로 새것이 뒤). 본 소식 id 는 이 기기에만(seojae-open.newsSeen)
 // 새 소식 — 후원하기는 무엇을 바꿔도 여기에 넣지 않음(2026-11-24 팀장님 「팝업 알림으로 가지 않도록」)
 const NEWS=[
- {id:"2026-12-10c",date:"2026년 12월 10일",title:"마음을 나누는 자리, ‘함께’",items:[
+ {id:"2026-12-10d",date:"2026년 12월 10일",title:"마음을 나누는 자리, ‘함께’",items:[
   ["🌿","새 메뉴 「함께」","묵상과 읽고 있는 책을 나누는 조용한 자리가 생겼어요. 조회 수도 순위도 없으니 잘 쓴 글이 아니어도 괜찮아요. 글은 한 줄씩 보이고 누르면 펼쳐져요. 글 아래 「좋아요」·「공감해요」로 마음을 남길 수 있어요. 매일성경·생명의 삶 묵상에는 작은 이름표가 붙어요.",""],
-  ["🔒","처음은 늘 「비밀글」","지금까지 쓴 글은 모두 그대로 나만 봐요. 나누고 싶은 날만 묵상 화면의 「간직하기」에서 「비밀글」 체크를 풀고 간직하세요. 다시 체크하면 ‘함께’에서 바로 사라져요. 이름 없이 나눌 수도 있어요.",""],
+  ["🔒","처음은 늘 「비밀글」","지금까지 쓴 글은 모두 그대로 나만 봐요. 나누고 싶은 날만 묵상 화면의 「간직하기」에서 「비밀글」 체크를 풀고 간직하세요. 다시 체크하면 ‘함께’에서 바로 사라져요. 이름 없이 나눌 수도 있고, 글에 붙인 주석 요약은 빼고 나눠요.",""],
   ["📖","읽고 있는 책도","‘함께’에 한 번 나눠 보신 뒤로는, 새로 꽂는 책의 표지와 제목, 읽은 분량이 저절로 보여요. 나만 볼 책은 책 정보의 「🔒 비밀책」을 체크하세요. 다른 분의 책은 「＋ 내 책장에 꽂기」로 바로 가져와요.","독후감·밑줄은 나가지 않아요"],
   ["⚙️","별명과 중요한 설정은 맨 위에","별명은 저절로 지어 드렸어요. 설정 맨 위 「별명 바꾸기」에서 바꿀 수 있고, 구글 설정·알림·묵상지도 그 자리에 모았어요.",""]]},
  {id:"2026-12-09b",date:"2026년 12월 9일",title:"잔잔한 배경 음악",items:[
@@ -10115,7 +10115,20 @@ const hamBooksAuto=()=>hamDef()!=="open"?[]:S.books.filter(b=>b.title&&b.status!
 const hamBNewOn=()=>HAM_PUB?!!S.settings.hamOk:hamDef()==="open";
 function hamBookNew(b){ if(!b||b.ham!=null||!hamBNewOn()) return false; hamEnsure(); b.ham="1"; hamKick(900); return true; }
 const hamBOn=b=>!!b&&!!b.title&&(b.ham==="1"||hamBooksAuto().includes(b));
-function hamPlain(body){ const L=stripMk(stripMemo(String(body||"").replace(/\[\^\^?[^\]]*\]/g,""))).split("\n").filter(l=>!/^\s*〔[^〕]*〕\s*$/.test(l)), out=[];   // 빈 틀 칸(■ 제목만 있는 칸)은 빼고
+// 주석 요약은 나누지 않음(2026-12-10 팀장님 「내가 쓴 글 아래에 붙인 주석 요약은 공유에서 제외」): ※ 주석 요약 … ※ 요약 끝 사이, 주석에서 인용한 「…」[^『…』 해설], 표시 줄을 지우거나 고쳤어도 흔적(요약 끝·참고한 주석·권위 있는 주석에서…)이 남은 ◆ 묶음까지. 끝 표시가 없으면 그 아래를 모두 뺌
+const HAM_CMT=/※\s*(주석\s*요약|요약\s*끝)|[(（]\s*(참고한 주석|검색 참고)\s*:|◆\s*(권위 있는 주석에서|AI가 아는 주석)/;
+function hamNoCmt(body){ const t=String(body||"").replace(/「[^「」\n]*」\s*\[\^『[^\]]*(해설\s*—|서지 확인)[^\]]*\]/g,""); if(!HAM_CMT.test(stripMk(t))) return t;
+  const bare=l=>stripMk(l).trim(), out=[]; let memo=false, dia=false;
+  const back=()=>{ const i=out.findIndex(l=>/^◆/.test(bare(l))); if(i>=0) out.length=i; };
+  for(const l of t.split("\n")){ const b=bare(l);
+    if(/^※\s*주석\s*요약/.test(b)){ memo=true; dia=false; continue; }
+    if(/^※\s*요약\s*끝/.test(b)){ if(!memo) back(); memo=dia=false; continue; }
+    if(memo) continue;
+    if(/^[(（]\s*(참고한 주석|검색 참고)\s*:/.test(b)){ back(); continue; }
+    if(/^◆/.test(b)) dia=true; else if(/^■/.test(b)) dia=false;
+    if(!dia) out.push(l); }
+  return out.join("\n"); }
+function hamPlain(body){ const L=stripMk(stripMemo(hamNoCmt(body).replace(/\[\^\^?[^\]]*\]/g,""))).split("\n").filter(l=>!/^\s*〔[^〕]*〕\s*$/.test(l)), out=[];   // 빈 틀 칸(■ 제목만 있는 칸)은 빼고
   for(let i=0;i<L.length;i++){ if(/^\s*■/.test(L[i])){ let j=i+1; while(j<L.length&&!/^\s*■/.test(L[j])&&!L[j].trim()) j++; if(j>=L.length||/^\s*■/.test(L[j])){ i=j-1; continue; } } out.push(L[i]); }
   return out.join("\n").replace(/\n{3,}/g,"\n\n").trim(); }
 const hamWPay=w=>({wid:w.id,kind:"med",title:String(w.title||"").slice(0,120),body:hamPlain(w.body).slice(0,6000),date:w.date||"",tag:String(w.passage||"").slice(0,80),anon:w.meta?.ham==="a",qb:QB[w.meta?.qb]?w.meta.qb:""});
@@ -10157,7 +10170,7 @@ function hamWState(w){ if(HAM_W) return HAM_W; const v=w?.meta?.ham; if(v==="1"|
   return {sec:!(hamDef()==="open"&&(!w||String(w.date||"")>=dkey(new Date(Date.now()-1296e5)))),anon:false}; }   // 예전에 쓴 글은 다시 간직해도 저절로 나눠지지 않게(비밀글), 새 글만 처음 자리를 따름
 function hamSeal(w,type){ if(track!=="bible"||(type||"묵상")!=="묵상") return ""; return `<div class="ham-seal" id="hamseal">${hamSealIn(w)}</div>`; }
 function hamSealIn(w){ const s=hamWState(w), on=hamWOn(w);
-  return `<label class="ham-sec"><input type="checkbox" ${s.sec?"checked":""} onchange="hamSecSet(this.checked)"><b>🔒 비밀글</b><span>나만 봐요</span></label>${s.sec?"":`<div class="ham-open"><p>${on?`‘함께’에 나눠 둔 글이에요. 고친 뒤 간직하면 그쪽도 바뀌어요.`:`간직하면 <b>‘함께’</b>에 ${s.anon?"이름 없이":`<b>${esc(hamNick())}</b> 이름으로`} 나눠져요.`}</p><label class="ham-sec sm"><input type="checkbox" ${s.anon?"checked":""} onchange="hamAnonSet(this.checked)"><span>이름 없이 나누기</span></label><div class="ham-sealb"><button type="button" class="btn small ink" onclick="saveWriting()">${on?"간직하기":"간직하고 함께 나누기"}</button>${on?`<button type="button" class="btn small ghost" onclick="go('ham')">보러 가기</button>`:""}</div></div>`}`; }
+  return `<label class="ham-sec"><input type="checkbox" ${s.sec?"checked":""} onchange="hamSecSet(this.checked)"><b>🔒 비밀글</b><span>나만 봐요</span></label>${s.sec?"":`<div class="ham-open"><p>${on?`‘함께’에 나눠 둔 글이에요. 고친 뒤 간직하면 그쪽도 바뀌어요.`:`간직하면 <b>‘함께’</b>에 ${s.anon?"이름 없이":`<b>${esc(hamNick())}</b> 이름으로`} 나눠져요.`}${HAM_CMT.test($("#wbody")?.value||w?.body||"")?` 글에 붙인 <b>주석 요약</b>은 빼고 나눠요.`:""}</p><label class="ham-sec sm"><input type="checkbox" ${s.anon?"checked":""} onchange="hamAnonSet(this.checked)"><span>이름 없이 나누기</span></label><div class="ham-sealb"><button type="button" class="btn small ink" onclick="saveWriting()">${on?"간직하기":"간직하고 함께 나누기"}</button>${on?`<button type="button" class="btn small ghost" onclick="go('ham')">보러 가기</button>`:""}</div></div>`}`; }
 const hamCurW=()=>editId?S.writings.find(x=>x.id===editId):null;
 function hamSealPaint(){ const b=$("#hamseal"); if(b) b.innerHTML=hamSealIn(hamCurW()); }
 function hamSecSet(on){ if(!on&&!hamOk()) return hamSealPaint(); const w=hamCurW(); hamEnsure(); HAM_W={sec:on,anon:hamWState(w).anon}; if(on&&w&&(hamWOn(w)||hamDef()==="open")){ const was=hamWOn(w); metaSet(w.id,"ham","0"); if(was) hamOff(w.id); if(was) hamNow().then(()=>toast("비밀글로 바꿨어요 — ‘함께’에서도 거두었어요")).catch(()=>toast("비밀글로 바꿨어요 — 인터넷이 되면 ‘함께’에서도 거둘게요")); } hamSealPaint(); }
