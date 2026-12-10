@@ -1422,10 +1422,11 @@ const MANUALS=[["quick","간단 매뉴얼","읽자마자 바로 써 보는 한 �
 // 새 소식을 더할 때: NEWS 맨 앞에 넣고 id 는 날짜(같은 날 둘째는 2026-11-02b 처럼 — 글자 순서로 새것이 뒤). 본 소식 id 는 이 기기에만(seojae-open.newsSeen)
 // 새 소식 — 후원하기는 무엇을 바꿔도 여기에 넣지 않음(2026-11-24 팀장님 「팝업 알림으로 가지 않도록」)
 const NEWS=[
- {id:"2026-12-10d",date:"2026년 12월 10일",title:"마음을 나누는 자리, ‘함께’",items:[
-  ["🌿","새 메뉴 「함께」","묵상과 읽고 있는 책을 나누는 조용한 자리가 생겼어요. 조회 수도 순위도 없으니 잘 쓴 글이 아니어도 괜찮아요. 글은 한 줄씩 보이고 누르면 펼쳐져요. 글 아래 「좋아요」·「공감해요」로 마음을 남길 수 있어요. 매일성경·생명의 삶 묵상에는 작은 이름표가 붙어요.",""],
+ {id:"2026-12-10e",date:"2026년 12월 10일",title:"마음을 나누는 자리, ‘함께’",items:[
+  ["🌿","새 메뉴 「함께」","묵상과 읽고 있는 책을 나누는 조용한 자리가 생겼어요. 조회 수도 순위도 없으니 잘 쓴 글이 아니어도 괜찮아요. 글은 한 줄씩 보이고 누르면 펼쳐져요. 글 아래 「좋아요」·「공감해요」로 마음을 남길 수 있고, 몇 분이 눌렀는지 목록 오른쪽에 작게 보여요. 매일성경·생명의 삶 묵상에는 작은 이름표가 붙어요.",""],
   ["🔒","처음은 늘 「비밀글」","지금까지 쓴 글은 모두 그대로 나만 봐요. 나누고 싶은 날만 묵상 화면의 「간직하기」에서 「비밀글」 체크를 풀고 간직하세요. 다시 체크하면 ‘함께’에서 바로 사라져요. 이름 없이 나눌 수도 있고, 글에 붙인 주석 요약은 빼고 나눠요.",""],
   ["📖","읽고 있는 책도","‘함께’에 한 번 나눠 보신 뒤로는, 새로 꽂는 책의 표지와 제목, 읽은 분량이 저절로 보여요. 나만 볼 책은 책 정보의 「🔒 비밀책」을 체크하세요. 다른 분의 책은 「＋ 내 책장에 꽂기」로 바로 가져와요.","독후감·밑줄은 나가지 않아요"],
+  ["📎","주석 요약은 쪽지처럼","묵상에 붙인 주석 요약이 내 글과 헷갈리지 않게, 옅은 종이에 다른 글씨로 따로 보여요.",""],
   ["⚙️","별명과 중요한 설정은 맨 위에","별명은 저절로 지어 드렸어요. 설정 맨 위 「별명 바꾸기」에서 바꿀 수 있고, 구글 설정·알림·묵상지도 그 자리에 모았어요.",""]]},
  {id:"2026-12-09b",date:"2026년 12월 9일",title:"잔잔한 배경 음악",items:[
   ["🎹", "열면 잔잔한 배경 음악", "아침 서재를 열면 CCM 피아노 연주가 작은 소리에서 서서히 흘러요. 맨 위 ▶ 왼쪽 악기 그림을 누르면 CCM → 첼로 → 피아노로 바뀌고, 「❚❚ 멈춤」을 누르면 이번에 연 동안만 쉬어요.", "휴대폰은 화면을 한 번 누르면 시작돼요"],
@@ -2397,7 +2398,7 @@ function toggleRead(){
     if(ser) html=pulpitPara({body:text,slides:w?.slides});
     else { const fn=[]; let memo=false; html=text.split("\n").map(l=>{ const t=l.trim(); if(MEMO_START.test(t)) memo=true;
       const h=!memo&&l.startsWith("■")?`<h4>${richHtml(l.replace(/^■\s*/,""),fn)}</h4>`:memo?`<span class="memo-note ${MEMO_START.test(t)?"first":""} ${MEMO_END.test(t)?"last":""} ${/^◆/.test(t)?"head":""}">${richHtml(l,fn)}</span>`:richHtml(l,fn);   // 주석 요약은 다른 결로
-      if(MEMO_END.test(t)) memo=false; return DOC_MODE&&!memo&&!h.startsWith("<h4>")?`<p class="dp">${h||"&nbsp;"}</p>`:h; }).join(DOC_MODE?"":"\n")+fnHtml(fn); }
+      if(MEMO_END.test(t)) memo=false; return DOC_MODE&&!memo&&!h.startsWith("<h4>")?`<p class="dp">${h||"&nbsp;"}</p>`:h; }).join(DOC_MODE?"":"\n").replace(/<\/span>\n(?=<span class="memo-note)/g,"</span>")+fnHtml(fn); }
     if(!rv){ rv=document.createElement("div"); rv.id="readview"; b.after(rv); }
     const fs=readFs(); rv.className="readview page"+(ser?" pulpit":"")+(fs?" sized":""); if(fs) rv.style.setProperty("--rv-fs",fs+"px");
     rv.innerHTML=`<div class="rvbar">${ICO.eye}<b>읽기 모드</b><span class="muted">보기만 합니다 — 글은 그대로</span><span class="spacer"></span><button class="fsbtn" onclick="readFsStep(-1)" title="글씨 작게">가−</button><button class="fsbtn" onclick="readFsStep(1)" title="글씨 크게">가＋</button><button class="btn small" onclick="toggleRead()">${ICO.pen}다시 쓰기</button></div>`+(ser?`<div class="rvbody">${html}</div>`:html);
@@ -3205,12 +3206,14 @@ document.addEventListener("click",e=>{ const sp=e.target.closest?.(".hmirror i.s
 const MEMO_START=/^※\s*주석 요약/, MEMO_END=/^※\s*요약 끝/;
 function stripMemo(t){ // ※ 주석 요약 … ※ 요약 끝 사이는 자료(연구 메모)라 책·글자 수에서 뺍니다
   const out=[]; let inMemo=false; for(const l of String(t||"").split("\n")){ if(MEMO_START.test(l.trim())){ inMemo=true; continue; } if(inMemo){ if(MEMO_END.test(l.trim())) inMemo=false; continue; } out.push(l); } return out.join("\n"); }
+// 줄마다 주석 요약인지: "" 내 글 · "s" 시작 줄 · "e" 끝 줄 · "h" ◆ 제목 · "m" 내용 (편집 화면에서 쪽지처럼 따로 보이게, 2026-12-10 팀장님)
+function memoFlags(lines){ let on=false; return lines.map(l=>{ const t=l.trim(); if(MEMO_START.test(t)){ on=true; return "s"; } if(!on) return ""; if(MEMO_END.test(t)){ on=false; return "e"; } return /^◆/.test(t)?"h":"m"; }); }
 // 요약을 글에 넣기: 커서 자리가 아니라 내 글 맨 뒤에, ※ 표시로 감싸 다른 결(읽어 보기·노션에서 회색 상자)로 들어갑니다. ↶ 로 되돌릴 수 있습니다
 function cmtInsert(){ const auI=CMTR?.auth?.items||[], auK=CMTR?.auth?.known||[]; if(!CMTR?.summary&&!auI.length&&!auK.length) return; const b=$("#wbody"); const src=CMTR.excerpts.map(e=>e.name.normalize("NFC").replace(/\.[a-z0-9]+$/i,"").replace(/[\[\]]/g,"")).join(", ");
-  const body=CMTR.summary.trim().split("\n").map(l=>l.replace(/^■\s*/,"◆ ")).join("\n");
+  const body=CMTR.summary.trim().split("\n").map(l=>l.replace(/^■\s*/,"◆ ")).join("\n").replace(/([^\n])\n(◆ )/g,"$1\n\n$2");
   const web=(CMTR.sources||[]).length?`\n(검색 참고: ${CMTR.sources.map(s=>`${s.title} ${s.url}`).join(" · ")})`:"";
-  const au=(auI.length?`\n◆ 권위 있는 주석에서 (웹에서 찾은 요약 · 원문 대조 전)\n${auI.map(x=>`· ${x.c}${x.a?` (${x.a})`:""}: ${x.s} ${x.u}`).join("\n")}`:"")+(auK.length?`\n◆ AI가 아는 주석 내용 (원문을 열어 보지 못함 · 대조 필요)\n${auK.map(x=>`· ${x.c}${x.a?` (${x.a})`:""}: ${x.s}`).join("\n")}`:"");
-  const txt=`${b.value.endsWith("\n")?"":"\n"}\n※ 주석 요약 — ${CMTR.passage} (${CMTR.ai||"인공지능"} 정리 · 원문 확인 전 · 책 PDF와 글자 수에는 들어가지 않습니다)\n${body}${src?`\n(참고한 주석: ${src})`:""}${web}${au}\n※ 요약 끝\n`;
+  const au=(auI.length?`\n\n◆ 권위 있는 주석에서 (웹에서 찾은 요약 · 원문 대조 전)\n${auI.map(x=>`· ${x.c}${x.a?` (${x.a})`:""}: ${x.s} ${x.u}`).join("\n")}`:"")+(auK.length?`\n\n◆ AI가 아는 주석 내용 (원문을 열어 보지 못함 · 대조 필요)\n${auK.map(x=>`· ${x.c}${x.a?` (${x.a})`:""}: ${x.s}`).join("\n")}`:"");
+  const txt=`${b.value.endsWith("\n")?"":"\n"}\n※ 주석 요약 — ${CMTR.passage} (${CMTR.ai||"인공지능"} 정리 · 원문 확인 전)\n${body}${src?`\n(참고한 주석: ${src})`:""}${web}${au}\n※ 요약 끝\n\n`;
   tInsert(b,txt,b.value.length,b.value.length); setTimeout(()=>{ b.scrollIntoView({behavior:"smooth",block:"end"}); },50); toast("글 맨 뒤에 요약을 넣었습니다 (↶ 로 되돌리기)"); }
 function cmtQuote(i){ const e=CMTR?.excerpts[i]; if(!e) return; const b=$("#wbody"); const sel=getSelection().toString().replace(/\s+/g," ").trim();
   if(!sel||!document.querySelector(`.cmtx[data-i="${i}"] .cmtex`)?.contains(getSelection().anchorNode)) return toast("발췌에서 인용할 글자를 먼저 골라(드래그) 주세요");
@@ -4375,12 +4378,12 @@ function fnPanePaint(t){ let p=$("#fnpane"); const L=[...t.value.matchAll(FN_RE)
 function fnGo(i){ const b=$("#wbody"); if(!b) return; const m=b.value.slice(i).match(/^\[\^[^\]\n]*\]/); b.focus(); b.setSelectionRange(i,i+(m?m[0].length:0)); const y=b.getBoundingClientRect().top+scrollY+caretY(b); scrollTo({top:Math.max(0,y-innerHeight*.4),behavior:"smooth"}); }
 function paintHeads(){
   const t=$("#wbody"); if(!t) return; let m=$("#hmirror"); if(!m){ m=document.createElement("div"); m.id="hmirror"; m.className="hmirror"; m.setAttribute("aria-hidden","true"); t.after(m); }
-  if(t.style.display==="none"){ m.style.display="none"; return; } m.style.display="";
+  if(t.style.display==="none"){ m.style.display="none"; $("#memolay")?.remove(); return; } m.style.display="";
   wongoFit(t); const cs=getComputedStyle(t); m.style.cssText=`top:${t.offsetTop}px;left:${t.offsetLeft}px;width:${t.clientWidth}px;padding:${cs.padding};font:${cs.font};letter-spacing:${cs.letterSpacing};word-spacing:${cs.wordSpacing};color:${cs.color};text-align:${cs.textAlign}`;
-  if(wgOn(t)){ m.style.color="var(--penink,var(--ink))"; const n=wgPaint(t,m); if(t.offsetHeight&&t._wg.pt+n*t._wg.L>t.offsetHeight) grow(); fnPanePaint(t); sugDraw(); histPaint(); return; }   // 칸 줄 수가 글 칸 높이보다 많아지면(폭·글꼴이 바뀜) 높이를 다시 m.classList.remove("wgm");
+  if(wgOn(t)){ $("#memolay")?.remove(); m.style.color="var(--penink,var(--ink))"; const n=wgPaint(t,m); if(t.offsetHeight&&t._wg.pt+n*t._wg.L>t.offsetHeight) grow(); fnPanePaint(t); sugDraw(); histPaint(); return; }   // 칸 줄 수가 글 칸 높이보다 많아지면(폭·글꼴이 바뀜) 높이를 다시 m.classList.remove("wgm");
   const errs=spellLines(t.value), rf=RF&&!RF.stale?RF:null;
   const RG=[...(rf?[{s:rf.s,e:rf.e,c:"rf"}]:[]),...sugRanges(t.value),...styRanges(t.value),...bqRanges(t.value),...(AIU_ON?aiuRanges(t.value):[])].sort((a,b)=>a.s-b.s).filter((r,i,A)=>!A.slice(0,i).some(q=>q.e>r.s));   // AI 다듬기(보라) · AI 제안(파랑) · 문체(노랑 물결)
-  m.innerHTML=edMirrorHtml(t,errs,RG,ownZones(t.value)); aiuPaint();   // 글 칸과 같은 모양(꾸밈째)으로 그리고 표시만 보이게
+  m.innerHTML=edMirrorHtml(t,errs,RG,ownZones(t.value)); aiuPaint(); memoPaint(t);   // 글 칸과 같은 모양(꾸밈째)으로 그리고 표시만 보이게
   fnPanePaint(t); sugDraw(); histPaint();
   const n=errs.reduce((a,x)=>a+x.length,0), st=$("#spellstate"); if(st&&!SPELL_AI_BUSY) st.textContent=n?`밑줄 ${n}`:"";
 }
@@ -4409,7 +4412,7 @@ function edSerLine(xs,lit){ let t=""; const P=new Array(xs.length);
   if(!lit&&/[*=_\[\\]/.test(t)&&edKey(edParseLine(t,0,[]))!==edKey(xs)) return edSerLine(xs,true);   // 친 기호·붙여 넣은 기호는 꾸밈이 되지 않게 (2026-10-30 팀장님 결정)
   return {t,P}; }
 // 글자 목록 → 화면 HTML. mir: 거울 층용(글자는 숨기고 맞춤법·AI 표시만 보이게), fc: 각주 번호 세기
-function edLineHtml(xs,fc,mir,head){ let h="", k=0;
+function edLineHtml(xs,fc,mir,head,mm){ let h="", k=0; if(mm) head=false;
   const ok=x=>x.hl?"h"+x.hl:x.ul?"u":"", ik=x=>(x.b?1:0)+","+(x.i?1:0);
   const inner=(a,z)=>{ let o="", q=a; while(q<z){ const x=xs[q];
       if(x.atom){ const raw=x.atom.slice(2,-1), en=isEnd(raw), n=en?++fc.e:++fc.f; let t=`<sup class="wfn${en?" en":""}" contenteditable="false" data-raw="${esc(x.atom)}" aria-label="${en?"미주":"각주"} ${en?romanL(n):n}: ${esc(fnText(raw))}" title="${esc((en?"미주: ":"각주: ")+fnText(raw))}">${en?romanL(n):n}</sup>`; if(x.b) t=`<b class="wb">${t}</b>`; else if(x.i) t=`<i class="wi">${t}</i>`; o+=t; q++; continue; }
@@ -4423,15 +4426,15 @@ function edLineHtml(xs,fc,mir,head){ let h="", k=0;
   while(k<xs.length){ const g=ok(xs[k]); let j=k+1; while(j<xs.length&&ok(xs[j])===g) j++; const r=inner(k,j);
     h+=!g?r:g==="u"?`<u class="wku">${r}</u>`:`<mark class="wk hl-${g.slice(1)}">${r}</mark>`; k=j; }
   const tx=xs.map(x=>x.atom?"x":x.ch).join(""); if(/^\s*([＊*※✻⁂◇◆]\s*){1,5}$/.test(tx)) h=`<span class="wsep">${h}</span>`;   // 장면 나눔 기호 줄은 가운데
-  return h; }
+  return mm&&h?`<span class="wmm ${mm}">${h}</span>`:h; }   // 주석 요약 줄은 다른 글씨로 (글자 사이에 끼지 않는 span 하나 — 저장되는 글은 그대로)
 const edLines=items=>{ const L=[[]]; for(const x of items){ if(x.ch==="\n"&&!x.atom) L.push([]); else L[L.length-1].push(x); } return L; };
 // 화면(DOM) → 글자 목록. <br>은 줄바꿈(맨 끝의 자리 잡기 <br>은 빼고), <div>·<p>는 새 줄, 보이지 않는 칸(\u200b)은 셈하지 않음
 function edWalk(node,a,out,keepBr,host){ for(const n of node.childNodes){
-    if(n.nodeType===3){ const v=n.nodeValue; for(let j=0;j<v.length;j++){ const c=v[j]; if(c===ED_Z) continue; out.push(c==="\n"?{ch:"\n"}:{ch:c,hl:a.hl,ul:a.ul,b:a.b,i:a.i}); } continue; }
+    if(n.nodeType===3){ const v=n.nodeValue; for(let j=0;j<v.length;j++){ const c=v[j]; if(c===ED_Z) continue; out.push(c==="\n"?{ch:"\n"}:{ch:c,hl:a.hl,ul:a.ul,b:a.b,i:a.i,mm:a.mm}); } continue; }
     if(n.nodeType!==1) continue; const tg=n.tagName;
     if(tg==="BR"){ if(keepBr||!edTrailing(n,host)) out.push({ch:"\n"}); continue; }
     if(n.dataset?.raw){ out.push({ch:"￼",atom:n.dataset.raw,...a}); continue; }
-    let b=a; if(tg==="MARK") b={...a,hl:(String(n.className).match(/hl-([ygpb])/)||[])[1]||"y",ul:false}; else if(tg==="U") b={...a,ul:true,hl:null}; else if(tg==="B"||tg==="STRONG") b={...a,b:true,i:false}; else if(tg==="I"||tg==="EM") b={...a,i:!a.b};
+    let b=a; if(tg==="MARK") b={...a,hl:(String(n.className).match(/hl-([ygpb])/)||[])[1]||"y",ul:false}; else if(tg==="U") b={...a,ul:true,hl:null}; else if(tg==="B"||tg==="STRONG") b={...a,b:true,i:false}; else if(tg==="I"||tg==="EM") b={...a,i:!a.b}; else if(tg==="SPAN"&&n.classList.contains("wmm")) b={...a,mm:1};
     if((tg==="DIV"||tg==="P")&&out.length&&out[out.length-1].ch!=="\n") out.push({ch:"\n"});
     edWalk(n,b,out,keepBr,host); }
   return out; }
@@ -4453,8 +4456,8 @@ class WEd extends HTMLElement{
     if(!this.hasAttribute("contenteditable")) this.setAttribute("contenteditable","true"); this.setAttribute("role","textbox"); this.setAttribute("aria-multiline","true"); if(!this.hasAttribute("aria-label")) this.setAttribute("aria-label",this.id==="scta"?"꼭지 본문 고치기":"본문"); if(this.dataset.ph) this.setAttribute("aria-placeholder",this.dataset.ph); this.setAttribute("translate","no");
     this._set(v); edBind(this); }
   // 원문 → 화면
-  _set(v){ this._v=v; this._dirty=false; this._ver++; const items=[], L=v.split("\n"), cache=new Map(); let base=0, fc={f:0,e:0}, h=[];
-    L.forEach((l,i)=>{ const xs=edParseLine(l,base,[]), ck=edKey(xs); if(!cache.has(ck)) cache.set(ck,[]); cache.get(ck).push({src:l,i,P:xs.map(x=>[x.s-base,x.e-base])}); h.push(edLineHtml(xs,fc)); items.push(...xs); if(i<L.length-1) items.push({ch:"\n",s:base+l.length,e:base+l.length+1}); base+=l.length+1; });
+  _set(v){ this._v=v; this._dirty=false; this._ver++; const items=[], L=v.split("\n"), cache=new Map(), mf=memoFlags(L); let base=0, fc={f:0,e:0}, h=[];
+    L.forEach((l,i)=>{ const xs=edParseLine(l,base,[]), ck=edKey(xs); if(!cache.has(ck)) cache.set(ck,[]); cache.get(ck).push({src:l,i,P:xs.map(x=>[x.s-base,x.e-base])}); h.push(edLineHtml(xs,fc,false,false,mf[i])); items.push(...xs); if(i<L.length-1) items.push({ch:"\n",s:base+l.length,e:base+l.length+1}); base+=l.length+1; });
     this._items=items; this._cache=cache; this._fix=false; this.innerHTML=h.join("\n")+(v.endsWith("\n")||!v?"<br>":""); if(!v) this.innerHTML=""; this.classList.toggle("isempty",!v); this._sk=null; }
   // 화면 → 원문 (고치지 않은 줄은 원래 원문)
   _read(){ const xs=edWalk(this,{},[],false,this); { let n=this.lastChild; while(n&&((n.nodeType===3&&!n.nodeValue.replace(ED_ZW,"").length)||(n.nodeType===1&&n.tagName!=="BR"&&!n.dataset?.raw&&n.lastChild))){ if(n.nodeType===3){ n=n.previousSibling; continue; } n=n.lastChild; } if(n&&n.nodeType===3&&/\n$/.test(n.nodeValue.replace(ED_ZW,""))&&xs.length&&xs[xs.length-1].ch==="\n") xs.pop(); }   // 글 끝 엔터 때 크롬이 넣는 자리 잡기 줄바꿈(\n\n)은 하나로
@@ -4462,6 +4465,7 @@ class WEd extends HTMLElement{
     lines.forEach((ln,i)=>{ if(i){ items.push({ch:"\n",s:src.length,e:src.length+1}); src+="\n"; } const base=src.length; let t, P; const C=this._cache.get(edKey(ln)), hit=C&&(C.find(c=>c.i===i)||C.find(c=>!used.has(c))||C[0]); if(hit) used.add(hit);
       if(hit&&hit.P.length===ln.length){ t=hit.src; P=hit.P; } else { const r=edSerLine(ln); t=r.t; P=r.P; if(!fix&&edKey(edParseLine(t,0,[]))!==edKey(ln)) fix=true; }
       for(let k=0;k<ln.length;k++){ const x=ln[k]; x.s=base+P[k][0]; x.e=base+P[k][1]; items.push(x); } src+=t; });
+    if(!fix){ const mf=memoFlags(src.split("\n")); fix=lines.some((ln,i)=>ln.some(x=>!!x.mm!==!!mf[i])); }   // 주석 요약의 안팎이 바뀌면(요약 아래에 새 줄을 쓰기 시작했을 때 등) 화면을 다시 그림
     this._v=src; this._items=items; this._dirty=false; this._fix=fix; this._ver++; this._sk=null; this.classList.toggle("isempty",!src); }
   get value(){ if(this._dirty) this._read(); return this._v; }
   set value(v){ v=String(v??""); this._set(v); this._sel={s:v.length,e:v.length,d:"none"}; if(document.activeElement===this) this._apply(); }
@@ -4512,15 +4516,16 @@ function edFormat(b,s,e,kind,color){ const v=b.value, I=b._items, inR=x=>x.ch!==
   return true; }
 function edEdit(ed,txt,s,e,label,type){ histMark(ed,label); const v=ed.value; ed.value=v.slice(0,s)+txt+v.slice(e); ed.setSelectionRange(s+txt.length,s+txt.length); ed.dispatchEvent(new InputEvent("input",{bubbles:true,inputType:type||"insertReplacementText",data:txt})); }
 function edBind(ed){
+  const inMemo=()=>{ const n=getSelection()?.anchorNode; return !!(n&&ed.contains(n)&&(n.nodeType===1?n:n.parentElement)?.closest(".wmm")); }, memoBr=()=>{ const {s,e}=ed._getSel(); edEdit(ed,"\n",s,e,"줄 바꿈","insertLineBreak"); };   // 주석 요약 안에서 엔터: 새 줄이 요약 글씨를 물려받지 않게 원문에서 나눔
   ed.addEventListener("input",e=>{ if(e.isComposing||ed._comp||!ed._fix) return; ed._fix=false; const {s,e:z,d}=ed._getSel(); ed._set(ed.value); ed._sel={s,e:z,d}; if(document.activeElement===ed) ed._apply(); });   // 기호를 직접 쳐서 꾸밈이 생기면 화면을 다시 그림
-  ed.addEventListener("compositionstart",()=>{ ed._comp=true; });
-  ed.addEventListener("compositionend",()=>setTimeout(()=>{ ed._comp=false; if(ed._dirty) ed.value; if(ed._fix){ ed._fix=false; const {s,e,d}=ed._getSel(); ed._set(ed.value); ed._sel={s,e,d}; if(document.activeElement===ed) ed._apply(); } },0));
-  ed.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.defaultPrevented){ e.preventDefault(); histMark(ed,"줄 바꿈"); document.execCommand("insertLineBreak"); } });   // 엔터 = 줄 바꿈 (프로그램 입력 명령은 beforeinput 이 없어 되돌리기 한 걸음을 직접 남김) (문단 상자를 만들지 않게)
+  ed.addEventListener("compositionstart",()=>{ ed._comp=true; ed._cn=(ed._cn||0)+1; });
+  ed.addEventListener("compositionend",()=>{ const cn=ed._cn; setTimeout(()=>{ if(cn!==ed._cn) return; /* 이어서 다음 글자를 치는 중이면 그때 */ ed._comp=false; if(ed._dirty) ed.value; if(ed._fix){ ed._fix=false; const {s,e,d}=ed._getSel(); ed._set(ed.value); ed._sel={s,e,d}; if(document.activeElement===ed) ed._apply(); } },0); });
+  ed.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229&&!e.shiftKey&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.defaultPrevented){ e.preventDefault(); if(inMemo()) return memoBr(); histMark(ed,"줄 바꿈"); document.execCommand("insertLineBreak"); } });   // 엔터 = 줄 바꿈 (프로그램 입력 명령은 beforeinput 이 없어 되돌리기 한 걸음을 직접 남김) (문단 상자를 만들지 않게)
   ed.addEventListener("beforeinput",e=>{ if(/^format/.test(e.inputType)){ e.preventDefault(); return; }
     if(e.inputType==="insertText"&&!e.isComposing&&smartQ()&&/^["'.\-]$/.test(e.data||"")){ const {s,e:z}=ed._getSel(), v=ed.value, pv=v[s-1]||"";
       if(e.data==='"'||e.data==="'"){ e.preventDefault(); const open=!pv||/[\s(\[{「『〈《“‘—]/.test(pv); document.execCommand("insertText",false,e.data==='"'?(open?"“":"”"):(open?"‘":"’")); return; }
       if(e.data==="."&&z===s&&v.slice(s-2,s)===".."){ e.preventDefault(); edEdit(ed,"…",s-2,s,"입력","insertText"); return; }
-      if(e.data==="-"&&z===s&&pv==="-"){ e.preventDefault(); edEdit(ed,"—",s-1,s,"입력","insertText"); return; } } if(e.inputType==="insertParagraph"){ e.preventDefault(); histMark(ed,"줄 바꿈"); document.execCommand("insertLineBreak"); } });   // 브라우저 기본 굵게·밑줄(⌘B·⌘U 등)은 쓰지 않음 — 앱의 꾸밈으로
+      if(e.data==="-"&&z===s&&pv==="-"){ e.preventDefault(); edEdit(ed,"—",s-1,s,"입력","insertText"); return; } } if(e.inputType==="insertParagraph"){ e.preventDefault(); if(inMemo()) return memoBr(); histMark(ed,"줄 바꿈"); document.execCommand("insertLineBreak"); } });   // 브라우저 기본 굵게·밑줄(⌘B·⌘U 등)은 쓰지 않음 — 앱의 꾸밈으로
   ed.addEventListener("pointerdown",()=>{ ed._ptr=1; setTimeout(()=>ed._ptr=0,400); },true);
   ed.addEventListener("focus",()=>{ if(!ed._ptr) ed._apply(); });   // 프로그램이 focus() 하면 전에 고른 자리로 (글자 칸처럼)
   ed.addEventListener("paste",e=>{ e.preventDefault(); const cd=e.clipboardData||window.clipboardData; const pl=cd?.getData("text/plain")||"", xs=cd?.getData("application/x-seojae")||"", sq=x=>String(x).replace(/\s+/g,""); const inApp=xs&&sq(stripMk(xs))===sq(pl); let t=(inApp?xs:mkEsc(pl)).replace(/\r\n?/g,"\n"); /* 앱 안 복사는 꾸밈째, 바깥 글은 기호도 글자 그대로 */ const {s,e:z}=ed._getSel(); if(tplGuard(ed)&&z>s&&tplHitRange(ed,s,z)) return tplBlocked(); edEdit(ed,t,s,z,"붙여넣기","insertFromPaste"); });
@@ -4564,13 +4569,21 @@ document.addEventListener("selectionchange",()=>{ const b=document.activeElement
   if(!up&&v[h[1]]!=="\n"){ edEdit(b,"\n",v.length,v.length,"입력","insertText"); }   // 맨 끝 제목이면 아랫줄을 하나 만들어
   try{ b.setSelectionRange(to,to); }catch(_){} b._tp=to; });
 // 거울 층(맞춤법·AI 표시·소제목 굵게·네 자리)을 글 칸과 같은 모양으로: 글 칸의 글자 목록에 표시를 얹어 같은 HTML 로 그림
-function edMirrorHtml(t,errs,RG,OZ){ const v=t.value, L=v.split("\n"), lines=edLines(t._items), fc={f:0,e:0}, O=new Map(), TL=tplGuard(t)?tplLineSet():null; let off=0;
+function edMirrorHtml(t,errs,RG,OZ){ const v=t.value, L=v.split("\n"), lines=edLines(t._items), mf=memoFlags(L), fc={f:0,e:0}, O=new Map(), TL=tplGuard(t)?tplLineSet():null; let off=0;
   const h=lines.map((xs,i)=>{ const st=off, l=L[i]||""; off+=l.length+1; const head=HEAD_RE.test(l);
     const hit=RG.filter(r=>r.s<st+l.length+1&&r.e>st), E=hit.length?[]:(errs[i]||[]);
     const ov=(k,o)=>{ if(!O.has(k)) O.set(k,o); return O.get(k); };
     const ys=xs.map(x=>{ const r=hit.find(r=>x.s>=r.s&&x.s<r.e); if(r) return {...x,ov:ov(r,{c:r.c})}; const q=E.find(q=>x.s-st>=q.s&&x.s-st<q.e); if(q) return {...x,ov:ov(q,{c:"sp "+q.src,a:` data-l="${i}" data-s="${q.s}" data-e="${q.e}" title="${esc(q.to)}${q.why?" — "+esc(q.why):""}"`})}; return x; });
-    const hh=edLineHtml(ys,fc,true,head); return OZ.has(i)?`<i class="ownl">${hh}</i>`:TL&&head&&TL.has(l.trim())?`<i class="tplh">${hh}</i>`:hh; }).join("\n");
+    const hh=edLineHtml(ys,fc,true,head,mf[i]); return OZ.has(i)?`<i class="ownl">${hh}</i>`:TL&&head&&TL.has(l.trim())?`<i class="tplh">${hh}</i>`:hh; }).join("\n");
   return h+(v.endsWith("\n")?"<br>":""); }
+// 붙인 주석 요약 뒤에 깔리는 쪽지 종이 (글 칸 아래 층 — 글자·커서에는 닿지 않음)
+function memoPaint(t){ let lay=$("#memolay"); const v=t.value, L=v.split("\n"), mf=memoFlags(L), R=[]; let off=0, cur=null;
+  L.forEach((l,i)=>{ if(mf[i]==="s"){ cur={s:off,e:off+l.length}; R.push(cur); } else if(mf[i]&&cur&&l.trim()) cur.e=off+l.length; if(!mf[i]||mf[i]==="e") cur=null; off+=l.length+1; });
+  if(!R.length||t.style.display==="none"||wgOn(t)){ lay?.remove(); return; }
+  if(!lay){ lay=document.createElement("div"); lay.id="memolay"; lay.className="memolay"; lay.setAttribute("aria-hidden","true"); t.before(lay); }
+  const tr=t.getBoundingClientRect(), z=tr.height?t.offsetHeight/tr.height:1, lh=parseFloat(getComputedStyle(t).lineHeight)||34;   // z: 보기 크기(작게)를 셈에 넣음
+  lay.style.cssText=`top:${t.offsetTop}px;left:${t.offsetLeft}px;width:${t.offsetWidth}px;height:${t.offsetHeight}px`;
+  lay.innerHTML=R.map(r=>{ const a=t.rects(r.s,r.s+1)[0], b=t.rects(Math.max(r.s,r.e-1),r.e).pop(); if(!a||!b) return ""; const y=x=>((x.top+x.bottom)/2-tr.top)*z; return `<i style="top:${y(a)-lh/2}px;height:${y(b)-y(a)+lh}px"></i>`; }).join(""); }
 // ───────── AI 사용 표시 (원칙 9장 — 2026-10-30 팀장님 결정): 글마다 AI 가 넣은 곳을 기억, 그대로 남은 곳만 셈 · 켜면 옅게 보임 ─────────
 let AIU_ON=false;
 function aiuMark(txt){ const w=editId&&S.writings.find(x=>x.id===editId), t=String(txt||"").trim().slice(0,40); if(!w||stripMk(t).replace(/\s/g,"").length<6) return; const L=(wMeta(w,"aiu")||[]).filter(x=>x&&x.t!==t); L.push({t,at:today()}); metaSet(w.id,"aiu",L.slice(-60)); }
@@ -10086,7 +10099,7 @@ async function invReady(){ try{ if(invCode()&&await invHash(invCode())===INV_HAS
 /* ── 함께 (2026-12-10 팀장님 「범용에도 함께 메뉴 — 묵상·읽고 있는 책 나누기·비밀글·부담 없이 마음을 나누는 공간」, 「내 개인 프로그램에서도 함께를 보고 범용과 공유」)
    두 판이 같은 코드 — 고칠 곳은 안내서 저장소 함께/together.js·together.css, 넣기는 `python3 함께/넣기.py`. 서버는 알림서버/worker.src.js 「함께」(tgHome·tgPut…)
    지킬 것: ① 나누는 것은 묵상과 책 둘뿐(일기·설교·글방 글은 없음), 글마다 사람이 고른 것만 — 공개판은 「비밀글」이 기본, 개인용은 팀장님 말씀으로 나누기가 기본
-            ② 부담 없이: 본 사람 수·반응 수·순위·이어진 날을 세지 않음, 올리라고 조르지 않음  ③ 구글 계정은 서버에 보내지 않음(앱이 만든 무작위 열쇠) */
+            ② 부담 없이: 본 사람 수·순위·이어진 날을 세지 않음, 올리라고 조르지 않음 (좋아요·공감해요는 몇 명인지 작게 보임 — 2026-12-10 팀장님)  ③ 구글 계정은 서버에 보내지 않음(앱이 만든 무작위 열쇠) */
 const HAM_PUB=typeof PUB!=="undefined"&&!!PUB, HAM_K=HAM_PUB?"seojae-open.ham":"seojae.ham", HAM_LOCAL=["localhost","127.0.0.1"].includes(location.hostname);
 const HAM_URL=HAM_LOCAL?location.origin+"/tg":SJ_GW;
 const hamLs=(k,v)=>{ try{ if(v===undefined) return JSON.parse(localStorage.getItem(HAM_K+k)||"null"); if(v===null) localStorage.removeItem(HAM_K+k); else localStorage.setItem(HAM_K+k,JSON.stringify(v)); }catch(_){} return null; };
@@ -10194,16 +10207,19 @@ async function hamBookLine(id){ const b=S.books.find(x=>x.id===id); if(!b) retur
 // ── 받기: 앱을 열면 미리 받아 두고(기기 기억), 열면 그것부터 바로 보임 → 뒤에서 새로 받음
 let HAM={kind:"med",at:0,busy:false,err:"",open:new Set(),say:"",mine:null,more:{},fresh:null}, HAM_D=null;
 function hamCache(){ if(!HAM_D) HAM_D=hamLs("Cache")||{med:{posts:[]},book:{posts:[]},touch:""}; return HAM_D; }
-const hamKeep=()=>{ const d=hamCache(); hamLs("Cache",{med:{posts:d.med.posts.slice(0,40),more:d.med.more},book:{posts:d.book.posts.slice(0,40),more:d.book.more},touch:d.touch}); };
-async function hamLoad(quiet){ if(HAM.busy||!READY||NEED_CONNECT) return; HAM.busy=true;
-  try{ const r=await hamCall("tgHome",{}), old=hamCache(); HAM.err=""; HAM.at=Date.now();
-    if(Array.isArray(r.wids)){ const on=new Set(r.wids), pub=hamLs("Pub")||{}, want=hamWant(); let ch=false;   // 다른 기기에서 나눈 것과 맞춤: 서버에 있는데 여기서는 비밀글·지운 글이면 거두고, 서버에 없으면 다시 올릴 수 있게
+const hamKeep=()=>{ HAM.mut=(HAM.mut||0)+1; const d=hamCache(); hamLs("Cache",{med:{posts:d.med.posts.slice(0,40),more:d.med.more},book:{posts:d.book.posts.slice(0,40),more:d.book.more},touch:d.touch}); };
+// 내 기록을 다 받기 전에도 부름(2026-12-10 팀장님 「불러오기가 오래 걸려」): 글을 보는 데는 열쇠만 있으면 됨. 내 글과 맞추기(hamRecon)만 기록을 다 받은 뒤
+const hamCan=()=>!NEED_CONNECT&&(READY||(HAM_PUB?!!S.settings.hamKey&&!!invCode():HAM_LOCAL?!!S.settings.hamKey:true));
+function hamRecon(){ if(!READY||!HAM.wids) return; const on=new Set(HAM.wids), pub=hamLs("Pub")||{}, want=hamWant(); let ch=false;   // 다른 기기에서 나눈 것과 맞춤: 서버에 있는데 여기서는 비밀글·지운 글이면 거두고, 서버에 없으면 다시 올릴 수 있게
       for(const k of on) if(!pub[k]){ const id=k.replace(/^bk-/,""), L=k.startsWith("bk-")?S.books:S.writings; if(want.has(k)){ pub[k]=hamSig(want.get(k)); ch=true; } else if(L.some(x=>x.id===id)||S.deleted?.[id]){ pub[k]="?"; ch=true; } }
       for(const k of Object.keys(pub)) if(!on.has(k)){ delete pub[k]; ch=true; }
-      if(ch){ hamLs("Pub",pub); hamKick(1200); } delete r.wids; }
-    const top=(old[HAM.kind].posts[0]||{}).pid, ntop=(r[HAM.kind].posts[0]||{}).pid, hold=tab==="ham"&&quiet&&HAM.kind!=="mine"&&top&&top!==ntop&&(scrollY>260||hamBusyTyping());
+      if(ch){ hamLs("Pub",pub); hamKick(1200); } HAM.wids=null; }
+async function hamLoad(quiet){ if(HAM.busy||!hamCan()) return; HAM.busy=true;
+  try{ let r, n=0, mut; do{ mut=HAM.mut; r=await hamCall("tgHome",{}); }while(mut!==HAM.mut&&++n<3); const old=hamCache(); HAM.err=""; HAM.at=Date.now();   // 받는 사이 내가 누르거나 나눈 것이 있으면 다시 받음
+    if(Array.isArray(r.wids)){ HAM.wids=r.wids; delete r.wids; hamRecon(); }
+    const top=(old[HAM.kind]?.posts[0]||{}).pid, ntop=(r[HAM.kind]?.posts[0]||{}).pid, hold=tab==="ham"&&quiet&&HAM.kind!=="mine"&&top&&top!==ntop&&(scrollY>260||hamBusyTyping());
     HAM_D=r; hamKeep(); hamDot(); if(tab==="ham"){ if(hold||hamBusyTyping()) { HAM.fresh=true; hamFreshPaint(); } else hamPaint(); } }
-  catch(e){ HAM.err=e.message; if(tab==="ham"&&!quiet) hamPaint(); } finally{ HAM.busy=false; } }
+  catch(e){ HAM.err=e.message; if(tab==="ham"&&(!quiet||!hamCache()[HAM.kind==="book"?"book":"med"].posts.length)) hamPaint(); } finally{ HAM.busy=false; } }
 const hamBusyTyping=()=>{ const a=document.activeElement; return !!(a&&a.closest&&a.closest("#hamlist form")&&(a.value||"").trim()); };
 function hamFreshPaint(){ const b=$("#hamfresh"); if(b) b.hidden=!HAM.fresh; }
 function hamFresh(){ HAM.fresh=null; hamPaint(); scrollTo({top:0,behavior:"smooth"}); }
@@ -10212,7 +10228,8 @@ async function hamMore(){ const d=hamCache()[HAM.kind]; if(!d||!d.posts.length) 
 function hamPutLocal(list,r){ const d=hamCache(), T=new Date().toISOString(); (r?.done||[]).forEach(x=>{ const p=list.find(y=>y.wid===x.wid); if(!p) return; const L=d[p.kind].posts, i=L.findIndex(y=>y.pid===x.pid), o={re:[],my:[],says:[],created:x.created||T,...(i>=0?L[i]:{}),pid:x.pid,nick:p.anon?"이름 없는 벗":hamNick(),anon:!!p.anon,kind:p.kind,title:p.title,body:p.body,date:p.date||"",tag:p.tag||"",img:p.img||"",qb:p.qb||"",updated:T,mine:true,wid:p.wid}; if(i>=0) L[i]=o; else L.unshift(o); }); HAM.mine=null; hamKeep(); }
 function hamDrop(wids){ const d=hamCache(), s=new Set(wids); ["med","book"].forEach(k=>d[k].posts=d[k].posts.filter(p=>!(p.mine&&s.has(p.wid)))); HAM.mine=null; hamKeep(); }
 function hamDot(){ const b=document.querySelector("#nav .navham"), t=hamCache().touch||""; if(b) b.classList.toggle("dot",!!t&&t>(hamLs("Seen")||"")); }   // 내 글에 마음이 남았을 때만 작은 점(숫자 없음)
-setTimeout(function pf(){ if(!READY||NEED_CONNECT) return setTimeout(pf,2000); hamEnsure(); hamSync().catch(()=>{}).then(()=>hamLoad(true)).then(()=>hamQbFill()); },3500);
+setTimeout(function pe(){ if(HAM.at||READY) return; if(!hamCan()) return setTimeout(pe,300); hamLoad(true); },30);   // 앱을 열자마자 미리 받음
+setTimeout(function pf(){ if(!READY||NEED_CONNECT) return setTimeout(pf,500); hamEnsure(); hamRecon(); (Date.now()-HAM.at>15000?hamLoad(true):Promise.resolve()).then(()=>hamSync()).catch(()=>{}).then(()=>hamQbFill()); },800);
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&Date.now()-HAM.at>(tab==="ham"?15000:180000)) setTimeout(()=>hamLoad(true),700); });
 addEventListener("online",()=>{ hamKick(2000); });
 setInterval(()=>{ if(tab==="ham"&&!document.hidden&&Date.now()-HAM.at>45000) hamLoad(true); },15000);
@@ -10229,21 +10246,22 @@ function hamView(){ hamEnsure(); const tb=(k,n)=>`<button type="button" role="ta
 function hamTab(k){ HAM.kind=k; HAM.say=""; HAM.open.clear(); HAM.fresh=null; render(); if(k==="mine"){ hamLs("Seen",new Date().toISOString()); hamDot(); hamMine(); } }
 function hamListHtml(){ const mine=HAM.kind==="mine", L=mine?(HAM.mine||[...hamCache().med.posts,...hamCache().book.posts].filter(p=>p.mine)):hamCache()[HAM.kind].posts;
   const err=HAM.err?`<p class="ham-err">${esc(HAM.err)} <button type="button" class="linkbtn" onclick="HAM.err='';hamPaint();hamLoad();${mine?"hamMine();":""}">다시</button></p>`:"";
-  if(!L.length) return err+(!HAM.at&&!HAM.err&&!mine?`<div class="ham-empty"><p>불러오는 중이에요…</p></div>`:`<div class="ham-empty"><span aria-hidden="true">${HAM.kind==="book"?"📖":"🌿"}</span><p>${mine?"아직 나눈 글이 없어요.<br>그래도 괜찮아요. 마음이 머무는 날 천천히 나눠 주세요.":HAM.kind==="book"?"아직 조용한 책꽂이예요.":"아직 조용한 아침이에요."}</p></div>`);
+  if(!L.length) return err+(!HAM.at&&!HAM.err&&!mine?`<div class="ham-sk" role="status" aria-label="불러오는 중이에요"><i></i><i></i><i></i></div>`:`<div class="ham-empty"><span aria-hidden="true">${HAM.kind==="book"?"📖":"🌿"}</span><p>${mine?"아직 나눈 글이 없어요.<br>그래도 괜찮아요. 마음이 머무는 날 천천히 나눠 주세요.":HAM.kind==="book"?"아직 조용한 책꽂이예요.":"아직 조용한 아침이에요."}</p></div>`);
   const more=!mine&&hamCache()[HAM.kind].more;
   return err+L.map(p=>p.kind==="book"?hamBookCard(p):hamCard(p)).join("")+(more?`<button type="button" class="btn small ham-morebtn" onclick="hamMore()">더 보기</button>`:L.length>3?`<p class="ham-end">여기까지예요. 오늘도 평안하세요.</p>`:""); }
 function hamPaint(){ const b=$("#hamlist"); if(!b||tab!=="ham") return; b.className=HAM.kind==="book"?"books":""; b.innerHTML=hamListHtml(); HAM.fresh=null; hamFreshPaint(); hamDot(); }
 const hamFind=pid=>[...hamCache().med.posts,...hamCache().book.posts,...(HAM.mine||[])].filter(p=>p.pid===pid);
 const hamAdm=()=>HAM_PUB?typeof isAdmin==="function"&&isAdmin():true;
 function hamMenu(p){ return `<details class="ham-dots"><summary aria-label="더 보기" title="더 보기">⋯</summary><div>${p.mine?`${p.kind==="med"&&S.writings.some(w=>w.id===p.wid)?`<button type="button" onclick="go('write',{edit:'${esc(p.wid)}'})">내 글 열기</button>`:""}<button type="button" data-ham="sec">🔒 비밀글로 바꾸기</button>`:`<button type="button" data-ham="report">불편한 글 알리기</button>`}${hamAdm()?`<button type="button" data-ham="hide">가리기(관리자)</button>`:""}</div></details>`; }
+const hamRxN=(p,k)=>Math.max(p.rx?.[k]||0,p.my?.includes(k)?1:0);
 function hamFoot(p){ const R=HAM_RX[p.kind]||HAM_RX.med, n=(p.says||[]).length, op=HAM.say===p.pid;
-  return (p.mine?(p.re?.length?`<p class="ham-got">누군가 마음을 두고 갔어요 — ${R.filter(([k])=>p.re.includes(k)).map(([,i,t])=>`${i} <b>${t}</b>`).join(" · ")}</p>`:""):"")+`<div class="ham-rx">${R.filter(([k])=>!p.mine||k!=="pray"&&k!=="want").map(([k,i,t])=>`<button type="button" class="${p.my?.includes(k)?"on":""}" aria-pressed="${!!p.my?.includes(k)}" data-rx="${k}" title="${t}"><span aria-hidden="true">${i}</span>${t}</button>`).join("")}</div>`
+  return `<div class="ham-rx">${R.map(([k,i,t])=>{ const c=hamRxN(p,k); return p.mine&&(k==="pray"||k==="want")?(c?`<span class="ham-rxs"><span aria-hidden="true">${i}</span>${t}<em>${c}</em></span>`:""):`<button type="button" class="${p.my?.includes(k)?"on":""}" aria-pressed="${!!p.my?.includes(k)}" data-rx="${k}" title="${t}"><span aria-hidden="true">${i}</span>${t}<em>${c||""}</em></button>`; }).join("")}</div>`
     +`<button type="button" class="ham-sayb ${n?"has":""}" data-ham="say" aria-expanded="${op}">${op?"접기":n?"💬 남겨진 한마디":"💬 한마디 건네기"}</button>`
     +(op?`<div class="ham-says">${(p.says||[]).map(c=>`<div class="ham-say">${hamAv(c.nick,"sm")}<div><b>${esc(c.nick)}</b>${c.by?`<i>글쓴이</i>`:""}<small>${esc(hamWhen(c.at))}</small>${c.mine||p.mine?`<button type="button" class="linkbtn" data-unsay="${esc(c.cid)}">거두기</button>`:`<button type="button" class="linkbtn" data-sayrep="${esc(c.cid)}">알리기</button>`}<p>${esc(c.text).replace(/\n/g,"<br>")}</p></div></div>`).join("")}<form data-hamsay><input maxlength="300" placeholder="따뜻한 한마디, 짧아도 좋아요" aria-label="한마디" enterkeyhint="send"><button class="btn small ink">건네기</button></form></div>`:""); }
 // 묵상은 한 줄로 — 별명·묵상지 배지·본문·제목이 한 줄에, 누르면 그 아래로 글이 펼쳐짐(2026-12-10 팀장님 「배너가 너무 커, 한 줄로 깔끔하게」)
 function hamCard(p){ const op=HAM.open.has(p.pid), n=(p.says||[]).length, d=p.date&&p.date!==dkey(new Date(p.created))?` · ${+p.date.slice(5,7)}월 ${+p.date.slice(8,10)}일 묵상`:"";
   const t=p.title||(p.tag?"":"묵상 한 편"), tag=p.tag?`<span class="ham-tag">${esc(p.tag)}</span>`:"", tl=t?`<span class="ham-t">${esc(t)}</span>`:"", mine=p.mine?`<i class="ham-mine">내 글</i>`:"";
-  const mk=(p.hid?`<span title="관리자가 잠시 가려 둔 글">🙈</span>`:"")+(p.mine&&p.re?.length?`<span title="누군가 마음을 두고 갔어요" aria-label="누군가 마음을 두고 갔어요">🤍</span>`:"")+(n?`<span title="남겨진 한마디가 있어요" aria-label="남겨진 한마디가 있어요">💬</span>`:"");
+  const mk=HAM_RX.med.map(([k,i,nm])=>[k,i,nm,hamRxN(p,k)]).filter(x=>x[3]).sort((a,b)=>b[3]-a[3]).map(([,i,nm,c])=>`<span class="rx" title="${nm} ${c}명" aria-label="${nm} ${c}명">${i}<em>${c}</em></span>`).join("")+(n?`<span title="한마디 ${n}개" aria-label="한마디 ${n}개">💬<em>${n}</em></span>`:"")+(p.hid?`<span title="관리자가 잠시 가려 둔 글">🙈</span>`:"");
   return `<article class="ham-p med ${op?"":"shut"}" data-pid="${esc(p.pid)}"><div class="ham-row"><button type="button" class="ham-tog" data-ham="open" aria-expanded="${op}"${op?"":` title="눌러서 읽기"`}>${hamAv(p.nick,"sm")}<b class="ham-nm">${esc(p.nick)}</b>${op?`${mine}<span class="ham-when">${esc(hamWhen(p.created))}${d}</span><span class="ham-sp"></span><span class="ham-chev">접기 ▴</span>`:`${hamQbTag(p)}${tag}${tl||'<span class="ham-sp"></span>'}${mk?`<span class="ham-mk">${mk}</span>`:""}${mine}<span class="ham-when">${esc(hamWhen(p.created))}</span>`}</button>${hamMenu(p)}</div>${op?`${p.hid?`<p class="ham-got">관리자가 잠시 가려 둔 글이에요.</p>`:""}<div class="ham-full"><div class="ham-l1">${hamQbTag(p)}${tag}</div>${t?`<h3>${esc(t)}</h3>`:""}<div class="ham-b">${hamText(p.body)}</div>${hamFoot(p)}</div>`:""}</article>`; }
 // 다른 분이 읽는 책을 내 책장에(2026-12-10 팀장님) — 이미 있으면 그 책을 엶
 const hamMyBook=p=>p.mine&&S.books.find(b=>"bk-"+b.id===p.wid)||shelfMatch({title:p.title,authors:String(p.tag||"").split("|")[0].split(",").map(x=>x.trim()).filter(Boolean)});
@@ -10258,8 +10276,8 @@ function hamBookCard(p){ const [au,st,pc,pt]=String(p.tag||"").split("|"), pn=pa
   return `<article class="ham-p book" data-pid="${esc(p.pid)}"><div class="ham-bkrow">${p.img&&safeUrl(p.img)?`<img src="${esc(safeUrl(p.img))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;ham-nocv&quot;>📖</span>'">`:`<span class="ham-nocv">📖</span>`}<div class="ham-bkt"><div class="ham-ph">${hamAv(p.nick,"sm")}<div><b>${esc(p.nick)}${p.mine?`<i>내 책</i>`:""}</b></div>${hamMenu(p)}</div><h3>${esc(p.title)}</h3><small>${esc(au||"")}${st?` · ${esc(st)}`:""}</small>${has||pt?`<div class="ham-prog">${has?`<span class="ham-gauge" role="img" aria-label="${Math.min(100,pn)}% 읽음"><i style="width:${Math.max(2,Math.min(100,pn))}%"></i></span>`:""}<span>${pt?esc(pt):""}${has?`${pt?" · ":""}<b>${Math.min(100,pn)}%</b>`:""}</span></div>`:""}${p.body?`<p class="ham-line">“${esc(p.body)}”</p>`:""}<button type="button" class="btn small ${me?"ghost":""} ham-mybk" data-ham="mybk">${me?`📖 ${me.status==="완료"?"다 읽은 책이에요":"내 책장에 있어요"}`:"＋ 내 책장에 꽂기"}</button></div></div>${hamFoot(p)}</article>`; }
 document.addEventListener("click",async e=>{ if(tab!=="ham") return; const art=e.target.closest("#hamlist .ham-p"); document.querySelectorAll(".ham-dots[open]").forEach(d=>{ if(!d.contains(e.target)) d.open=false; }); if(!art) return; const pid=art.dataset.pid, Ps=hamFind(pid), p=Ps[0]; if(!p) return;
   const redo=()=>{ const el=document.querySelector(`#hamlist .ham-p[data-pid="${CSS.escape(pid)}"]`); if(el){ el.outerHTML=p.kind==="book"?hamBookCard(p):hamCard(p); return document.querySelector(`#hamlist .ham-p[data-pid="${CSS.escape(pid)}"]`); } };
-  const rx=e.target.closest("[data-rx]"); if(rx){ const r=rx.dataset.rx, on=!(p.my||[]).includes(r); Ps.forEach(q=>q.my=on?[...(q.my||[]),r]:(q.my||[]).filter(x=>x!==r)); rx.classList.toggle("on",on); rx.setAttribute("aria-pressed",on); hamKeep();
-    try{ await hamCall("tgReact",{pid,r,on},true); }catch(err){ Ps.forEach(q=>q.my=on?q.my.filter(x=>x!==r):[...q.my,r]); redo(); toast(err.message); } return; }
+  const rx=e.target.closest("[data-rx]"); if(rx){ const r=rx.dataset.rx, on=!(p.my||[]).includes(r); const put=f=>Ps.forEach(q=>{ const c=hamRxN(q,r); q.my=f?[...(q.my||[]).filter(x=>x!==r),r]:(q.my||[]).filter(x=>x!==r); q.rx={...(q.rx||{}),[r]:Math.max(0,c+(f?1:-1))}; }); put(on); rx.classList.toggle("on",on); rx.setAttribute("aria-pressed",on); { const em=rx.querySelector("em"); if(em) em.textContent=hamRxN(p,r)||""; } hamKeep();
+    try{ await hamCall("tgReact",{pid,r,on},true); }catch(err){ put(!on); hamKeep(); redo(); toast(err.message); } return; }
   const un=e.target.closest("[data-unsay]"); if(un){ if(!confirm("이 한마디를 거둘까요?")) return; const cid=un.dataset.unsay; try{ await hamCall("tgUnsay",{cid},true); Ps.forEach(q=>q.says=(q.says||[]).filter(c=>c.cid!==cid)); hamKeep(); redo(); }catch(err){ toast(err.message); } return; }
   const sr=e.target.closest("[data-sayrep]"); if(sr) return hamReport(pid,sr.dataset.sayrep);
   const b=e.target.closest("[data-ham]"), shut=p.kind==="med"&&!HAM.open.has(pid); if(!b&&!(shut&&!e.target.closest("button,a,input,label,details,form"))) return; const k=b?b.dataset.ham:"open";

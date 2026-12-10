@@ -3560,4 +3560,24 @@ body>header #streak>span{min-width:0;overflow:hidden;text-overflow:ellipsis;whit
 @media (prefers-reduced-motion:reduce){ #nav .navham *{transition:none!important} #nav .navham:hover circle,#nav .navham:hover .hamheart{transform:none!important} }
 @media (max-width:430px){ .ham-p.book{padding:15px 14px 12px;border-radius:16px} .ham-tabs button{font-size:13.5px} .ham-me i{display:none} .nickband{gap:9px;padding:11px 11px} .nickband .btn{white-space:nowrap} .setkeys{padding:11px} nav .navham .nvi,nav button .nvi,nav button.navroom .ico{padding-left:9px!important;padding-right:9px!important} }
 @media print{ .ham{display:none!important} }
+
+/* 누른 사람 수 — 목록 줄 오른쪽에 작게, 펼친 글에서는 단추 안에 (2026-12-10 팀장님) */
+.shut .ham-mk{display:inline-flex;gap:7px;font:500 11.5px/1 var(--ui-font);color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ham-rx em{font:700 12px/1 var(--ui-font);font-style:normal;color:var(--sepia);font-variant-numeric:tabular-nums} .ham-rx em:empty{display:none}
+.ham-rxs{display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:0 6px;font:500 13px/1.2 var(--ui-font);color:var(--ink-soft)}
+@container (max-width:520px){ .shut .ham-mk{gap:5px;font-size:11px} .shut .ham-mk .rx:nth-child(n+3){display:none} }
+.ham-sk{display:grid;gap:10px} .ham-sk i{display:block;height:52px;border-radius:16px;background:var(--fill);animation:hamsk 1.2s ease-in-out infinite alternate} .ham-sk i:nth-child(2){animation-delay:.15s} .ham-sk i:nth-child(3){animation-delay:.3s}
+@keyframes hamsk{to{opacity:.45}} @media (prefers-reduced-motion:reduce){ .ham-sk i{animation:none} }
+.shut .ham-mk em{font-style:normal;margin-left:4px}
 /*함께-끝*/
+
+/* 붙인 주석 요약 = 노트에 붙인 쪽지 (2026-12-10 팀장님 「내 노트에 붙을 때 구별되게」): 글씨는 작은 고딕·세피아, 뒤에는 옅은 종이와 왼쪽 띠. 줄 높이는 노트 줄 그대로 */
+:is(w-ed,.hmirror) .wmm{font-family:var(--ui-font);font-size:.82em;line-height:1;letter-spacing:-.005em}
+w-ed .wmm{color:color-mix(in srgb,var(--ink) 74%,var(--sepia))}
+:is(w-ed,.hmirror) .wmm.h{font-weight:700} w-ed .wmm.h{color:var(--bible)}
+:is(w-ed,.hmirror) .wmm.s{font-weight:700;font-size:.78em} w-ed .wmm.s{color:var(--sepia)}
+:is(w-ed,.hmirror) .wmm.e{font-size:.7em} w-ed .wmm.e{color:var(--faint)}
+.memolay{position:absolute;pointer-events:none}
+.memolay i{position:absolute;left:-12px;right:-8px;background:color-mix(in srgb,var(--sepia) 9%,transparent);border:1px solid color-mix(in srgb,var(--sepia) 20%,transparent);border-left:4px solid color-mix(in srgb,var(--sepia) 70%,transparent);border-radius:4px 10px 10px 4px}
+.memolay i::before{content:"📎 붙인 자료";position:absolute;right:10px;top:-11px;font:600 11px/20px var(--ui-font);color:var(--sepia);background:color-mix(in srgb,var(--sepia) 16%,var(--note-bg,var(--paper)));border-radius:99px;padding:0 9px}
+@media print{ .memolay{display:none} }
