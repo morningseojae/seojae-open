@@ -1423,7 +1423,7 @@ const MANUALS=[["quick","간단 매뉴얼","읽자마자 바로 써 보는 한 �
 // 새 소식 — 후원하기는 무엇을 바꿔도 여기에 넣지 않음(2026-11-24 팀장님 「팝업 알림으로 가지 않도록」)
 const NEWS=[
  {id:"2026-12-10",date:"2026년 12월 10일",title:"마음을 나누는 자리, ‘함께’",items:[
-  ["🌿","새 메뉴 「함께」","묵상과 읽고 있는 책을 나누는 조용한 자리가 생겼어요. 조회 수도 순위도 없으니 잘 쓴 글이 아니어도 괜찮아요. 읽고 쉬었다 가셔도, 한 줄만 두고 가셔도 좋아요.",""],
+  ["🌿","새 메뉴 「함께」","묵상과 읽고 있는 책을 나누는 조용한 자리가 생겼어요. 조회 수도 순위도 없으니 잘 쓴 글이 아니어도 괜찮아요. 제목을 누르면 글이 펼쳐지고, 매일성경·생명의 삶 묵상에는 작은 이름표가 붙어요.",""],
   ["🔒","처음은 늘 「비밀글」","지금까지 쓴 글은 모두 그대로 나만 봐요. 나누고 싶은 날만 묵상 화면의 「간직하기」에서 「비밀글」 체크를 풀고 간직하세요. 다시 체크하면 ‘함께’에서 바로 사라져요. 이름 없이 나눌 수도 있어요.",""],
   ["📖","읽고 있는 책도","책장에서 책을 눌러 「비밀」 체크를 풀면 표지와 제목만 보여요. 쪽수·독후감·밑줄은 나가지 않아요.",""],
   ["⚙️","별명과 중요한 설정은 맨 위에","별명은 저절로 지어 드렸어요. 설정 맨 위 「별명 바꾸기」에서 바꿀 수 있고, 구글 설정·알림·묵상지도 그 자리에 모았어요.",""]]},
@@ -2680,7 +2680,7 @@ setInterval(()=>{ const d=today(), p=tgPart(); if(d===SHOWN_DAY&&p===SHOWN_PART)
 // 흐름: 밑줄(읽다 붙잡은 문장) → 글(그 문장으로 쓴 묵상·설교·에세이) → 원고(글을 모아 엮는 책)
 let AUTOKEEP_ON=false, SCRIV_EDIT=null, SCRIV_T=0, SCRIV_PREV=false, SCRIV_BASE=null;   // 이어 읽기 「고치기」 (아래 scrivHtml)
 let AI_MODE="write";   // 오른쪽 AI 창: write 글쓰기 도우미 · research 조사 도우미 (아래 「AI 조사 도우미」)
-const NAV_ICO={ham:'<path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.5 19c.3-3.3 2.5-5 5.5-5s5.2 1.7 5.5 5M15.5 5.3a3 3 0 0 1 0 5.5M16.8 14.3c2.1.5 3.5 2.1 3.7 4.7"/>',today:'<path d="M3.5 17.5h17M7 17.5a5 5 0 0 1 10 0M12 5.5v2.2M5.7 9.2l1.5 1.5M18.3 9.2l-1.5 1.5M3.5 13.8h2.2M18.3 13.8h2.2"/>',qt:'<path d="M12 6.8C10 5.3 7 5 4 5.8v12.4c3-.8 6-.5 8 1 2-1.5 5-1.8 8-1V5.8c-3-.8-6-.5-8 1zM12 6.8v12.4"/>',diary:'<path d="M6.5 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5h-11zM9.5 3.5v17M12.5 8h3.5M12.5 11.5h2.5"/>',drawer:'<path d="M4.5 4.5h15v15h-15zM4.5 12h15M10 8.2h4M10 15.8h4"/>',shelf:'<path d="M5 4.5h3.2v15H5zM9.6 6.5h3.2v13H9.6zM14.4 5.6l3-.8 3.2 13.9-3 .8zM3.5 19.5h17"/>'};
+const NAV_ICO={ham:'<circle cx="7.2" cy="10" r="2.6"/><circle cx="16.8" cy="10" r="2.6"/><path d="M2.2 20.2c.2-3.3 2.1-5.1 5-5.1 2.2 0 3.8 1 4.8 2.7 1-1.7 2.6-2.7 4.8-2.7 2.9 0 4.8 1.8 5 5.1"/><path class="hamheart" d="M12 7.2C10 5.9 8.9 4.8 8.9 3.5c0-1 .7-1.7 1.6-1.7.7 0 1.2.4 1.5 1 .3-.6.8-1 1.5-1 .9 0 1.6.7 1.6 1.7 0 1.3-1.1 2.4-3.1 3.7z"/>',today:'<path d="M3.5 17.5h17M7 17.5a5 5 0 0 1 10 0M12 5.5v2.2M5.7 9.2l1.5 1.5M18.3 9.2l-1.5 1.5M3.5 13.8h2.2M18.3 13.8h2.2"/>',qt:'<path d="M12 6.8C10 5.3 7 5 4 5.8v12.4c3-.8 6-.5 8 1 2-1.5 5-1.8 8-1V5.8c-3-.8-6-.5-8 1zM12 6.8v12.4"/>',diary:'<path d="M6.5 3.5h11a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5h-11zM9.5 3.5v17M12.5 8h3.5M12.5 11.5h2.5"/>',drawer:'<path d="M4.5 4.5h15v15h-15zM4.5 12h15M10 8.2h4M10 15.8h4"/>',shelf:'<path d="M5 4.5h3.2v15H5zM9.6 6.5h3.2v13H9.6zM14.4 5.6l3-.8 3.2 13.9-3 .8zM3.5 19.5h17"/>'};
 const TABS=[["today","오늘"],["qt","묵상"],["shelf","책장"],["diary","일기"],["ham","함께"],["drawer","서랍"],["write","글방"]];   // 순서(팀장님 2026-10-31): 오늘(집) · 묵상 · 책장 · 일기 · 서랍(보관함, 서랍 모양)   // 글쓰기(글방)는 따로 떨어진 특별한 방 — 맨 오른쪽, 다른 모양   // 묵상 = 말씀 글(묵상·설교), 글쓰기 = 책 글·자유 글. 둘 다 같은 쓰기 화면(track 만 다름). 설정은 오른쪽 위 톱니
 // 손으로 그린 듯 조금씩 다른 톱니 — 놋쇠 열쇠 같은 아날로그 느낌
 function gearSvg(){
@@ -3936,7 +3936,7 @@ settings(){ const g=setGroups(), need=g.flatMap(x=>x.rows).filter(r=>r.st==="nee
 }
 };
 const AFTER={
-  ham(){ setTimeout(hamClamp,30); if(HAM.kind==="mine") hamMine(); if(Date.now()-HAM.at>12000) hamLoad(); },
+  ham(){ if(HAM.kind==="mine") hamMine(); if(Date.now()-HAM.at>12000) hamLoad(); },
   diary(){ paintPalette(); stkFitAll(); },
   write(){ if($("#aipanel")){ if(AI_KEY!==aiKeyNow()) aiLoad(); aiDraw(); } READVIEW=false; EDIT_BASE=editId?(S.writings.find(x=>x.id===editId)?.updated||null):null; EDIT_WARNED=false; grow(); countW(); restoreDraft(); stDraftPaint(); paintPalette(); stkFitAll(); paintSu(); keepAwake(true); },
   drawer(){ if(drawerSub==="all") renderArchive(); },
@@ -10115,11 +10115,23 @@ const hamBOn=b=>!!b&&!!b.title&&(b.ham==="1"||hamBooksAuto().includes(b));
 function hamPlain(body){ const L=stripMk(stripMemo(String(body||"").replace(/\[\^\^?[^\]]*\]/g,""))).split("\n").filter(l=>!/^\s*〔[^〕]*〕\s*$/.test(l)), out=[];   // 빈 틀 칸(■ 제목만 있는 칸)은 빼고
   for(let i=0;i<L.length;i++){ if(/^\s*■/.test(L[i])){ let j=i+1; while(j<L.length&&!/^\s*■/.test(L[j])&&!L[j].trim()) j++; if(j>=L.length||/^\s*■/.test(L[j])){ i=j-1; continue; } } out.push(L[i]); }
   return out.join("\n").replace(/\n{3,}/g,"\n\n").trim(); }
-const hamWPay=w=>({wid:w.id,kind:"med",title:String(w.title||"").slice(0,120),body:hamPlain(w.body).slice(0,6000),date:w.date||"",tag:String(w.passage||"").slice(0,80),anon:w.meta?.ham==="a"});
+const hamWPay=w=>({wid:w.id,kind:"med",title:String(w.title||"").slice(0,120),body:hamPlain(w.body).slice(0,6000),date:w.date||"",tag:String(w.passage||"").slice(0,80),anon:w.meta?.ham==="a",qb:QB[w.meta?.qb]?w.meta.qb:""});
 const hamBPay=b=>({wid:"bk-"+b.id,kind:"book",title:String(b.title||"").slice(0,120),body:String(b.hamLine||"").slice(0,300),tag:((b.authors||[]).join(", ").slice(0,60)+"|"+(b.status==="완료"?"다 읽었어요":"읽는 중")),img:/^https:\/\//.test(b.cover||"")?b.cover:/^http:\/\//.test(b.cover||"")?b.cover.replace(/^http:/,"https:"):""});
 function hamOff(wid){ const p=hamLs("Pub")||{}; if(!p[wid]){ p[wid]="?"; hamLs("Pub",p); } }   // 다른 기기에서 나눈 글이어도 꼭 거두게
 const hamSig=p=>{ let h=5381; for(const c of JSON.stringify(p)) h=((h*33)^c.charCodeAt(0))>>>0; return h.toString(36); };
 function hamWant(){ const m=new Map(), put=p=>{ if(p.kind==="med"?p.body:p.title) m.set(p.wid,p); }; S.writings.forEach(w=>{ if(hamWOn(w)) put(hamWPay(w)); }); S.books.forEach(b=>{ if(hamBOn(b)) put(hamBPay(b)); }); return m; }
+// 묵상지 배지(매일성경·생명의 삶): 글의 본문이 그날 그 묵상지의 본문과 책·장이 같으면 그 묵상지로 봄 → 글의 meta.qb. 본문을 따로 고른 글은 배지 없음
+const hamQbSu=(k,d)=>{ for(const p of HAM_PUB?[`seojae-open.${k}2.`]:[`seojae.${k}.`]) try{ const c=JSON.parse(localStorage.getItem(p+d)||"null"); if(c) return c; }catch(_){} return SU&&SU.date===d&&(SU.src||"su")===k?SU:null; };
+function hamQbHit(su,w){ const P=su&&suPassage(su), r=P&&bsRange(w.passage); return !!r&&r.book===P.bi&&r.chs.some(c=>c>=P.c1&&c<=P.c2); }
+const hamQbL=w=>[...new Set([w.meta?.qb,qbK(),"su","ll"])].filter(k=>QB[k]);
+function hamQbFix(w){ const k=hamQbL(w).find(k=>hamQbHit(hamQbSu(k,w.date),w)), cur=w.meta?.qb||""; if(k?k!==cur:cur&&hamQbSu(cur,w.date)) metaSet(w.id,"qb",k||""); return k||""; }
+let HAM_QBB=false;
+async function hamQbFill(){ if(HAM_QBB||!GAS&&!HAM_LOCAL) return; HAM_QBB=true; let ch=false;   // 이 기기에 그날 본문이 없으면 받아서 한 번만 견줌
+  try{ for(const w of S.writings.filter(w=>hamWOn(w)&&w.passage&&w.date&&!w.meta?.qb).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,12)){ const no=hamLs("QbNo")||{}; if(no[w.id]===w.passage) continue; if(hamQbFix(w)){ ch=true; continue; }
+      let hit="", sure=true; for(const k of hamQbL(w)){ if(hamQbSu(k,w.date)) continue; if(k==="ll"&&w.date<dkey(new Date(Date.now()-12096e5))) continue; try{ if(hamQbHit(await gcall(QB[k].fn,w.date),w)){ hit=k; break; } }catch(_){ sure=false; } }
+      if(hit){ if(hamWOn(w)&&!w.meta?.qb){ metaSet(w.id,"qb",hit); ch=true; } } else if(sure) hamLs("QbNo",{...no,[w.id]:w.passage}); } }
+  catch(_){} finally{ HAM_QBB=false; if(ch) hamKick(800); } }
+const hamQbTag=p=>QB[p.qb]?`<span class="ham-qb ${p.qb}">${esc(QB[p.qb].n)}</span>`:"";
 // 맞추기: 나눈 글이 바뀌었으면 다시 보내고, 비밀글·휴지통이 된 것은 거둠. 못 보내면 다음에 저절로 다시
 let HAM_T=null, HAM_DUE=0, HAM_BUSY=false, HAM_ERR="";
 function hamKick(ms){ const at=Date.now()+(ms||1500); if(HAM_T&&HAM_DUE<=at) return; clearTimeout(HAM_T); HAM_DUE=at; HAM_T=setTimeout(()=>{ HAM_T=null; hamSync().catch(()=>{}); },ms||1500); }
@@ -10149,10 +10161,10 @@ function hamAnonSet(on){ const w=hamCurW(); HAM_W={sec:false,anon:on}; hamSealPa
 function hamBefore(){ if(tab!=="write"||track!=="bible"||($("#wtype")?.value||"묵상")!=="묵상") return null; return {...hamWState(hamCurW())}; }
 function hamAfter(w,p){ if(!p||!w||!hamIsMed(w)) return; const v=p.sec?"":p.anon?"a":"1", cur=w.meta?.ham||"";
   if(p.sec){ if(hamWOn(w)){ hamOff(w.id); metaSet(w.id,"ham","0"); } else if(hamDef()==="open"&&cur!=="0") metaSet(w.id,"ham","0"); else return; hamKick(300); return; }
-  hamEnsure(); const first=!hamWOn(w); if(cur!==v) metaSet(w.id,"ham",v); HAM_W=null; hamSealPaint();
+  hamEnsure(); const first=!hamWOn(w); if(cur!==v) metaSet(w.id,"ham",v); hamQbFix(w); HAM_W=null; hamSealPaint();
   if(!hamWant().has(w.id)) return; try{ statHit("hampost"); }catch(_){}
   if(first) toast("간직했어요 · ‘함께’에 나누는 중…");
-  hamNow().then(()=>{ if(first) toast("간직하고 ‘함께’에 나눴어요 🌿"); hamSealPaint(); }).catch(e=>toast("간직했어요 · "+(e.message||"")+" — ‘함께’에는 곧 저절로 나눌게요")); }
+  hamNow().then(()=>{ if(first) toast("간직하고 ‘함께’에 나눴어요 🌿"); hamSealPaint(); hamQbFill(); }).catch(e=>toast("간직했어요 · "+(e.message||"")+" — ‘함께’에는 곧 저절로 나눌게요")); }
 // ── 책: 책 정보 아래 한 줄
 function hamBookHtml(b){ const on=hamBOn(b);
   return `<div class="ham-bk"><label class="ham-sec"><input type="checkbox" ${on?"":"checked"} onchange="hamBookSet('${b.id}',!this.checked)"><b>🔒 비밀</b><span>나만 봐요</span></label>${on?`<p>‘함께’에 표지와 제목을 나눠 두었어요.${b.hamLine?` “${esc(b.hamLine)}”`:""} <button type="button" class="linkbtn" onclick="hamBookLine('${b.id}')">${b.hamLine?"한 줄 고치기":"한 줄 덧붙이기"}</button></p>`:`<p class="muted">체크를 풀면 ‘함께’에 이 책의 표지와 제목만 나눠요. 쪽수·독후감·밑줄은 나가지 않아요.</p>`}</div>`; }
@@ -10179,10 +10191,10 @@ function hamFreshPaint(){ const b=$("#hamfresh"); if(b) b.hidden=!HAM.fresh; }
 function hamFresh(){ HAM.fresh=null; hamPaint(); scrollTo({top:0,behavior:"smooth"}); }
 async function hamMine(){ try{ const r=await hamCall("tgList",{kind:"mine"}); HAM.mine=r.posts||[]; HAM.err=""; }catch(e){ HAM.err=e.message; HAM.mine=HAM.mine||[]; } if(tab==="ham"&&HAM.kind==="mine") hamPaint(); }
 async function hamMore(){ const d=hamCache()[HAM.kind]; if(!d||!d.posts.length) return; try{ const r=await hamCall("tgList",{kind:HAM.kind,before:d.posts[d.posts.length-1].created}); const have=new Set(d.posts.map(p=>p.pid)); d.posts.push(...r.posts.filter(p=>!have.has(p.pid))); d.more=r.more; hamPaint(); }catch(e){ toast(e.message); } }
-function hamPutLocal(list,r){ const d=hamCache(), T=new Date().toISOString(); (r?.done||[]).forEach(x=>{ const p=list.find(y=>y.wid===x.wid); if(!p) return; const L=d[p.kind].posts, i=L.findIndex(y=>y.pid===x.pid), o={re:[],my:[],says:[],created:x.created||T,...(i>=0?L[i]:{}),pid:x.pid,nick:p.anon?"이름 없는 벗":hamNick(),anon:!!p.anon,kind:p.kind,title:p.title,body:p.body,date:p.date||"",tag:p.tag||"",img:p.img||"",updated:T,mine:true,wid:p.wid}; if(i>=0) L[i]=o; else L.unshift(o); }); HAM.mine=null; hamKeep(); }
+function hamPutLocal(list,r){ const d=hamCache(), T=new Date().toISOString(); (r?.done||[]).forEach(x=>{ const p=list.find(y=>y.wid===x.wid); if(!p) return; const L=d[p.kind].posts, i=L.findIndex(y=>y.pid===x.pid), o={re:[],my:[],says:[],created:x.created||T,...(i>=0?L[i]:{}),pid:x.pid,nick:p.anon?"이름 없는 벗":hamNick(),anon:!!p.anon,kind:p.kind,title:p.title,body:p.body,date:p.date||"",tag:p.tag||"",img:p.img||"",qb:p.qb||"",updated:T,mine:true,wid:p.wid}; if(i>=0) L[i]=o; else L.unshift(o); }); HAM.mine=null; hamKeep(); }
 function hamDrop(wids){ const d=hamCache(), s=new Set(wids); ["med","book"].forEach(k=>d[k].posts=d[k].posts.filter(p=>!(p.mine&&s.has(p.wid)))); HAM.mine=null; hamKeep(); }
 function hamDot(){ const b=document.querySelector("#nav .navham"), t=hamCache().touch||""; if(b) b.classList.toggle("dot",!!t&&t>(hamLs("Seen")||"")); }   // 내 글에 마음이 남았을 때만 작은 점(숫자 없음)
-setTimeout(function pf(){ if(!READY||NEED_CONNECT) return setTimeout(pf,2000); hamEnsure(); hamSync().catch(()=>{}).then(()=>hamLoad(true)); },3500);
+setTimeout(function pf(){ if(!READY||NEED_CONNECT) return setTimeout(pf,2000); hamEnsure(); hamSync().catch(()=>{}).then(()=>hamLoad(true)).then(()=>hamQbFill()); },3500);
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&Date.now()-HAM.at>(tab==="ham"?15000:180000)) setTimeout(()=>hamLoad(true),700); });
 addEventListener("online",()=>{ hamKick(2000); });
 setInterval(()=>{ if(tab==="ham"&&!document.hidden&&Date.now()-HAM.at>45000) hamLoad(true); },15000);
@@ -10202,8 +10214,7 @@ function hamListHtml(){ const mine=HAM.kind==="mine", L=mine?(HAM.mine||[...hamC
   if(!L.length) return err+(!HAM.at&&!HAM.err&&!mine?`<div class="ham-empty"><p>불러오는 중이에요…</p></div>`:`<div class="ham-empty"><span aria-hidden="true">${HAM.kind==="book"?"📖":"🌿"}</span><p>${mine?"아직 나눈 글이 없어요.<br>그래도 괜찮아요. 마음이 머무는 날 천천히 나눠 주세요.":HAM.kind==="book"?"아직 조용한 책꽂이예요.":"아직 조용한 아침이에요."}</p></div>`);
   const more=!mine&&hamCache()[HAM.kind].more;
   return err+L.map(p=>p.kind==="book"?hamBookCard(p):hamCard(p)).join("")+(more?`<button type="button" class="btn small ham-morebtn" onclick="hamMore()">더 보기</button>`:L.length>3?`<p class="ham-end">여기까지예요. 오늘도 평안하세요.</p>`:""); }
-function hamPaint(){ const b=$("#hamlist"); if(!b||tab!=="ham") return; b.className=HAM.kind==="book"?"books":""; b.innerHTML=hamListHtml(); HAM.fresh=null; hamFreshPaint(); hamDot(); setTimeout(hamClamp,0); }
-function hamClamp(){ document.querySelectorAll("#hamlist .ham-b.clamp").forEach(e=>{ if(e.scrollHeight<=e.clientHeight+6){ e.classList.remove("clamp"); e.parentNode.querySelector(".ham-more")?.remove(); } }); }
+function hamPaint(){ const b=$("#hamlist"); if(!b||tab!=="ham") return; b.className=HAM.kind==="book"?"books":""; b.innerHTML=hamListHtml(); HAM.fresh=null; hamFreshPaint(); hamDot(); }
 const hamFind=pid=>[...hamCache().med.posts,...hamCache().book.posts,...(HAM.mine||[])].filter(p=>p.pid===pid);
 const hamAdm=()=>HAM_PUB?typeof isAdmin==="function"&&isAdmin():true;
 function hamMenu(p){ return `<details class="ham-dots"><summary aria-label="더 보기" title="더 보기">⋯</summary><div>${p.mine?`${p.kind==="med"&&S.writings.some(w=>w.id===p.wid)?`<button type="button" onclick="go('write',{edit:'${esc(p.wid)}'})">내 글 열기</button>`:""}<button type="button" data-ham="sec">🔒 비밀글로 바꾸기</button>`:`<button type="button" data-ham="report">불편한 글 알리기</button>`}${hamAdm()?`<button type="button" data-ham="hide">가리기(관리자)</button>`:""}</div></details>`; }
@@ -10211,24 +10222,25 @@ function hamFoot(p){ const R=HAM_RX[p.kind]||HAM_RX.med, n=(p.says||[]).length, 
   return (p.mine?(p.re?.length?`<p class="ham-got">누군가 마음을 두고 갔어요 — ${R.filter(([k])=>p.re.includes(k)).map(([,i,t])=>`${i} <b>${t}</b>`).join(" · ")}</p>`:""):`<div class="ham-rx">${R.map(([k,i,t])=>`<button type="button" class="${p.my?.includes(k)?"on":""}" aria-pressed="${!!p.my?.includes(k)}" data-rx="${k}" title="${t}"><span aria-hidden="true">${i}</span>${t}</button>`).join("")}</div>`)
     +`<button type="button" class="ham-sayb ${n?"has":""}" data-ham="say" aria-expanded="${op}">${op?"접기":n?"💬 남겨진 한마디":"💬 한마디 건네기"}</button>`
     +(op?`<div class="ham-says">${(p.says||[]).map(c=>`<div class="ham-say">${hamAv(c.nick,"sm")}<div><b>${esc(c.nick)}</b>${c.by?`<i>글쓴이</i>`:""}<small>${esc(hamWhen(c.at))}</small>${c.mine||p.mine?`<button type="button" class="linkbtn" data-unsay="${esc(c.cid)}">거두기</button>`:`<button type="button" class="linkbtn" data-sayrep="${esc(c.cid)}">알리기</button>`}<p>${esc(c.text).replace(/\n/g,"<br>")}</p></div></div>`).join("")}<form data-hamsay><input maxlength="300" placeholder="따뜻한 한마디, 짧아도 좋아요" aria-label="한마디" enterkeyhint="send"><button class="btn small ink">건네기</button></form></div>`:""); }
-function hamCard(p){ const op=HAM.open.has(p.pid), d=p.date&&p.date!==dkey(new Date(p.created))?` · ${+p.date.slice(5,7)}월 ${+p.date.slice(8,10)}일 묵상`:"";
-  return `<article class="ham-p" data-pid="${esc(p.pid)}"><div class="ham-ph">${hamAv(p.nick)}<div><b>${esc(p.nick)}${p.mine?`<i>내 글</i>`:""}</b><small>${esc(hamWhen(p.created))}${d}</small></div>${hamMenu(p)}</div>${p.hid?`<p class="ham-got">관리자가 잠시 가려 둔 글이에요.</p>`:""}${p.tag?`<p class="ham-tag">${esc(p.tag)}</p>`:""}${p.title?`<h3>${esc(p.title)}</h3>`:""}<div class="ham-b ${op?"":"clamp"}">${hamText(p.body)}</div>${op?"":`<button type="button" class="linkbtn ham-more" data-ham="open">이어 읽기</button>`}${hamFoot(p)}</article>`; }
+// 묵상은 접힌 채로 — 묵상지 배지·본문·제목만 보이고, 누르면 글이 펼쳐짐(2026-12-10 팀장님)
+function hamCard(p){ const op=HAM.open.has(p.pid), n=(p.says||[]).length, d=p.date&&p.date!==dkey(new Date(p.created))?` · ${+p.date.slice(5,7)}월 ${+p.date.slice(8,10)}일 묵상`:"";
+  return `<article class="ham-p med ${op?"":"shut"}" data-pid="${esc(p.pid)}"><div class="ham-ph">${hamAv(p.nick)}<div><b>${esc(p.nick)}${p.mine?`<i>내 글</i>`:""}</b><small>${esc(hamWhen(p.created))}${d}</small></div>${hamMenu(p)}</div>${p.hid?`<p class="ham-got">관리자가 잠시 가려 둔 글이에요.</p>`:""}<button type="button" class="ham-tog" data-ham="open" aria-expanded="${op}"><span class="ham-l1">${hamQbTag(p)}${p.tag?`<span class="ham-tag">${esc(p.tag)}</span>`:""}</span><span class="ham-t">${esc(p.title||(p.tag?"":"묵상 한 편"))}</span><span class="ham-chev">${op?"접기":"펼쳐 읽기"} <i aria-hidden="true">▾</i></span></button>${op?`<div class="ham-b">${hamText(p.body)}</div>${hamFoot(p)}`:(p.mine&&p.re?.length)||n?`<div class="ham-peek">${p.mine&&p.re?.length?`<span>🤍 누군가 마음을 두고 갔어요</span>`:""}${n?`<button type="button" class="ham-sayb has" data-ham="say">💬 남겨진 한마디</button>`:""}</div>`:""}</article>`; }
 function hamBookCard(p){ const [au,st]=String(p.tag||"").split("|");
   return `<article class="ham-p book" data-pid="${esc(p.pid)}"><div class="ham-bkrow">${p.img&&safeUrl(p.img)?`<img src="${esc(safeUrl(p.img))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;ham-nocv&quot;>📖</span>'">`:`<span class="ham-nocv">📖</span>`}<div class="ham-bkt"><div class="ham-ph">${hamAv(p.nick,"sm")}<div><b>${esc(p.nick)}${p.mine?`<i>내 책</i>`:""}</b></div>${hamMenu(p)}</div><h3>${esc(p.title)}</h3><small>${esc(au||"")}${st?` · ${esc(st)}`:""}</small>${p.body?`<p class="ham-line">“${esc(p.body)}”</p>`:""}</div></div>${hamFoot(p)}</article>`; }
 document.addEventListener("click",async e=>{ if(tab!=="ham") return; const art=e.target.closest("#hamlist .ham-p"); document.querySelectorAll(".ham-dots[open]").forEach(d=>{ if(!d.contains(e.target)) d.open=false; }); if(!art) return; const pid=art.dataset.pid, Ps=hamFind(pid), p=Ps[0]; if(!p) return;
-  const redo=()=>{ const el=document.querySelector(`#hamlist .ham-p[data-pid="${CSS.escape(pid)}"]`); if(el){ el.outerHTML=p.kind==="book"?hamBookCard(p):hamCard(p); hamClamp(); } };
+  const redo=()=>{ const el=document.querySelector(`#hamlist .ham-p[data-pid="${CSS.escape(pid)}"]`); if(el){ el.outerHTML=p.kind==="book"?hamBookCard(p):hamCard(p); return document.querySelector(`#hamlist .ham-p[data-pid="${CSS.escape(pid)}"]`); } };
   const rx=e.target.closest("[data-rx]"); if(rx){ const r=rx.dataset.rx, on=!(p.my||[]).includes(r); Ps.forEach(q=>q.my=on?[...(q.my||[]),r]:(q.my||[]).filter(x=>x!==r)); rx.classList.toggle("on",on); rx.setAttribute("aria-pressed",on); hamKeep();
     try{ await hamCall("tgReact",{pid,r,on},true); }catch(err){ Ps.forEach(q=>q.my=on?q.my.filter(x=>x!==r):[...q.my,r]); redo(); toast(err.message); } return; }
   const un=e.target.closest("[data-unsay]"); if(un){ if(!confirm("이 한마디를 거둘까요?")) return; const cid=un.dataset.unsay; try{ await hamCall("tgUnsay",{cid},true); Ps.forEach(q=>q.says=(q.says||[]).filter(c=>c.cid!==cid)); hamKeep(); redo(); }catch(err){ toast(err.message); } return; }
   const sr=e.target.closest("[data-sayrep]"); if(sr) return hamReport(pid,sr.dataset.sayrep);
-  const b=e.target.closest("[data-ham]"); if(!b) return; const k=b.dataset.ham;
-  if(k==="open"){ HAM.open.add(pid); return redo(); }
-  if(k==="say"){ const was=HAM.say; HAM.say=was===pid?"":pid; if(was&&was!==pid){ const o=document.querySelector(`#hamlist .ham-p[data-pid="${CSS.escape(was)}"]`), q=hamFind(was)[0]; if(o&&q) o.outerHTML=q.kind==="book"?hamBookCard(q):hamCard(q); } redo(); return; }
+  const b=e.target.closest("[data-ham]"), shut=p.kind==="med"&&!HAM.open.has(pid); if(!b&&!(shut&&!e.target.closest("button,a,input,label,details,form"))) return; const k=b?b.dataset.ham:"open";
+  if(k==="open"){ if(shut) HAM.open.add(pid); else { HAM.open.delete(pid); if(HAM.say===pid) HAM.say=""; } const el=redo(); if(el){ el.querySelector(".ham-tog")?.focus({preventScroll:true}); if(!shut&&el.getBoundingClientRect().top<70) scrollTo({top:scrollY+el.getBoundingClientRect().top-90}); } return; }
+  if(k==="say"){ if(shut) HAM.open.add(pid); const was=HAM.say; HAM.say=was===pid?"":pid; if(was&&was!==pid){ const o=document.querySelector(`#hamlist .ham-p[data-pid="${CSS.escape(was)}"]`), q=hamFind(was)[0]; if(o&&q) o.outerHTML=q.kind==="book"?hamBookCard(q):hamCard(q); } redo(); return; }
   if(k==="sec"){ if(!confirm("이 글을 비밀글로 바꿀까요?\n\n내 기록에는 그대로 남고, ‘함께’에서는 바로 사라져요.")) return; hamWidSet(p.wid,false); return; }
   if(k==="report") return hamReport(pid,"");
   if(k==="hide"){ if(!confirm("이 글을 ‘함께’에서 가릴까요?")) return; try{ await hamAdminCall({act:"hide",pid}); ["med","book"].forEach(x=>hamCache()[x].posts=hamCache()[x].posts.filter(q=>q.pid!==pid)); hamKeep(); hamPaint(); toast("글을 가렸어요"); }catch(err){ toast(err.message); } } });
 document.addEventListener("submit",async e=>{ const f=e.target.closest?.("form[data-hamsay]"); if(!f) return; e.preventDefault(); const inp=f.querySelector("input"), t=inp.value.trim(), pid=f.closest(".ham-p").dataset.pid, Ps=hamFind(pid), p=Ps[0]; if(!t||!p) return; inp.disabled=true;
-  try{ const r=await hamCall("tgSay",{pid,text:t},true); Ps.forEach(q=>q.says=[...(q.says||[]),{cid:r.cid,nick:p.mine&&p.anon?"이름 없는 벗":r.nick,by:p.mine,mine:true,text:t,at:r.at}]); hamKeep(); const el=f.closest(".ham-p"); inp.value=""; inp.blur(); el.outerHTML=p.kind==="book"?hamBookCard(p):hamCard(p); hamClamp(); }
+  try{ const r=await hamCall("tgSay",{pid,text:t},true); Ps.forEach(q=>q.says=[...(q.says||[]),{cid:r.cid,nick:p.mine&&p.anon?"이름 없는 벗":r.nick,by:p.mine,mine:true,text:t,at:r.at}]); hamKeep(); const el=f.closest(".ham-p"); inp.value=""; inp.blur(); el.outerHTML=p.kind==="book"?hamBookCard(p):hamCard(p); }
   catch(err){ inp.disabled=false; toast(err.message); } });
 async function hamReport(pid,cid){ const why=await askText("불편한 글 알리기 — 어떤 점이 불편하셨는지 짧게 적어 주세요. 만든 사람이 살펴볼게요","",{ok:"알리기"}); if(why==null) return; try{ await hamCall("tgReport",{pid,cid,why},true); toast("알려 주셔서 고마워요. 살펴볼게요"); }catch(err){ toast(err.message); } }
 function hamWidSet(wid,on){ if(on&&!hamOk()){ document.querySelector("#hampick")?._close?.(); return; } if(!on) hamOff(wid); if(String(wid).startsWith("bk-")){ const b=S.books.find(x=>x.id===wid.slice(3)); if(b){ b.ham=on?"1":"0"; save(); } } else if(S.writings.some(w=>w.id===wid)) metaSet(wid,"ham",on?"1":"0");
