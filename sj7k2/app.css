@@ -3599,3 +3599,9 @@ w-ed .wmm{color:color-mix(in srgb,var(--ink) 74%,var(--sepia))}
 .cmtgrp{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto} .toolbar.qtmin:not(.open) .cmtgrp:not(:has(.cmtbusy)){display:none}
 .jotlines .jot .jtpen{margin-left:0} .jotlines .jot .jt{padding-left:26px;text-indent:-26px}
 @media (max-width:520px){ .qtnote .spanel{transform:none;animation:none} }
+
+/* 설정 맨 위 「앱을 열 때 음악」 켬·끔 */
+.bgmsw{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 2px;border-radius:99px} .bgmsw:focus-visible{outline:2px solid var(--sepia);outline-offset:2px}
+.bgmsw em{font:600 13px/1 var(--ui-font);font-style:normal;color:var(--ink-soft)} .bgmsw .sw{flex:none;width:44px;height:26px;border-radius:99px;background:color-mix(in srgb,var(--ink) 22%,transparent);position:relative;transition:background .18s} .bgmsw .sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:left .18s}
+.bgmsw.on .sw{background:var(--sepia)} .bgmsw.on .sw i{left:21px} .bgmsw.on em{color:var(--sepia)}
+@media (prefers-reduced-motion:reduce){ .bgmsw .sw,.bgmsw .sw i{transition:none} }

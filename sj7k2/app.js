@@ -9836,7 +9836,15 @@ const BGM_V="1", BGM_PK="seojae-open.bgmPos", BGM_VOL=0.55, BGM_FADE=4;
 let BGM=null, BGM_AC=null, BGM_G=null, BGM_PLAY=false, BGM_BUSY=false, BGM_WAIT=false, BGM_T=0;
 const BGM_HOLD=new Set();
 // 2026-12-08 팀장님 「끄고 닫았다 다시 열어도 무조건 음악이」 → 멈춤은 이번에 연 동안만(BGM_OFF), 이 기기에 남기지 않음
-let BGM_OFF=false;
+// 앱을 열 때 음악(2026-12-10 팀장님 「실행할 때 음악 재생 끄기를 설정 상단에」): 이 기기에만, 처음 값은 켬. 꺼 두어도 맨 위 ▶로는 들을 수 있음
+const BGM_AUTO="seojae-open.bgmAuto";
+const bgmAuto=()=>{ try{ return localStorage.getItem(BGM_AUTO)!=="off"; }catch(_){ return true; } };
+let BGM_OFF=!bgmAuto();
+function bgmAutoSet(on){ try{ on?localStorage.removeItem(BGM_AUTO):localStorage.setItem(BGM_AUTO,"off"); }catch(_){}
+  if(!on){ BGM_OFF=true; BGM_HOLD.clear(); bgmStop(); }
+  toast(on?"다음에 열 때부터 음악이 흘러요":"이제 열어도 음악이 저절로 나오지 않아요"); renderSettingsKeep(); }
+function bgmBand(){ const on=bgmAuto();
+  return `<div class="nickband bgmband"><span class="nbic" aria-hidden="true">🎵</span><div class="nbtx"><small>앱을 열 때 음악</small><b>${on?"저절로 흘러요":"꺼 두었어요"}</b></div><button type="button" class="bgmsw${on?" on":""}" role="switch" aria-checked="${on}" aria-label="앱을 열 때 음악 재생" title="이 기기에서 앱을 열 때 음악을 저절로 틀지 정해요" onclick="bgmAutoSet(${!on})"><em>${on?"켬":"끔"}</em><span class="sw"><i></i></span></button></div>`; }
 const bgmWant=()=>!BGM_OFF;
 function bgmSrc(ti){ const t=BGM_TRACKS[ti||0]||1; return SJ_GW+"/bgm?v="+BGM_V+(t>1?"&t="+t:""); }
 function bgmPosAll(){ let o=null; try{ o=JSON.parse(localStorage.getItem(BGM_PK)||"null"); }catch(_){}
@@ -9883,7 +9891,7 @@ function bgmStop(sec){
 function bgmArm(){
   if(BGM_WAIT) return; BGM_WAIT=true; const ev=["click","keydown","touchend","pointerup"];
   const off=()=>ev.forEach(k=>removeEventListener(k,go,true));
-  const go=e=>{ if(e?.target?.closest?.("#bgmbtn,#bgmpick,#bgmhint")){ off(); BGM_WAIT=false; return; } off(); BGM_WAIT=false;
+  const go=e=>{ if(e?.target?.closest?.("#bgmbtn,#bgmpick,#bgmhint,.bgmsw")){ off(); BGM_WAIT=false; return; } off(); BGM_WAIT=false;
     if(bgmWant()&&!BGM_PLAY&&!BGM_HOLD.size) bgmPlay().then(ok=>{ if(!ok&&!BGM_PLAY&&bgmWant()) bgmArm(); }); };
   ev.forEach(k=>addEventListener(k,go,true));
 }
@@ -9929,7 +9937,7 @@ function bgmPaint(flip){ const k=$("#bgmpick"); if(k){ const t=BGM?BGM_TI:bgmTra
   ["pause","ended"].forEach(k=>document.addEventListener(k,e=>{ const t=e.target; if(t!==BGM&&t instanceof HTMLMediaElement) bgmHold(t,false); },true));
   addEventListener("pagehide",bgmSavePos);
   document.addEventListener("visibilitychange",()=>{ if(document.hidden) bgmSavePos(); else if(BGM_PLAY&&BGM_AC&&BGM_AC.state!=="running") BGM_AC.resume().catch(()=>{}); });
-  setTimeout(bgmHintShow,3200);
+  setTimeout(()=>{ if(bgmAuto()) bgmHintShow(); },3200);
   setTimeout(()=>{ bgmPaint(); if(bgmWant()&&bgmSrc()) bgmPlay().then(ok=>{ if(!ok&&!BGM_PLAY) bgmArm(); }); },700);
 }
 const PUSH_K="seojae-open.push", PUSH_SLOTS=[["m","아침","말씀으로 여는 아침 ☀️ — 하루를 여는 말씀 한 구절, 누르면 묵상으로",7],["n","낮","한낮, 잠시 주님 앞에 🙏 — 쉼을 주는 말씀",12],["e","밤","오늘을 주님께 올려 드려요 🌙 — 감사 한 가지·일기 한 줄",21]];
@@ -9970,7 +9978,7 @@ function pushSection(){ const o=pushGet(), h=pushHours(), on=!!o.on, perm=("Noti
   <p class="hint">이 기기에만 켜져요. 다른 휴대폰에서도 받으려면 그 기기에서도 켜 주세요. 알림에는 글 내용이 담기지 않아요.</p></section>`; }
 // 설정 맨 위(2026-12-10 팀장님 「설정 상단에 별명 바꾸기, 구글 설정 등 중요한 설정은 잘 보이도록」)
 function setKeys(){ const q=(k,t)=>`<button type="button" class="btn small" onclick="setJump('${k}')">${t}</button>`;
-  return `<section class="setkeys" aria-label="중요한 설정"><p class="setkt">중요한 설정</p>${hamBand()}${gBand()}${pushBand()}<div class="setq">${q("qtbook","묵상지")}${q("plan","성경 통독")}${q("look","화면·글씨 크기")}${q("callname","나를 부르는 호칭")}${q("backup","백업")}</div></section>`; }
+  return `<section class="setkeys" aria-label="중요한 설정"><p class="setkt">중요한 설정</p>${hamBand()}${gBand()}${pushBand()}${bgmBand()}<div class="setq">${q("qtbook","묵상지")}${q("plan","성경 통독")}${q("look","화면·글씨 크기")}${q("callname","나를 부르는 호칭")}${q("backup","백업")}</div></section>`; }
 function gBand(){ const ok=DRV&&!DRV_NEED, row=(s,b,btn)=>`<div class="nickband"><span class="nbic" aria-hidden="true">${ok?"☁︎":"⇄"}</span><div class="nbtx"><small>${s}</small><b>${b}</b></div>${btn}</div>`;
   if(ok) return row("구글 드라이브에 간직하고 있어요",esc(DRV.email||"구글에 이어짐"),`<button type="button" class="btn small" onclick="setJump('conn')">구글 설정</button>`);
   if(DRV) return row("구글과 잠시 떨어져 있어요","다시 이으면 글이 올라가요",`<button type="button" class="btn small ink" onclick="drvStart(this)">다시 잇기</button>`);
