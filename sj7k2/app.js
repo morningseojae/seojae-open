@@ -1422,11 +1422,12 @@ const MANUALS=[["quick","간단 매뉴얼","읽자마자 바로 써 보는 한 �
 // 새 소식을 더할 때: NEWS 맨 앞에 넣고 id 는 날짜(같은 날 둘째는 2026-11-02b 처럼 — 글자 순서로 새것이 뒤). 본 소식 id 는 이 기기에만(seojae-open.newsSeen)
 // 새 소식 — 후원하기는 무엇을 바꿔도 여기에 넣지 않음(2026-11-24 팀장님 「팝업 알림으로 가지 않도록」)
 const NEWS=[
- {id:"2026-12-10e",date:"2026년 12월 10일",title:"마음을 나누는 자리, ‘함께’",items:[
+ {id:"2026-12-10f",date:"2026년 12월 10일",title:"마음을 나누는 자리, ‘함께’",items:[
   ["🌿","새 메뉴 「함께」","묵상과 읽고 있는 책을 나누는 조용한 자리가 생겼어요. 조회 수도 순위도 없으니 잘 쓴 글이 아니어도 괜찮아요. 글은 한 줄씩 보이고 누르면 펼쳐져요. 글 아래 「좋아요」·「공감해요」로 마음을 남길 수 있고, 몇 분이 눌렀는지 목록 오른쪽에 작게 보여요. 매일성경·생명의 삶 묵상에는 작은 이름표가 붙어요.",""],
   ["🔒","처음은 늘 「비밀글」","지금까지 쓴 글은 모두 그대로 나만 봐요. 나누고 싶은 날만 묵상 화면의 「간직하기」에서 「비밀글」 체크를 풀고 간직하세요. 다시 체크하면 ‘함께’에서 바로 사라져요. 이름 없이 나눌 수도 있고, 글에 붙인 주석 요약은 빼고 나눠요.",""],
   ["📖","읽고 있는 책도","‘함께’에 한 번 나눠 보신 뒤로는, 새로 꽂는 책의 표지와 제목, 읽은 분량이 저절로 보여요. 나만 볼 책은 책 정보의 「🔒 비밀책」을 체크하세요. 다른 분의 책은 「＋ 내 책장에 꽂기」로 바로 가져와요.","독후감·밑줄은 나가지 않아요"],
-  ["📎","주석 요약은 쪽지처럼","묵상에 붙인 주석 요약이 내 글과 헷갈리지 않게, 옅은 종이에 다른 글씨로 따로 보여요.",""],
+  ["📎","주석 요약은 쪽지처럼","묵상에 붙인 주석 요약이 내 글과 헷갈리지 않게, 옅은 종이에 다른 글씨로 따로 보여요. 「주석 보기」를 누르면 바로 옆에 모래시계 「요약중」이 떠요.",""],
+  ["✎","끄적이기가 짧아졌어요","묵상과 글 옆 끄적이기는 최근 세 개를 두 줄씩만 보여요. 긴 것은 「펼치기」로, 나머지는 「더 보기」로 볼 수 있어요.",""],
   ["⚙️","별명과 중요한 설정은 맨 위에","별명은 저절로 지어 드렸어요. 설정 맨 위 「별명 바꾸기」에서 바꿀 수 있고, 구글 설정·알림·묵상지도 그 자리에 모았어요.",""]]},
  {id:"2026-12-09b",date:"2026년 12월 9일",title:"잔잔한 배경 음악",items:[
   ["🎹", "열면 잔잔한 배경 음악", "아침 서재를 열면 CCM 피아노 연주가 작은 소리에서 서서히 흘러요. 맨 위 ▶ 왼쪽 악기 그림을 누르면 CCM → 첼로 → 피아노로 바뀌고, 「❚❚ 멈춤」을 누르면 이번에 연 동안만 쉬어요.", "휴대폰은 화면을 한 번 누르면 시작돼요"],
@@ -3080,11 +3081,14 @@ async function cmtShow(want,auto){
   return true;
 }
 // 도구 줄 「주석 보기」 한 번으로: 주석을 찾고 → 요약하고 → 다 되면 주석 요약이 화면에 오도록
-let CMT_RUN=false;
-async function cmtGo(){ if(CMT_RUN) return; CMT_RUN=true; const btn=$("#cmtgo"); if(btn) btn.disabled=true; busy(true,"주석을 찾는 중…");
+let CMT_RUN=false, CMT_BUSY=false;
+// 기다리는 표시는 「주석 보기」 바로 옆에 — 구석에는 띄우지 않음 (2026-12-10 팀장님)
+const cmtBusyHtml=()=>`<span class="cmtbusy nofocus" id="cmtbusy" role="status">${HG_SVG}요약중</span>`;
+function cmtBusy(on){ CMT_BUSY=on; $("#cmtbusy")?.remove(); if(on) $("#cmtgo")?.insertAdjacentHTML("afterend",cmtBusyHtml()); }
+async function cmtGo(){ if(CMT_RUN) return; CMT_RUN=true; const btn=$("#cmtgo"); if(btn) btn.disabled=true; cmtBusy(true);
   try{ if(!await cmtShow(null,true)) return;
-    if($("#cmtsumbtn")) await cmtSummarize(false); else if($("#cmtauth")){ busy(true,"권위 있는 주석에서 찾는 중… (1~2분)"); await cmtAuthority(true); } else $("#cmtbox")?.scrollIntoView({behavior:"smooth",block:"start"}); }
-  finally{ busy(false); CMT_RUN=false; if(btn&&btn.isConnected) btn.disabled=false; } }
+    if($("#cmtsumbtn")) await cmtSummarize(false); else if($("#cmtauth")){ await cmtAuthority(true); } else $("#cmtbox")?.scrollIntoView({behavior:"smooth",block:"start"}); }
+  finally{ cmtBusy(false); CMT_RUN=false; const b=$("#cmtgo"); if(b) b.disabled=false; } }
 // 권위 있는 주석: 내 주석 밖에서, 웹에서 원문을 연 것만 따로 요약해 보임 (내 주석 요약과 섞지 않음)
 const CMT_AUTH=new Map();
 function cmtScrollTo(el){ if(!el) return; setTimeout(()=>{ el.scrollIntoView({behavior:"smooth",block:"start"}); setTimeout(()=>{ if(!el.isConnected) return; const t=el.getBoundingClientRect().top; if(t<0||t>innerHeight*.75) el.scrollIntoView({block:"start"}); },900); },50); }   // 부드럽게 옮기되, 못 옮겼으면 바로 그 자리로
@@ -3104,11 +3108,11 @@ async function cmtAuthority(scroll){ const el=$("#cmtauth"); if(!el||!CMTR?.pass
   catch(e){ if(gen===CMT_GEN&&$("#cmtauth")) el.innerHTML=`<p class="muted" style="margin-top:14px">권위 있는 주석을 찾지 못했습니다: ${esc(e.message)}</p><button class="btn small" onclick="cmtAuthority(true)">다시 찾기</button>`; }
   if(scroll&&gen===CMT_GEN) cmtScrollTo($("#cmtauth"));
 }
-// 요약: 이미 받은 발췌를 그대로 보내므로 파일을 다시 읽지 않습니다. 기다리는 동안 구석의 모래시계가 돌고, 끝나면 주석 목록 아래에 요약이 붙습니다
+// 요약: 이미 받은 발췌를 그대로 보내므로 파일을 다시 읽지 않습니다. 기다리는 동안 「주석 보기」 옆 모래시계가 돌고, 끝나면 주석 목록 아래에 요약이 붙습니다
 const CMT_SUMS=new Map();   // 같은 본문·같은 발췌는 다시 누르지 않으면 크레딧을 쓰지 않음
 async function cmtSummarize(force){
   if(!CMTR?.excerpts?.length) return; const btn=$("#cmtsumbtn"), out=$("#cmtsum"); if(!out||btn?.disabled) return;
-  btn.disabled=true; btn.textContent="요약하는 중…"; busy(true,"주석을 요약하는 중… (20초~1분)"); const gen=CMT_GEN; cmtAuthority();   // 권위 있는 주석은 따로 찾아 아래에 (요약을 기다리지 않음)
+  btn.disabled=true; btn.innerHTML=HG_SVG+"요약중"; cmtBusy(true); const gen=CMT_GEN; cmtAuthority();   // 권위 있는 주석은 따로 찾아 아래에 (요약을 기다리지 않음)
   const sk=CMTR.passage+"|"+CMTR.excerpts.map(e=>e.name).sort().join("|");
   try{ let r=force?null:CMT_SUMS.get(sk); if(!r){ r=await gcall("cmtSummarize",{label:CMTR.passage,excerpts:CMTR.excerpts.map(e=>({name:e.name,series:e.series,text:e.text}))}); if(!r.ok) throw new Error(r.error); CMT_SUMS.set(sk,r); }
     if(gen!==CMT_GEN||!$("#cmtsum")) return; CMTR.summary=r.summary||""; CMTR.ai=r.ai||""; CMTR.sources=r.sources||[]; CMTR.searched=!!r.searched;
@@ -3118,12 +3122,13 @@ async function cmtSummarize(force){
       <p class="hint">${esc(CMTR.ai)}가 위 발췌${CMTR.searched?"와 구글 검색":""}를 보고 정리한 요약입니다. (검색) 표시가 붙은 문장은 주석이 아닌 웹 자료입니다. 주석을 대신하지 않으니 중요한 내용은 발췌 원문을 확인해 주세요.</p>`;
     cmtScrollTo(out); btn.textContent="요약 다시";
   }catch(e){ if($("#cmtsum")) out.innerHTML=`<p class="muted">요약하지 못했습니다: ${esc(e.message)}</p>${CONF.aiKeys?.claude?"":`<button class="btn small" onclick="goAiKey()">클로드 열쇠 넣으러 가기</button>`}`; if(btn) btn.textContent="요약하기"; }
-  finally{ busy(false); if(btn) btn.disabled=false; }
+  finally{ cmtBusy(false); if(btn) btn.disabled=false; }
 }
 // ───────── 맞춤법 제안: 누를 때만 본문을 서버의 인공지능에 보내 고칠 곳을 받아 오고, 하나씩 골라 고칩니다 (글쓰기를 방해하지 않게 자동으로 바꾸지 않음) ─────────
 let SPELL=null;
+const HG_SVG=`<svg class="hg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3v4.5c0 2 2.2 3 3.6 4.5-1.4 1.5-3.6 2.5-3.6 4.5V21M17 3v4.5c0 2-2.2 3-3.6 4.5 1.4 1.5 3.6 2.5 3.6 4.5V21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 7.5h5l-2.5 2.5z M9 19.2h6l-3-3.2z" fill="currentColor" opacity=".55"/></svg>`;
 function busy(on,msg){ let el=$("#busy"); if(!on){ el?.remove(); return; } if(!el){ el=document.createElement("div"); el.id="busy"; el.className="busy"; document.body.appendChild(el); }
-  el.innerHTML=`<svg class="hg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3v4.5c0 2 2.2 3 3.6 4.5-1.4 1.5-3.6 2.5-3.6 4.5V21M17 3v4.5c0 2-2.2 3-3.6 4.5 1.4 1.5 3.6 2.5 3.6 4.5V21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 7.5h5l-2.5 2.5z M9 19.2h6l-3-3.2z" fill="currentColor" opacity=".55"/></svg><span>${esc(msg||"")}</span>`; }
+  el.innerHTML=`${HG_SVG}<span>${esc(msg||"")}</span>`; }
 // ───────── 맞춤법 밑줄 (워드처럼): 쓰는 즉시 규칙으로 잡아 빨간 물결 밑줄을 긋고, 누르면 고칩니다. 바뀐 문단은 인공지능이 뒤에서 조용히(빠른 모델) 살핍니다 ─────────
 // 자주 틀리는 맞춤법·띄어쓰기 규칙 — 확실한 것만 (성경 인용 「 」 안과 ※ 주석 요약은 건너뜀)
 const _bat=ch=>(ch.charCodeAt(0)-0xAC00)%28!==0;   // 받침이 있는 글자인가
@@ -3223,20 +3228,27 @@ function cmtQuote(i){ const e=CMTR?.excerpts[i]; if(!e) return; const b=$("#wbod
 
 // ───────── 끄적이기: 생각나는 대로 적어 두는 글감 창고 (모든 기기 공통, 노션에는 보내지 않음) ─────────
 let JOT_Q="", JOT_ALL=false;
+const JOT_N=3, JOT_OPEN=new Set();   // 쓰기 화면 곁 칸은 짧게(2026-12-10 팀장님 「한정없이 길어지고 있어」): 최근 셋·두 줄까지, 「모두 펼치기」는 칸 안에서 스크롤
 const jots=()=>(S.jots||[]).slice().sort((a,b)=>(b.updated||"").localeCompare(a.updated||""));
 function jotBox(){
   return `<div class="sheet tape b jotbox" style="margin-top:22px">
     <p class="label">끄적이기</p>
     <small class="hint" style="margin-bottom:6px">글감 창고 — 생각나는 것을 그때그때 적어 두고, 글을 쓸 때 꺼내 씁니다.</small>
     <textarea id="jotin" placeholder="떠오른 한 줄…${isTouch()?"":" (⌘/Ctrl+엔터로 보관)"}" onkeydown="if((event.metaKey||event.ctrlKey)&&event.key==='Enter'){event.preventDefault();jotAdd()}" style="min-height:62px"></textarea>
-    <div class="row" style="margin-top:6px"><button class="btn small ink" onclick="jotAdd()">끄적여 두기</button><span class="spacer"></span>${(S.jots||[]).length>6?`<input id="jotq" placeholder="찾기" value="${esc(JOT_Q)}" oninput="JOT_Q=this.value;jotPaint()" style="width:120px;font-size:13px;padding:4px 8px">`:""}</div>
+    <div class="row" style="margin-top:6px"><button class="btn small ink" onclick="jotAdd()">끄적여 두기</button><span class="spacer"></span>${(S.jots||[]).length>JOT_N?`<input id="jotq" placeholder="찾기" value="${esc(JOT_Q)}" oninput="JOT_Q=this.value;jotPaint()" style="width:120px;font-size:13px;padding:4px 8px">`:""}</div>
     <div id="jotlist" class="jotlines">${jotList()}</div><button class="btn small ghost" style="margin-top:8px" onclick="stOpen('jots')">끄적이기 판에서 모두 보기 · 분류·정렬 →</button></div>`;
 }
 function jotList(){
-  const q=JOT_Q.trim().toLowerCase(); let L=jots().filter(j=>!q||j.t.toLowerCase().includes(q)); const total=L.length; if(!JOT_ALL&&!q) L=L.slice(0,6);
-  return (L.map(j=>`<div class="jot" id="jot-${j.id}"><div class="jt"><button type="button" class="jtpen" onclick="jotEditOpen('${j.id}')" title="고치기 — 누르면 이 자리에서 고칩니다" aria-label="이 끄적임 고치기">✎</button><span class="jtx">${esc(j.t)}</span></div><div class="row" style="gap:6px;margin-top:2px"><span class="muted" style="font-size:12px">${esc((j.updated||"").slice(0,10))}</span><span class="spacer"></span>${tab==="write"?`<button class="btn small ghost" style="min-height:26px;padding:0 8px;font-size:12px" onclick="jotInsert('${j.id}')" title="노트의 커서 자리에 넣습니다">글에 넣기</button>`:""}<button class="btn small ghost" style="min-height:26px;padding:0 8px;font-size:12px" onclick="jotDel('${j.id}')" title="지우기">✕</button></div></div>`).join("")||`<p class="muted" style="margin:8px 0 0">아직 끄적인 것이 없습니다.</p>`)
-    +(total>L.length?`<button class="btn small ghost" style="margin-top:6px" onclick="JOT_ALL=true;jotPaint()">${total-L.length}개 더 보기</button>`:JOT_ALL&&total>6?`<button class="btn small ghost" style="margin-top:6px" onclick="JOT_ALL=false;jotPaint()">접기</button>`:"");
+  const q=JOT_Q.trim().toLowerCase(); let L=jots().filter(j=>!q||j.t.toLowerCase().includes(q)); const total=L.length; const cut=!JOT_ALL&&!q; if(cut) L=L.slice(0,JOT_N); setTimeout(jotFit,0);
+  return `<div class="jotscroll${cut?"":" all"}">`+(L.map(j=>`<div class="jot${JOT_OPEN.has(j.id)?" open":""}" id="jot-${j.id}"><div class="jt"><button type="button" class="jtpen" onclick="jotEditOpen('${j.id}')" title="고치기 — 누르면 이 자리에서 고칩니다" aria-label="이 끄적임 고치기">✎</button><span class="jtx">${esc(j.t)}</span></div><div class="row" style="gap:6px;margin-top:2px"><span class="muted" style="font-size:12px;white-space:nowrap">${esc(jtDate(j))}</span><button type="button" class="jtmore" hidden onclick="jotMore('${j.id}')"></button><span class="spacer"></span>${tab==="write"?`<button class="btn small ghost" style="min-height:26px;padding:0 8px;font-size:12px" onclick="jotInsert('${j.id}')" title="노트의 커서 자리에 넣습니다">글에 넣기</button>`:""}<button class="btn small ghost" style="min-height:26px;padding:0 8px;font-size:12px" onclick="jotDel('${j.id}')" title="지우기">✕</button></div></div>`).join("")||`<p class="muted" style="margin:8px 0 0">아직 끄적인 것이 없습니다.</p>`)+`</div>`
+    +(total>L.length?`<button class="btn small ghost" style="margin-top:6px" onclick="JOT_ALL=true;jotPaint()">${total-L.length}개 더 보기</button>`:JOT_ALL&&total>JOT_N?`<button class="btn small ghost" style="margin-top:6px" onclick="JOT_ALL=false;jotPaint()">접기</button>`:"");
 }
+// 두 줄을 넘는 것에만 「펼치기」 — 칸이 감춰졌다 보이거나 폭이 바뀌면 다시 잼
+const jtDate=j=>{ const d=(j.updated||"").slice(0,10); return (d.slice(0,4)===today().slice(0,4)?d.slice(5):d.slice(2)).replace(/-/g,"."); };   // 올해면 「12.07」
+let JOT_RO=null;
+function jotFit(){ const el=$("#jotlist"); if(!el) return; if(!el._ro&&window.ResizeObserver){ JOT_RO?.disconnect(); JOT_RO=new ResizeObserver(jotFitNow); JOT_RO.observe(el); el._ro=1; } jotFitNow(); }
+function jotFitNow(){ document.querySelectorAll("#jotlist .jot").forEach(r=>{ const t=r.querySelector(".jt"), b=r.querySelector(".jtmore"); if(!t||!b||!t.clientHeight) return; const on=r.classList.contains("open"); b.hidden=!on&&t.scrollHeight<=t.clientHeight+3; b.textContent=on?"접기 ▴":"펼치기 ▾"; b.setAttribute("aria-expanded",on); }); }
+function jotMore(id){ JOT_OPEN.has(id)?JOT_OPEN.delete(id):JOT_OPEN.add(id); $("#jot-"+id)?.classList.toggle("open",JOT_OPEN.has(id)); jotFitNow(); }
 function jotPaint(){ const el=$("#jotlist"); if(el) el.innerHTML=jotList(); }
 // 연필을 누르면 그 자리에서 고침(2026-11-02 팀장님): 칸을 벗어나면·Esc·⌘Enter = 간직, 다 지우면 지우기(jotEdit 그대로)
 function jotEditOpen(id){ const row=$("#jot-"+id), x=row?.querySelector(".jtx"); if(!x) return; if(row.classList.contains("editing")) return x.blur();
@@ -3245,7 +3257,7 @@ function jotEditOpen(id){ const row=$("#jot-"+id), x=row?.querySelector(".jtx");
   x.onkeydown=e=>{ if(e.key==="Escape"||((e.metaKey||e.ctrlKey)&&e.key==="Enter")){ e.preventDefault(); x.blur(); } };
   x.onblur=()=>{ const t=x.innerText; x.onblur=null; x.contentEditable="false"; row.classList.remove("editing"); const j=jotFind(id), was=j?.t;
     jotEdit(id,t); if(j&&j.t!==was) toast("고쳤습니다"); jotPaint(); try{ jbPaint(); }catch(_){} }; }
-function jotAdd(){ const i=$("#jotin"); const t=(i?.value||"").trim(); if(!t) return toast("적을 것을 먼저 써 주세요"); (S.jots=S.jots||[]).push(jotNew(t)); i.value=""; save(); toast("끄적여 두었습니다"); if($("#jotlist")){ jotPaint(); if(S.jots.length===7) render(); } else if(tab==="today") render(); }
+function jotAdd(){ const i=$("#jotin"); const t=(i?.value||"").trim(); if(!t) return toast("적을 것을 먼저 써 주세요"); (S.jots=S.jots||[]).push(jotNew(t)); i.value=""; save(); toast("끄적여 두었습니다"); if($("#jotlist")){ jotPaint(); if(S.jots.length===JOT_N+1) render(); } else if(tab==="today") render(); }
 function jotDel(id){ const j=(S.jots||[]).find(x=>x.id===id); if(!j) return; if(j.t.length>40&&!confirm("이 끄적임을 지울까요?")) return; tomb(id); S.jots=S.jots.filter(x=>x.id!==id); save(); jotPaint(); jbPaint(); stSideCount(); }
 function jotInsert(id){ const j=(S.jots||[]).find(x=>x.id===id), b=$("#wbody"); if(!j||!b) return; tInsert(b,j.t+"\n"); toast("글에 넣었습니다 (끄적임은 그대로 둡니다)"); }
 // ───────── 끄적이기 판 (글방 공통 창고): 오늘 화면·쓰는 화면·고른 글에서 담은 끄적임을 포스트잇으로 한곳에 ─────────
@@ -3806,7 +3818,7 @@ write0(){
     <button class="btn small" onclick="toggleRead()" id="readbtn" title="글을 건드리지 않고 보기만 합니다. 설교문은 슬라이드·전달 큐가 강단용 모양으로 보입니다">${ICO.eye}읽기 모드</button></span>
     ${track!=="bible"||(dtype&&dtype!=="묵상")?`<button class="btn small nofocus" onclick="sendOpen('w')" title="PDF·워드 같은 파일로 내보냅니다">보내기</button>`:""}${serBtns()}
     <button class="btn small aibtn nofocus" id="aitog" onclick="aiToggle()" title="AI 글쓰기 도우미 — 누르면 열고, 다시 누르면 닫습니다 (글은 바꾸지 않고 제안만)">✦ AI</button>
-    ${track==="bible"?`<button class="btn small nofocus qx" id="cmtgo" onclick="cmtGo()" title="이 본문을 권위 있는 주석에서 찾아 요약합니다. 다 되면 주석 요약이 화면에 나옵니다. 본문 칸이 비었으면 그날 묵상 본문으로 찾습니다">${ICO.books}주석 보기</button>`:""}
+    ${track==="bible"?`<span class="cmtgrp"><button class="btn small nofocus qx" id="cmtgo" ${CMT_RUN?"disabled":""} onclick="cmtGo()" title="이 본문을 권위 있는 주석에서 찾아 요약합니다. 다 되면 주석 요약이 화면에 나옵니다. 본문 칸이 비었으면 그날 묵상 본문으로 찾습니다">${ICO.books}주석 보기</button>${CMT_BUSY?cmtBusyHtml():""}</span>`:""}
     <button class="btn small ghost sidebtn nofocus qx" onclick="toggleSide()" id="sidebtn" title="오른쪽 칸(달력·글 정보·간직)을 접거나 폅니다">${sideBtnInner(track==="book"?!document.body.classList.contains("staside"):document.body.classList.contains("sidefold"),track!=="book"&&!!wMs(w))}</button>
     <button class="btn small ghost nofocus discardbtn qx" onclick="discardPage()" title="${w?"이 글을 휴지통에 넣습니다 (30일 안에 서랍 → 휴지통에서 되살림)":"쓰던 내용을 버리고 빈 페이지로"}">${ICO.trash}${w?"휴지통에":"버리기"}</button>
     <button class="btn small ink" onclick="saveWriting()" title="간직 (⌘S) — 쓰는 대로 저절로도 간직됩니다">간직</button>

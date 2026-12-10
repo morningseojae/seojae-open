@@ -3581,3 +3581,21 @@ w-ed .wmm{color:color-mix(in srgb,var(--ink) 74%,var(--sepia))}
 .memolay i{position:absolute;left:-12px;right:-8px;background:color-mix(in srgb,var(--sepia) 9%,transparent);border:1px solid color-mix(in srgb,var(--sepia) 20%,transparent);border-left:4px solid color-mix(in srgb,var(--sepia) 70%,transparent);border-radius:4px 10px 10px 4px}
 .memolay i::before{content:"📎 붙인 자료";position:absolute;right:10px;top:-11px;font:600 11px/20px var(--ui-font);color:var(--sepia);background:color-mix(in srgb,var(--sepia) 16%,var(--note-bg,var(--paper)));border-radius:99px;padding:0 9px}
 @media print{ .memolay{display:none} }
+
+/* 곁 칸 끄적이기 — 짧게: 두 줄까지, 모두 펼치면 칸 안에서 스크롤. 글자 위로 지나가던 줄은 걷고 사이에 옅은 금만 (2026-12-10 팀장님) */
+.jotlines{background-image:none}
+.qtnote .spanel:has(.jotbox){background-image:none}
+.jotlines .jot{padding:9px 2px 5px} .jotlines .jot+.jot{border-top:1px dashed color-mix(in srgb,var(--ink) 16%,transparent)}
+.jotlines .jot .jt{line-height:26px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;word-break:keep-all;overflow-wrap:anywhere}
+.jotlines .jot.open .jt,.jotlines .jot.editing .jt{display:block;overflow:visible;-webkit-line-clamp:none}
+.jotlines .jot .row{flex-wrap:nowrap;align-items:center} .jotlines .jot .row .btn{white-space:nowrap}
+.jtmore{all:unset;box-sizing:border-box;cursor:pointer;min-height:30px;padding:0 8px;border-radius:99px;display:inline-flex;align-items:center;font:600 12px/1 var(--ui-font);color:var(--sepia);background:color-mix(in srgb,var(--sepia) 12%,transparent);white-space:nowrap} .jtmore[hidden]{display:none} .jtmore:focus-visible{outline:2px solid var(--sepia)}
+.jotscroll.all{max-height:min(56vh,440px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px;border-bottom:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
+@media (pointer:coarse){ .jtmore{min-height:36px} }
+
+/* 「주석 보기」 옆 모래시계 「요약중」 */
+.cmtbusy{display:inline-flex;align-items:center;gap:5px;font:600 13px/1 var(--ui-font);color:var(--sepia);white-space:nowrap;min-height:30px}
+.hg{animation:hgflip 2.4s ease-in-out infinite} .cmtbusy .hg,#cmtsumbtn .hg{width:20px;height:20px} #cmtsumbtn .hg{margin-right:4px;vertical-align:-4px}
+.cmtgrp{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto} .toolbar.qtmin:not(.open) .cmtgrp:not(:has(.cmtbusy)){display:none}
+.jotlines .jot .jtpen{margin-left:0} .jotlines .jot .jt{padding-left:26px;text-indent:-26px}
+@media (max-width:520px){ .qtnote .spanel{transform:none;animation:none} }
