@@ -3605,3 +3605,12 @@ w-ed .wmm{color:color-mix(in srgb,var(--ink) 74%,var(--sepia))}
 .bgmsw em{font:600 13px/1 var(--ui-font);font-style:normal;color:var(--ink-soft)} .bgmsw .sw{flex:none;width:44px;height:26px;border-radius:99px;background:color-mix(in srgb,var(--ink) 22%,transparent);position:relative;transition:background .18s} .bgmsw .sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:left .18s}
 .bgmsw.on .sw{background:var(--sepia)} .bgmsw.on .sw i{left:21px} .bgmsw.on em{color:var(--sepia)}
 @media (prefers-reduced-motion:reduce){ .bgmsw .sw,.bgmsw .sw i{transition:none} }
+/*이북-시작*/
+html.sbk-open,html.sbk-open body{overflow:hidden}
+html:has(#ebkview){scrollbar-gutter:auto}#ebkview{position:fixed;inset:0;z-index:2147483000;background:#f3eee3}#ebkview iframe{width:100%;height:100%;border:0;display:block}
+.ebkapp{display:inline-flex;align-items:center;gap:9px;padding:2px 12px 2px 2px;border:0;border-radius:15px;background:none;cursor:pointer;font:600 14.5px var(--ui-font);color:var(--ink);white-space:nowrap}
+.ebkico{width:46px;height:46px;border-radius:13px;display:block;flex:none;background:linear-gradient(160deg,#9a6b42,#5f3d22);box-shadow:0 3px 9px rgba(70,45,20,.3),inset 0 1px 0 rgba(255,255,255,.28);transition:transform .15s}.ebkico svg{width:100%;height:100%;display:block}.ebkico .p{fill:#fdf8ec}.ebkico .l{fill:none;stroke:#9aa6b5;stroke-width:1.5;stroke-linecap:round}.ebkico .m{fill:#c9472f}
+.ebkapp:active .ebkico{transform:scale(.93)}@media (hover:hover){.ebkapp:hover{background:var(--fill,rgba(60,50,35,.07))}.ebkapp:hover .ebkico{transform:translateY(-1px)}}
+@media (max-width:430px){.ebkapp{gap:6px;padding-right:4px;font-size:13.5px}.ebkico{width:38px;height:38px;border-radius:11px}.row:has(>.ebkapp){column-gap:6px}}
+#ebkdrop{position:fixed;inset:0;z-index:8900;background:rgba(74,50,30,.92);padding:18px;pointer-events:none}#ebkdrop>div{height:100%;border:3px dashed rgba(255,255,255,.75);border-radius:24px;color:#fff;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;text-align:center;font:400 16px var(--ui-font)}#ebkdrop b{font:700 25px "Nanum Myeongjo",serif}
+/*이북-끝*/
