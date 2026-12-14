@@ -934,7 +934,7 @@ hr.dash{border:0;border-top:1px dashed var(--edge);margin:18px 0}
   .inkdot{width:28px;height:28px}
   details.more>summary{padding:8px 0}
   input[type=checkbox]{width:22px;height:22px}
-  body{overscroll-behavior-y:none}
+  
   .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 }
 .penpaper{display:inline-flex;align-items:center;gap:8px}
@@ -3218,7 +3218,8 @@ body.focus .wstats{display:flex!important} body.focus .wstats #wcount{display:in
 .sucard .links{margin:12px 0 0!important;padding:0!important;background:none!important;border:0!important;gap:8px}
 
 /* 갤럭시 크롬: 내려 당겨 새로 고침이 쓰던 화면을 다시 열지 않게 — 맨 바깥(html)에도(2026-11-30) */
-@media (max-width:700px){ html{overscroll-behavior-y:none} }
+/* 맥 코람데오 나란히 보기(좁은 칸)에서 마우스 휠이 막히던 것 — 손가락으로 만지는 기기에만(2026-12-14) */
+@media (max-width:700px) and (pointer:coarse){ html,body{overscroll-behavior-y:none} }
 
 /* 응원 한마디(2026-11-30) */
 .chlist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px;max-height:min(52vh,460px);overflow:auto}
