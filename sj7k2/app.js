@@ -213,9 +213,8 @@ const drvConf=()=>{ const m=aiMode(), k=aiKeys(); return {notion:false,kakao:tru
 // 공개판 전용 창구(구글 앱스 스크립트, 4gospel — 개인 기록과 무관): 브라우저가 직접 닿지 못하는 성서유니온 「매일성경」을 대신 받아 줌. 로그인 없이 날짜만 보냄
 const PUB_GW="https://script.google.com/macros/s/AKfycbxRPmEN9s2BMkKZ4nQuEzCqalgn_SBqEztJT7b5Af5dXJdmOBsmmgUMlfpbxbB8DIYAAQ/exec", GW_FN=new Set(["suYt","bookSuggest","dailyBible","dailyLL","llGuide","suGuide","llMonth","musicFind","searchBooks","bookDetail"]);   // 찬송가·CCM 찾기도 창구가 함께(창구의 유튜브 열쇠, 찾은 곡은 모두가 함께 기억)
 async function gwCall(fn,args){
-  const r=await fetch(PUB_GW,{method:"POST",body:JSON.stringify({fn,args,inv:invCode()}),signal:AbortSignal.timeout?AbortSignal.timeout(60000):undefined});
+  const r=await fetch(PUB_GW,{method:"POST",body:JSON.stringify({fn,args}),signal:AbortSignal.timeout?AbortSignal.timeout(60000):undefined});
   let j; try{ j=await r.json(); }catch(_){ throw new Error("매일성경 창구가 알아볼 수 없는 답을 보냈습니다 ("+r.status+")"); }
-  if(j.gone){ try{ localStorage.removeItem(INV_KEY); }catch(_){} throw new Error("초대 암호가 바뀌었습니다 — 앱을 다시 열어 새 초대 암호를 넣어 주세요"); }   // 암호를 바꾼 뒤(2026-11-23): 다음에 열 때 암호 문이 다시 뜸
   if(!j.ok) throw new Error(j.error||"매일성경 창구가 답하지 않습니다"); return j.result;
 }
 // ───────── AI (공개판): 내 열쇠로, 이 브라우저 안의 일꾼(ai-worker.js — 개인용 서버의 AI 원칙·지침을 그대로 옮긴 것)이 바로 부름 ─────────
@@ -247,7 +246,7 @@ const statMe=()=>{ const c=statCfg(); if(c.me) return true; try{ if(isAdmin()){ 
 const ST_ME_H=new Set(["c9807d6fd1755ec38e819f4aaeb7e2c6794abf297937143fa5c006f10d1fba70","97dee5858fefc39405b2c6a2cef8e730ba0a8db439af4556b9286ec41d57355c"]);   // 팀장님 확인용 계정 둘(2026-11-30)
 async function statMeCheck(){ try{ const e=String(DRV?.email||"").trim().toLowerCase(); if(!e||statCfg().me) return; const h=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(e)))).map(b=>b.toString(16).padStart(2,"0")).join(""); if(ST_ME_H.has(h)) statSet({me:1}); }catch(_){} }
 const statOn=()=>{ if(statMe()) return false; const c=statCfg(); return c.off==null?!statDnt():!c.off; };
-// 2026-11-30 고침(팀장님 「어제 클릭수가 많았을 텐데 열어본 수가 안 잡혀」): ① 「구글로 시작/이 기기에서」를 고르기 전(s:"wait")에도 하루 한 번 셈 ② 기능 횟수는 쓰는 동안 2분마다·화면을 떠날 때 그날 몫을 바로(예전: 다음에 열 때 하루 늦게, 다시 안 열면 사라짐) ③ 창구가 받지 못했으면 보낸 것으로 치지 않음 ④ 초대 암호 창이 뜬 날은 statDoor(암호 없이 「문 앞」 숫자만)
+// 2026-11-30 고침(팀장님 「어제 클릭수가 많았을 텐데 열어본 수가 안 잡혀」): ① 「구글로 시작/이 기기에서」를 고르기 전(s:"wait")에도 하루 한 번 셈 ② 기능 횟수는 쓰는 동안 2분마다·화면을 떠날 때 그날 몫을 바로(예전: 다음에 열 때 하루 늦게, 다시 안 열면 사라짐) ③ 창구가 받지 못했으면 보낸 것으로 치지 않음 ④ (초대 문 앞 숫자는 2026-12-21 초대 암호를 없애며 뺌)
 // 2026-12-09(팀장님 「관리자 스튜디오도 수신록처럼 더 분석」): 보내는 곳을 아침 서재 서버(Cloudflare seojae-push — 알림과 같은 곳)로 옮기고 숫자를 더함 —
 //   앱을 연 시각(몇 시) · 화면별 머문 초(화면이 보이고 5분 안에 손을 댄 동안만) · 지난날 하루 머문 시간 · 처음 쓴 주(월요일)와 「이번 주 처음 연 기기」 · 최근 7일·30일 중 연 날 수 · 운영체제 종류 · 알림 켬 · 어두운 화면.
 //   기기 번호·글·제목·이름·메일은 여전히 보내지 않음(서버는 날짜별 합계만 남기고 180일 뒤 지움). 관리 스튜디오가 이 숫자로 시간대·머문 시간·다시 오는 비율(처음 쓴 주별)을 그림
@@ -274,19 +273,17 @@ function statBody(c,d,ping){ statRoll(c,d);
       os:stOs(), push:(()=>{ try{ return !!pushGet().on; }catch(_){ return false; } })(), dark:stDark(), a7:ad.filter(x=>daysBetween(x,d)<7).length, a30:ad.length, cw:stMon(since), wk:c.wk!==stMon(d)});
     if(c.ldq&&c.ldq.s>0) b.yd={d:c.ldq.d,s:c.ldq.s}; }
   return b; }
-const stSend=b=>fetch(ST_GW,{method:"POST",body:JSON.stringify({fn:"stat",args:[Object.assign({inv:invCode()},b)]})}).then(r=>r.json()).catch(()=>({ok:false}));
+const stSend=b=>fetch(ST_GW,{method:"POST",body:JSON.stringify({fn:"stat",args:[b]})}).then(r=>r.json()).catch(()=>({ok:false}));
 let ST_BUSY=false;
-async function statPing(){ await statMeCheck(); if(!statOn()||AUTH_FAIL||ST_BUSY||!invCode()) return; const c=statCfg(), d=today(), ping=c.sent!==d, b=statBody(c,d,ping); if(!b) return;
+async function statPing(){ await statMeCheck(); if(!statOn()||AUTH_FAIL||ST_BUSY) return; const c=statCfg(), d=today(), ping=c.sent!==d, b=statBody(c,d,ping); if(!b) return;
   ST_BUSY=true; try{ const r=await stSend(b); if(!r||!r.ok) return;   // 서버가 받지 못함(잠시 붐빔) → 다음에 다시
     const c2=statCfg(); if(ping){ c2.sent=d; c2.since=c2.since||d; c2.ad=statAd(c2,d); c2.wk=stMon(d); if(b.yd&&c2.ldq&&c2.ldq.d===b.yd.d) c2.ldq=null; }
     if(c2.p&&b.fd.some(x=>x.d===c2.p.d)) c2.p=null;
     const sent=c2.f&&b.fd.find(x=>x.d===c2.f.d); if(sent){ c2.f.sc=Object.assign({},c2.f.sc||{}); for(const n in sent.c) c2.f.sc[n]=(c2.f.sc[n]||0)+sent.c[n];
       c2.f.st=Object.assign({},c2.f.st||{}); for(const n in sent.t||{}) c2.f.st[n]=(c2.f.st[n]||0)+sent.t[n]; c2.f.su=[...new Set([...(c2.f.su||[]),...sent.u])]; }
     statSet(c2); }catch(_){} finally{ ST_BUSY=false; } }
-function statLeave(){ try{ if(!statOn()||AUTH_FAIL||!navigator.sendBeacon||!invCode()) return; const c=statCfg(), d=today(); if(c.sent!==d) return; const b=statBody(c,d,false); if(!b) return;   // 화면을 떠날 때: 남은 기능 횟수·머문 초만 조용히
-    if(navigator.sendBeacon(ST_GW,JSON.stringify({fn:"stat",args:[Object.assign({inv:invCode()},b)]}))){ const c2=statCfg(); if(c2.p&&b.fd.some(x=>x.d===c2.p.d)) c2.p=null; if(c2.f&&c2.f.d===d) statDone(c2,c2.f); statSet(c2); } }catch(_){} }
-function statDoor(){ try{ if(!statOn()) return; const c=statCfg(), d=today(); if(c.door===d) return; statSet({door:d}); const coarse=matchMedia("(pointer:coarse)").matches, mn=Math.min(screen.width,screen.height);
-    fetch(ST_GW,{method:"POST",keepalive:true,body:JSON.stringify({fn:"stat",args:[{door:true,m:coarse?(mn<=700?"phone":"tablet"):"pc"}]})}).catch(()=>{}); }catch(_){} }
+function statLeave(){ try{ if(!statOn()||AUTH_FAIL||!navigator.sendBeacon) return; const c=statCfg(), d=today(); if(c.sent!==d) return; const b=statBody(c,d,false); if(!b) return;   // 화면을 떠날 때: 남은 기능 횟수·머문 초만 조용히
+    if(navigator.sendBeacon(ST_GW,JSON.stringify({fn:"stat",args:[b]}))){ const c2=statCfg(); if(c2.p&&b.fd.some(x=>x.d===c2.p.d)) c2.p=null; if(c2.f&&c2.f.d===d) statDone(c2,c2.f); statSet(c2); } }catch(_){} }
 // 머문 시간: 15초마다, 화면이 보이고 5분 안에 손을 댄(누름·키·휠) 동안만 지금 화면에 15초를 더함(이 기기에만 쌓였다가 위 숫자와 함께 감)
 let ST_TOUCH=Date.now(); ["pointerdown","keydown","wheel","touchstart"].forEach(e=>addEventListener(e,()=>{ ST_TOUCH=Date.now(); },{passive:true,capture:true}));
 function statTick(){ try{ if(document.visibilityState!=="visible"||Date.now()-ST_TOUCH>300000||!statOn()) return; const c=statCfg(), d=today(), f=statRoll(c,d), k=ST_SCR.has(tab)?tab:"other";
@@ -318,7 +315,7 @@ function stuHover(e){ const C=STU.cd, w=$("#studioview .stuwrap"), svg=w?.queryS
   const r=svg.getBoundingClientRect(), vx=(e.clientX-r.left)/r.width*C.W; let i=0,b=1e9; C.days.forEach((_,j)=>{ const d=Math.abs(C.X(j)-vx); if(d<b){ b=d; i=j; } });
   const x=C.days[i], a=+x.a.dev||0, n=+x.a.new||0, dr=+x.a.door||0, op=+x.a["f.open"]||0, px=C.X(i), [vl,d1,d2,d3]=g.children, dt=new Date(x.d+"T00:00:00");
   vl.setAttribute("x1",px); vl.setAttribute("x2",px); d1.setAttribute("cx",px); d1.setAttribute("cy",C.Y(a)); d2.setAttribute("cx",px); d2.setAttribute("cy",C.Y(n)); if(d3){ d3.setAttribute("cx",px); d3.setAttribute("cy",C.Y(dr)); } g.style.display="";
-  tip.innerHTML=`<b>${isNaN(dt)?esc(x.d):`${dt.getMonth()+1}월 ${dt.getDate()}일 (${"일월화수목금토"[dt.getDay()]})`}</b><span><i class="l1"></i>연 기기 ${a}</span><span><i class="l2"></i>새로 시작 ${n}</span><span><i class="l4"></i>다시 온 기기 ${Math.max(0,a-n)}</span><span><i class="l3"></i>초대 문 앞 ${dr}</span>${op?`<span><i></i>앱 연 횟수 ${op}</span>`:""}`; tip.hidden=false;
+  tip.innerHTML=`<b>${isNaN(dt)?esc(x.d):`${dt.getMonth()+1}월 ${dt.getDate()}일 (${"일월화수목금토"[dt.getDay()]})`}</b><span><i class="l1"></i>연 기기 ${a}</span><span><i class="l2"></i>새로 시작 ${n}</span><span><i class="l4"></i>다시 온 기기 ${Math.max(0,a-n)}</span>${dr?`<span><i class="l3"></i>초대 문 앞 ${dr}</span>`:""}${op?`<span><i></i>앱 연 횟수 ${op}</span>`:""}`; tip.hidden=false;
   const k=r.width/C.W, tw=tip.offsetWidth, th=tip.offsetHeight, cx=px*k, cy=C.Y(Math.max(a,n,dr))*k;
   tip.style.left=Math.max(0,Math.min(r.width-tw,cx+(cx>r.width/2?-tw-12:12)))+"px"; tip.style.top=Math.max(0,cy-th/2)+"px"; }
 function studioSum(days,key){ return days.reduce((a,x)=>a+(+x.a[key]||0),0); }
@@ -365,13 +362,13 @@ function studioPaint(){ const ov=$("#studioview"); if(!ov) return; const D=STU.d
     const chart=`<svg class="stuchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="날마다 연 기기·새로 시작한 기기·초대 문 앞까지 온 기기">${ticks}${lab}<path d="${line("dev")}" class="stul1"/><path d="${line("back")}" class="stul4"/><path d="${line("new")}" class="stul2"/><path d="${line("door")}" class="stul3"/>${days.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(+x.a.dev||0)}" r="${days.length>60?1.5:2.5}" class="stud1"/>`).join("")}<g class="stuhov" style="display:none"><line class="stuvl" y1="${Y(mx)}" y2="${Y(0)}"/><circle class="stuh1" r="4.5"/><circle class="stuh2" r="4"/><circle class="stuh3" r="3.5"/></g></svg>`;
     STU.cd={days,X,Y,W,H};
     const started=sum("s.drive")+sum("s.local"), wrote=sum("u.save"), door=sum("door");
-    const funnel=stuBars([{l:"초대 암호 창이 뜬 기기",v:door},{l:"앱을 연 기기",v:sum("dev"),s:door?` · 문 앞의 ${stuPct(sum("dev"),door)}%`:""},{l:"구글·이 기기로 시작한 기기",v:started,s:` · 연 기기의 ${stuPct(started,sum("dev"))}%`},{l:"묵상을 펼친 기기",v:sum("u.qt"),s:` · ${stuPct(sum("u.qt"),sum("dev"))}%`},{l:"글을 간직한 기기",v:wrote,s:` · ${stuPct(wrote,sum("dev"))}%`}].filter(r=>r.v||r.l.startsWith("앱")));
+    const funnel=stuBars([...(door?[{l:"초대 암호 창이 뜬 기기",v:door}]:[]),{l:"앱을 연 기기",v:sum("dev"),s:door?` · 문 앞의 ${stuPct(sum("dev"),door)}%`:""},{l:"구글·이 기기로 시작한 기기",v:started,s:` · 연 기기의 ${stuPct(started,sum("dev"))}%`},{l:"묵상을 펼친 기기",v:sum("u.qt"),s:` · ${stuPct(sum("u.qt"),sum("dev"))}%`},{l:"글을 간직한 기기",v:wrote,s:` · ${stuPct(wrote,sum("dev"))}%`}].filter(r=>r.v||r.l.startsWith("앱")));
     const a7=Array.from({length:7},(_,i)=>({l:`${i+1}일`,v:sum("a7."+(i+1))})).filter(r=>r.v), a7t=a7.reduce((a,r)=>a+r.v,0);
     body=kpis([["오늘 연 기기",last.dev||0,"오늘 앱을 연 기기 수"],["하루 평균",avg("dev"),`${STU.days}일 하루 평균 ${delta(sum("dev"),psum("dev"))}`],["최근 7일 연 기기",wau||"—",wau?"지난 7일에 한 번이라도 연 기기":"12월 9일부터 셈"],["고착도",wau&&dau7<=wau?stuPct(dau7,wau)+"%":"—",wau&&dau7<=wau?"하루 평균 ÷ 7일 연 기기 — 높을수록 날마다 옴":"새 판(4.3) 기기가 다 모이면 보여요"],
       ["새로 시작",sum("new"),`${STU.days}일 동안 처음 ${delta(sum("new"),psum("new"))}`],["다시 온 기기",Math.max(0,back),`${STU.days}일 · 연 기기의 ${stuPct(Math.max(0,back),sum("dev"))}% ${delta(Math.max(0,back),Math.max(0,psum("dev")-psum("new")))}`],["하루 머문 시간",stayAvg?stuMin(stayAvg):"—","한 기기가 하루에 머문 평균(손을 댄 동안)"],["글 간직",pct("u.save","dev")+"%","연 기기 가운데 그날 글을 간직한 비율"],
-      ["초대 문 앞",door,`${STU.days}일 · 암호 창까지 온 기기`],["앱 설치",pct("app.app","dev")+"%","앱(홈 화면)으로 연 비율"],["구글 저장",pct("s.drive","dev")+"%","구글 드라이브에 간직하는 비율"],["휴대폰",pct("m.phone","dev")+"%","휴대폰으로 연 비율"]])
-      +sec(`날마다 <span class="stulg"><i class="l1"></i>연 기기 <i class="l2"></i>새로 시작 <i class="l4"></i>다시 온 기기 <i class="l3"></i>초대 문 앞</span> <small>마우스를 올리면(휴대폰은 눌러 보면) 그날 숫자</small>`,`<div class="stuwrap" onpointermove="stuHover(event)" onpointerdown="stuHover(event)" onpointerleave="if(event.pointerType==='mouse') stuHover()">${chart}<div class="stutip" hidden></div></div>`)
-      +`<div class="stu2">${sec(`문 앞에서 글까지 <small>(${STU.days}일 · 기기 날 수)</small>`,funnel)}${sec(`최근 7일 가운데 연 날 <small>(연 날 기준)</small>`,a7.length?stuBars(a7.map(r=>({...r,s:` · ${stuPct(r.v,a7t)}%`}))):`<p class="hint">12월 9일부터 쌓여요.</p>`)}</div>`;
+      ...(door?[["초대 문 앞",door,"12월 21일에 없앤 암호 창까지 온 기기"]]:[]),["앱 설치",pct("app.app","dev")+"%","앱(홈 화면)으로 연 비율"],["구글 저장",pct("s.drive","dev")+"%","구글 드라이브에 간직하는 비율"],["휴대폰",pct("m.phone","dev")+"%","휴대폰으로 연 비율"]])
+      +sec(`날마다 <span class="stulg"><i class="l1"></i>연 기기 <i class="l2"></i>새로 시작 <i class="l4"></i>다시 온 기기${door?` <i class="l3"></i>초대 문 앞`:""}</span> <small>마우스를 올리면(휴대폰은 눌러 보면) 그날 숫자</small>`,`<div class="stuwrap" onpointermove="stuHover(event)" onpointerdown="stuHover(event)" onpointerleave="if(event.pointerType==='mouse') stuHover()">${chart}<div class="stutip" hidden></div></div>`)
+      +`<div class="stu2">${sec(`처음 열기에서 글까지 <small>(${STU.days}일 · 기기 날 수)</small>`,funnel)}${sec(`최근 7일 가운데 연 날 <small>(연 날 기준)</small>`,a7.length?stuBars(a7.map(r=>({...r,s:` · ${stuPct(r.v,a7t)}%`}))):`<p class="hint">12월 9일부터 쌓여요.</p>`)}</div>`;
   } else if(T==="time"){
     const hr=Array.from({length:24},(_,h)=>sum("h."+h)), wd=Array(7).fill(0), wdn=Array(7).fill(0), heat=Array.from({length:7},()=>Array(24).fill(0));
     days.forEach(x=>{ const w=new Date(x.d+"T00:00:00").getDay(); wd[w]+=+x.a.dev||0; wdn[w]++; for(let h=0;h<24;h++) heat[w][h]+=+x.a["h."+h]||0; });
@@ -429,7 +426,7 @@ function aiCall(fn,args){
   const bg=(fn==="coWrite"&&args?.[0]?.mode==="dayline")||(fn==="spellCheck"&&!!args?.[0]?.fast);   // 저절로 하는 일은 따로 줄에
   return new Promise((ok,no)=>{ const t=setTimeout(()=>{ if(AIW_WAIT.has(id)) aiLaneDrop(bg,"AI가 너무 오래 답하지 않습니다 — 잠시 뒤 다시 해 주세요"); },150000);
     AIW_WAIT.set(id,{bg,ok:r=>{ clearTimeout(t); ok(r); },no:e=>{ clearTimeout(t); no(e); }});
-    aiWorker(bg).postMessage({id,fn,args,keys:mode==="shared"?{geminiKey:"__SHARED__",claudeKey:""}:{geminiKey:k.gemini||"",claudeKey:k.claude||""},props,gw:PUB_GW,inv:invCode(),dev:devId()}); });
+    aiWorker(bg).postMessage({id,fn,args,keys:mode==="shared"?{geminiKey:"__SHARED__",claudeKey:""}:{geminiKey:k.gemini||"",claudeKey:k.claude||""},props,gw:PUB_GW,dev:devId()}); });
 }
 let DRV_VER=null;
 async function drvCall(fn,args){
@@ -484,8 +481,8 @@ async function drvStart(btn){   // 연결 화면 「구글로 시작하기」·�
   catch(e){ toast(e.message); if(btn){ btn.disabled=false; btn.textContent=btn.dataset.t||"구글로 시작하기"; } }
 }
 // 이 기기에서 잇기 끊기(2026-11-30 보안 점검 — 「이 기기의 사본은 지웁니다」를 말 그대로): 함께 쓰는 컴퓨터에 글이 남지 않게
-// 지우는 것: 기록 사본·쓰다 만 글·AI 대화·AI 열쇠·날마다 기기 안 사본(IndexedDB 전체) 등 이 판의 이 기기 저장 칸 모두. 남기는 것: 초대 암호·본 소식·화면 모양 같은 글이 없는 칸(WIPE_KEEP)
-const WIPE_KEEP=new Set(["inv","newsSeen","manualShown","movedWelcome","devid","stat","theme","look","use"]);
+// 지우는 것: 기록 사본·쓰다 만 글·AI 대화·AI 열쇠·날마다 기기 안 사본(IndexedDB 전체) 등 이 판의 이 기기 저장 칸 모두. 남기는 것: 본 소식·화면 모양 같은 글이 없는 칸(WIPE_KEEP)
+const WIPE_KEEP=new Set(["newsSeen","manualShown","movedWelcome","devid","stat","theme","look","use"]);
 async function deviceWipe(){ await pushWipe(); try{ Object.keys(localStorage).forEach(k=>{ if(k.startsWith("seojae-open.")&&!WIPE_KEEP.has(k.slice(12))) localStorage.removeItem(k); }); }catch(_){}
   try{ sessionStorage.clear(); }catch(_){}
   return new Promise(ok=>{ const go=()=>{ try{ const r=indexedDB.deleteDatabase("seojae-open"); r.onsuccess=r.onerror=r.onblocked=()=>ok(); }catch(_){ ok(); } };
@@ -506,7 +503,7 @@ function connectView(){
   return `<section class="sheet tape" style="max-width:640px;margin:20px auto">
     <p class="label">아침 서재 시작하기</p>
     <p class="sub">말씀과 책을 읽고 쓰는 아침의 다이어리입니다.</p>
-    <div class="betanote">주변에 함께 묵상할 분이 계시면 이 주소와 초대 암호를 편하게 나눠 주세요.</div>
+    <div class="betanote">누구나 바로 쓸 수 있어요. 주변에 함께 묵상할 분이 계시면 이 주소를 편하게 나눠 주세요.</div>
     <div class="startpick">
       <div class="startcard rec"><span class="startbadge">권해 드려요</span>
         <button class="btn ink startbtn" onclick="drvStart(this)">구글로 시작하기</button>
@@ -1423,6 +1420,9 @@ const MANUALS=[["quick","간단 매뉴얼","읽자마자 바로 써 보는 한 �
 // 새 소식을 더할 때: NEWS 맨 앞에 넣고 id 는 날짜(같은 날 둘째는 2026-11-02b 처럼 — 글자 순서로 새것이 뒤). 본 소식 id 는 이 기기에만(seojae-open.newsSeen)
 // 새 소식 — 후원하기는 무엇을 바꿔도 여기에 넣지 않음(2026-11-24 팀장님 「팝업 알림으로 가지 않도록」)
 const NEWS=[
+ {id:"2026-12-21",date:"2026년 12월 21일",title:"초대 암호 없이 바로 열려요",items:[
+  ["🌿","누구나 바로 쓸 수 있어요","이제 처음 여는 분께 초대 암호를 묻지 않아요. 함께 묵상하고 싶은 분께 주소만 보내 주시면 돼요.","전에 쓰신 글과 기록은 그대로예요"],
+  ["🔒","‘함께’에 나눈 글은","아침 서재를 쓰는 분이라면 누구나 볼 수 있어요. 나만 보고 싶은 글은 「비밀글」, 책은 「비밀책」에 체크해 두세요.","비밀글과 비밀책은 다른 분께 보이지 않아요"]]},
  {id:"2026-12-18",date:"2026년 12월 18일",title:"쓰던 글 버리기",items:[
   ["🗑","「간직」 옆 「버리기」","쓰던 글이 마음에 들지 않으면 「간직」 옆 「버리기」를 눌러요. 휴지통으로 가니, 30일 안에는 서랍 → 휴지통에서 되살릴 수 있어요. 아직 간직하지 않은 새 묵상도 그대로 휴지통으로 가요.","휴대폰에서도 늘 보여요"]]},
  {id:"2026-12-10k",date:"2026년 12월 10일",title:"이북 리더기",items:[
@@ -1545,8 +1545,7 @@ const NEWS=[
  {id:"2026-11-22",date:"2026년 11월 22일",title:"생명의 삶으로도 묵상해요",items:[
   ["🌿","묵상지를 골라요","묵상 화면 위 「매일성경 ▾」를 누르면 「생명의 삶」으로 바꿀 수 있어요. 오늘 본문·제목·찬송가가 그 묵상지를 따라와요.","설정 → 성경 통독 → 「묵상지」에서도 고를 수 있어요."],
   ["🎧","매일성경 해설을 앱 안에서","매일성경의 「해설 보기」와 「해설 듣기」가 앱 안으로 돌아왔어요. 듣는 동안 다른 메뉴로 옮겨도 계속 들려요.",""],
-  ["📖","생명의 삶 해설·영상","생명의 삶 본문 해설과 영상 QT는 두란노 구독자 화면이라, 「해설은 두란노에서 ↗」로 옆 창에 열어 드려요.",""],
-  ["🔑","초대받은 분만","아침 서재는 이제 이 주소에서 초대 암호를 받은 분들과 함께 써요. 주소를 다른 분께 알릴 때는 초대 암호도 함께 알려 주세요.",""]]},
+  ["📖","생명의 삶 해설·영상","생명의 삶 본문 해설과 영상 QT는 두란노 구독자 화면이라, 「해설은 두란노에서 ↗」로 옆 창에 열어 드려요.",""]]},
  {id:"2026-11-21d",date:"2026년 11월 21일",title:"긴 책도 바로 찾아가요",items:[
   ["⇥","바로 가기 띠","펼친 책 목록 위에 장 번호(묵상한 때 순서면 「26.11–12」 같은 때)가 한 줄로 있어요. 누르면 그 자리로 바로 가고, 목록을 내리면 지금 보는 자리가 붉게 켜져요.","시편처럼 묵상이 많은 책에서 편해요."],
   ["📌","붙어 따라오는 제목","목록을 내려도 「12장」 같은 묶음 제목이 위에 붙어 있어 지금 어디를 보는지 알 수 있어요.",""],
@@ -10113,27 +10112,6 @@ function ensurePlan(){
 { const W=(n,f)=>function(...a){ if(n==="rtPaint"&&RT_PLAN===-1) return rtPaintAll(...a); return RT_PLAN>0&&plansAlso()[RT_PLAN-1]?withPlan(RT_PLAN,()=>f.apply(this,a)):f.apply(this,a); };
   for(const n of ["rtPaint","rtPick","rtUndo","rtJumpBk","rtPickBook","rtAct","rtChAct","rtResetAll","rtRestore"]) window[n]=W(n,window[n]);
   const o=window.rtOpen; window.rtOpen=function(j){ RT_PLAN=+j||0; if(RT_PLAN>0&&!plansAlso()[RT_PLAN-1]) RT_PLAN=0; RT_TAB=0; return RT_PLAN>0?withPlan(RT_PLAN,()=>o()):o(); }; }
-// ───────── 초대 암호 (2026-11-22 팀장님 「새 주소를 받는 사람만 쓸 수 있도록」) ─────────
-// 처음 한 번 초대 암호를 넣으면 이 기기에 기억(seojae-open.inv). 앱은 암호의 SHA-256 지문만 알고, 공개 창구(매일성경·AI·찬송가·책 찾기)도 같은 암호를 확인함.
-const INV_HASH="0bc5d60454ead4db06031b3b9e48ab34ce1fc489d3e13241683063cacf972f80", INV_KEY="seojae-open.inv";
-const invNorm=s=>String(s||"").normalize("NFC").replace(/\s+/g,"").toLowerCase();
-const invCode=()=>{ try{ return localStorage.getItem(INV_KEY)||""; }catch(_){ return ""; } };
-async function invHash(s){ const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(invNorm(s))); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
-async function invReady(){ try{ if(invCode()&&await invHash(invCode())===INV_HASH) return; }catch(_){ }
-  try{ splashOff(); }catch(_){} statDoor();
-  return new Promise(done=>{ const ov=document.createElement("div"); ov.id="invgate"; ov.className="invgate";
-    ov.innerHTML=`<article class="newscard" role="dialog" aria-modal="true" aria-labelledby="invh"><p class="newsk" id="invh">아침 서재</p>
-      <h2 style="margin:4px 0 10px">초대 암호를 넣어 주세요</h2>
-      <p class="sub" style="margin:0 0 12px">아침 서재는 초대받은 분들과 함께 씁니다. 초대해 주신 분께 받은 암호를 한 번만 넣으면, 이 기기에서는 다시 묻지 않습니다.</p>
-      <form id="invf"><label class="field"><span>초대 암호</span><input id="invin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="초대 암호" style="font-size:18px"></label>
-      <p class="hint" id="invmsg" style="min-height:1.4em;margin:6px 0"></p>
-      <button class="btn ink" type="submit" style="width:100%">들어가기</button></form></article>`;
-    document.body.appendChild(ov); const inp=ov.querySelector("#invin"), msg=ov.querySelector("#invmsg"); setTimeout(()=>inp.focus(),60);
-    ov.querySelector("#invf").onsubmit=async e=>{ e.preventDefault(); const v=invNorm(inp.value); if(!v){ msg.textContent="초대 암호를 넣어 주세요"; return; }
-      let ok=false; try{ ok=await invHash(v)===INV_HASH; }catch(_){ msg.textContent="이 브라우저에서는 확인할 수 없습니다 — 다른 브라우저로 열어 주세요"; return; }
-      if(!ok){ msg.textContent="암호가 맞지 않습니다. 초대해 주신 분께 다시 확인해 주세요"; inp.select(); return; }
-      try{ localStorage.setItem(INV_KEY,v); }catch(_){}
-      ov.remove(); done(); }; }); }
 /*함께-시작*/
 /* ── 함께 (2026-12-10 팀장님 「범용에도 함께 메뉴 — 묵상·읽고 있는 책 나누기·비밀글·부담 없이 마음을 나누는 공간」, 「내 개인 프로그램에서도 함께를 보고 범용과 공유」)
    두 판이 같은 코드 — 고칠 곳은 안내서 저장소 함께/together.js·together.css, 넣기는 `python3 함께/넣기.py`. 서버는 알림서버/worker.src.js 「함께」(tgHome·tgPut…)
@@ -10156,7 +10134,7 @@ async function hamKey(make){
   if(HAM_PUB||HAM_LOCAL){ if(!S.settings.hamKey&&make){ const u=crypto.getRandomValues(new Uint8Array(32)); S.settings.hamKey=btoa(String.fromCharCode(...u)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); save(); } return S.settings.hamKey||""; }
   const c=hamLs("Pass"); if(c) return c; if(!GAS) throw new Error("구글과 이어진 뒤에 볼 수 있어요");
   HAM_KEYP=HAM_KEYP||gcall("tgPass").then(r=>{ if(!r||!r.key) throw new Error("열쇠를 받지 못했어요"); hamLs("Pass",r.key); return r.key; }).finally(()=>{ HAM_KEYP=null; }); return HAM_KEYP; }
-async function hamCall(fn,a,make){ const key=await hamKey(make), o={...(a||{})}; if(key) o.key=key; if(hamNick()) o.nick=o.nick||hamNick(); if(HAM_PUB) o.inv=invCode();
+async function hamCall(fn,a,make){ const key=await hamKey(make), o={...(a||{})}; if(key) o.key=key; if(hamNick()) o.nick=o.nick||hamNick();
   let r; try{ r=await fetch(HAM_URL,{method:"POST",body:JSON.stringify({fn,args:[o]})}); }catch(_){ throw new Error(navigator.onLine===false?"인터넷에 연결되면 다시 보여 드릴게요":"잠시 닿지 못했어요"); }
   const j=await r.json().catch(()=>({})); if(!j.ok) throw new Error(j.error||"잠시 닿지 못했어요"); return j.result; }
 // ── 무엇을 나누나: 묵상은 글의 meta.ham(1 별명 · a 이름 없이 · 0 비밀글), 책은 b.ham(같은 뜻)
@@ -10214,7 +10192,7 @@ async function hamSync(all){ if(!READY||NEED_CONNECT||HAM_BUSY) return; const pu
 async function hamNow(){ clearTimeout(HAM_T); HAM_T=null; for(let i=0;HAM_BUSY&&i<60;i++) await new Promise(r=>setTimeout(r,150)); await hamSync(true); }
 // 처음 나눌 때 한 번 여쭘(공개판 — 묵상은 신앙·마음 이야기라 꼭 알고 나누시게)
 function hamOk(){ if(!HAM_PUB||S.settings.hamOk) return true;
-  if(!confirm("‘함께’에 처음 나누시네요 🌿\n\n• 초대받은 분들이 내 별명과 나눈 글을 볼 수 있어요.\n• 앞으로 책장에 꽂는 책은 표지와 제목, 읽은 분량이 저절로 보여요. 「비밀책」에 체크하면 빠져요.\n• 묵상에는 신앙과 마음 이야기가 담기니, 실명·연락처나 다른 분의 사정은 빼고 나눠 주세요.\n• 언제든 「비밀글」·「비밀책」으로 바꾸면 서버에서 바로 지워져요.\n\n함께 나눌까요?")) return false;
+  if(!confirm("‘함께’에 처음 나누시네요 🌿\n\n• 아침 서재를 쓰는 분이라면 누구나 내 별명과 나눈 글을 볼 수 있어요.\n• 앞으로 책장에 꽂는 책은 표지와 제목, 읽은 분량이 저절로 보여요. 「비밀책」에 체크하면 빠져요.\n• 묵상에는 신앙과 마음 이야기가 담기니, 실명·연락처나 다른 분의 사정은 빼고 나눠 주세요.\n• 언제든 「비밀글」·「비밀책」으로 바꾸면 서버에서 바로 지워져요.\n\n함께 나눌까요?")) return false;
   S.settings.hamOk=today(); save(); return true; }
 // ── 글 화면의 봉인 칸: 「🔒 비밀글」 체크. 풀고 간직하면 함께에 나눠짐
 let HAM_W=null;   // 지금 글에서 고른 것 {sec,anon} — 글을 옮기면 비움
@@ -10248,7 +10226,7 @@ let HAM={kind:"med",at:0,busy:false,err:"",open:new Set(),say:"",mine:null,more:
 function hamCache(){ if(!HAM_D) HAM_D=hamLs("Cache")||{med:{posts:[]},book:{posts:[]},touch:""}; return HAM_D; }
 const hamKeep=()=>{ HAM.mut=(HAM.mut||0)+1; const d=hamCache(); hamLs("Cache",{med:{posts:d.med.posts.slice(0,40),more:d.med.more},book:{posts:d.book.posts.slice(0,40),more:d.book.more},touch:d.touch}); };
 // 내 기록을 다 받기 전에도 부름(2026-12-10 팀장님 「불러오기가 오래 걸려」): 글을 보는 데는 열쇠만 있으면 됨. 내 글과 맞추기(hamRecon)만 기록을 다 받은 뒤
-const hamCan=()=>!NEED_CONNECT&&(READY||(HAM_PUB?!!S.settings.hamKey&&!!invCode():HAM_LOCAL?!!S.settings.hamKey:true));
+const hamCan=()=>!NEED_CONNECT&&(READY||(HAM_PUB?!!S.settings.hamKey:HAM_LOCAL?!!S.settings.hamKey:true));
 function hamRecon(){ if(!READY||!HAM.wids) return; const on=new Set(HAM.wids), pub=hamLs("Pub")||{}, want=hamWant(); let ch=false;   // 다른 기기에서 나눈 것과 맞춤: 서버에 있는데 여기서는 비밀글·지운 글이면 거두고, 서버에 없으면 다시 올릴 수 있게
       for(const k of on) if(!pub[k]){ const id=k.replace(/^bk-/,""), L=k.startsWith("bk-")?S.books:S.writings; if(want.has(k)){ pub[k]=hamSig(want.get(k)); ch=true; } else if(L.some(x=>x.id===id)||S.deleted?.[id]){ pub[k]="?"; ch=true; } }
       for(const k of Object.keys(pub)) if(!on.has(k)){ delete pub[k]; ch=true; }
@@ -10506,4 +10484,4 @@ function ebkClose(){ const ov=$("#ebkview"); if(!ov) return; try{ ebkWin()?.disp
 async function ebkShared(){ const L=await idbGet("share:ebook"); if(L&&L.length){ await ebkDel("share:ebook"); return ebkOpen({files:L.map(x=>new File([x.blob],x.name||"책",{type:x.type||""}))}); } ebkOpen(); }
 try{ if("launchQueue" in window) launchQueue.setConsumer(async p=>{ if(!p.files?.length) return; const F=await Promise.all(p.files.map(h=>h.getFile())); let n=0; const t=setInterval(()=>{ if(!NEED_CONNECT&&(READY||(EBK_PUB&&LOCALMODE)||++n>40)){ clearInterval(t); go("shelf"); ebkOpen({files:F}); } },250); }); }catch(_){}
 /*이북-끝*/
-invReady().then(()=>load()).then(()=>{ ensurePlan(); ensureMs(); try{ qtTplMigrate(); }catch(_){} render(); try{ splashOff(); }catch(_){} goToStart(); setTimeout(()=>{ try{ pushKeep(); }catch(_){} },4000); setTimeout(checkUpdate,1500); setTimeout(moveWelcome,1200); setTimeout(newsCheck,1800); setTimeout(manualFirst,2200); setTimeout(streakBreakCheck,2600); statHit("open"); setTimeout(statPing,5000); });
+load().then(()=>{ ensurePlan(); ensureMs(); try{ qtTplMigrate(); }catch(_){} render(); try{ splashOff(); }catch(_){} goToStart(); setTimeout(()=>{ try{ pushKeep(); }catch(_){} },4000); setTimeout(checkUpdate,1500); setTimeout(moveWelcome,1200); setTimeout(newsCheck,1800); setTimeout(manualFirst,2200); setTimeout(streakBreakCheck,2600); statHit("open"); setTimeout(statPing,5000); });
