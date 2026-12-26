@@ -1394,6 +1394,10 @@ const MANUALS=[["quick","간단 매뉴얼","읽자마자 바로 써 보는 한 �
 // 새 소식을 더할 때: NEWS 맨 앞에 넣고 id 는 날짜(같은 날 둘째는 2026-11-02b 처럼 — 글자 순서로 새것이 뒤). 본 소식 id 는 이 기기에만(seojae-open.newsSeen)
 // 새 소식 — 후원하기는 무엇을 바꿔도 여기에 넣지 않음(2026-11-24 팀장님 「팝업 알림으로 가지 않도록」)
 const NEWS=[
+ {id:"2026-12-26",date:"2026년 12월 26일",title:"날짜를 누르면 달력, 더 깊어진 길잡이",items:[
+  ["🗓️","날짜를 누르면 달력이 열려요","묵상 카드의 날짜를 눌러 보세요. 달력에서 원하는 날을 고르면 그날 본문과 노트로 바로 가요.","노란 칠은 묵상 쓴 날, 점은 길잡이를 미리 볼 수 있는 날이에요"],
+  ["🌅","길잡이를 열흘 앞까지","매일성경과 생명의 삶 묵상 길잡이가 날마다 오늘부터 열흘 뒤 것까지 미리 올라와요.","새벽예배나 나눔을 앞당겨 준비하기 좋아요"],
+  ["📚","세상과 책의 눈으로 더 깊게","지금 우리 사회와 세계의 마음, 본문과 만나는 책과 인문학 이야기를 함께 읽어요. 쓴 자료는 글 끝에 밝혀 두었어요.","새로 올라오는 길잡이부터 차례로 바뀌어요"]]},
  {id:"2026-12-21",date:"2026년 12월 21일",title:"초대 암호 없이 바로 열려요",items:[
   ["🌿","누구나 바로 쓸 수 있어요","이제 처음 여는 분께 초대 암호를 묻지 않아요. 함께 묵상하고 싶은 분께 주소만 보내 주시면 돼요.","전에 쓰신 글과 기록은 그대로예요"],
   ["🔒","‘함께’에 나눈 글은","아침 서재를 쓰는 분이라면 누구나 볼 수 있어요. 나만 보고 싶은 글은 「비밀글」, 책은 「비밀책」에 체크해 두세요.","비밀글과 비밀책은 다른 분께 보이지 않아요"]]},
@@ -2099,7 +2103,7 @@ const sunWide=()=>innerWidth-sunW()>=640&&matchMedia("(pointer:fine)").matches;
 // 해설 읽기(2026-11-23 팀장님 「해설 글이 가독성이 떨어져」 — 조판 전문가): 문단 첫머리의 「1-3절」·「(5-6절)」만 작은 꼬리표로, 나머지 글은 그대로
 const suVtag=x=>{ const m=x.match(/^[(\[]?\s*(\d+(?:\s*[-–~]\s*\d+)?(?:\s*,\s*\d+)*)\s*절\s*[)\]]?\s*[:.·]?\s*/); return m&&m[0].length<x.length?`<span class="suvr">${m[1].replace(/\s*[-–~]\s*/g,"–")}절</span>`+esc(x.slice(m[0].length)):esc(x); };
 const llGuideHtml=()=>{ const G=SUN; if(G.pending) return `<p class="muted" style="margin:0 0 10px">${esc(G.note||"묵상 길잡이를 준비하는 중입니다")}</p>${G.none?"":`<button class="btn small" onclick="suNoteReload()">다시 불러오기</button>`}`;
-  const body=String(G.text||"").split("\n").map(x=>x.trim()).filter(Boolean).map(x=>/^■/.test(x)?`<div class="suhead">${esc(x.replace(/^■\s*/,""))}</div>`:/^\(출처[:：]/.test(x)?`<p class="susrc">${esc(x)}</p>`:`<p class="sup">${suVtag(x)}</p>`).join("");   // 끝 줄 (출처: …)는 작게(2026-11-23)
+  const body=String(G.text||"").split("\n").map(x=>x.trim()).filter(Boolean).map(x=>/^■/.test(x)?`<div class="suhead">${esc(x.replace(/^■\s*/,""))}</div>`:/^\((?:출처|함께 읽은 자료)[:：]/.test(x)?`<p class="susrc">${esc(x)}</p>`:`<p class="sup">${suVtag(x)}</p>`).join("");   // 끝 줄 (출처: …)는 작게(2026-11-23)
   const su=G.qb==="su", org=su?"성서유니온 「매일성경」":"두란노 「생명의 삶」", bk=su?"「매일성경」":"「생명의 삶」";
   const notLL=`<p class="llnot">이 길잡이는 ${org}이 제공한 해설이 아닙니다. ${bk} 본문(장절)에 맞춰 아침 서재에서 정리해 제공하는 글입니다.</p>`;
   const kd=x=>`${+x.slice(0,4)}년 ${+x.slice(5,7)}월 ${+x.slice(8,10)}일`, qn=q=>q==="su"?"매일성경":"생명의 삶";
@@ -2175,12 +2179,38 @@ function suUseFill(P,fresh){ const f=$("#wpassage"); if(!f) return; f.value=P.la
 // 매일성경 앞뒤 날짜 보기: 그날 쓴 묵상이 있으면 그 글을 바로 열고(쓰던 글은 임시 보관), 없으면 그날 본문만 보여 줍니다
 // 묵상 노트도 날짜를 따라갑니다(2026-11-01): 그날 쓴 묵상이 있으면 그 글, 없으면 그 날짜의 새 묵상 노트(쓰던 글은 간직·임시 보관)
 function suGo(k){ const box=$("#sucard"); if(!box) return;
-  if(Math.abs(daysBetween(today(),k))>60) return toast("오늘 앞뒤 60일까지만 볼 수 있습니다");
+  if(!suCan(k)) return toast("앞날은 60일 뒤까지, 지난날은 3년 앞까지 볼 수 있습니다");
   const cur=editId&&S.writings.find(w=>w.id===editId);
   if(cur?cur.date===k:(NEW_DATE||today())===k){ box.dataset.date=k; paintSu(); return; }
   const ws=live().filter(w=>w.track==="bible"&&w.date===k), w=ws.find(x=>x.type==="묵상"&&!wEmpty(x))||ws.find(x=>!wEmpty(x))||ws.find(x=>x.type==="묵상")||ws[0], lb=`${+k.slice(5,7)}월 ${+k.slice(8,10)}일`;
   if(w){ go("write",{edit:w.id}); toast(`${lb}에 쓴 묵상을 펼쳤습니다`); return; }
   go("write",{track:"bible",new:true,date:k}); toast(k===today()?"오늘 묵상 노트로 돌아왔습니다":`${lb} 묵상 노트를 펼쳤습니다 — 쓰면 그날 묵상으로 간직됩니다`); }
+// ───────── 묵상 날짜 달력 (2026-12-26 팀장님 「날짜 부분을 누르면 캘린더가 나오면서 원하는 날짜로」) ─────────
+// 날짜 단추 → 그 자리에 작은 달력(#sucalpop, 휴대폰은 화면 아래쪽). 고르면 suGo(그날 쓴 묵상이 있으면 그 글, 없으면 그날 본문과 새 노트). 노란 칠 = 묵상 쓴 날, 점 = 길잡이를 미리 볼 수 있는 앞날(오늘부터 열흘 뒤까지 — 서버 LLG_DAYS와 같게)
+const SU_PAST=1100, SU_FUT=60, SU_GUIDE=10; let SUCAL=null, SUCAL_MO=null;
+const suCan=k=>{ const n=daysBetween(today(),k); return n<=SU_FUT&&n>=-SU_PAST; };
+function suCalHtml(){ const cur=$("#sucard")?.dataset.date||today(), t=today(), first=new Date(SUCAL.y,SUCAL.m,1), st=new Date(first); st.setDate(1-first.getDay());
+  const wrote=new Set(live().filter(w=>w.track==="bible"&&(w.type==="묵상"||w.type==="큐티")&&!wEmpty(w)).map(w=>w.date)); let cells="";
+  for(let i=0;i<42;i++){ const d=new Date(st); d.setDate(st.getDate()+i); if(i>=35&&d.getMonth()!==SUCAL.m) break; const k=dkey(d), n=daysBetween(t,k), ok=suCan(k), has=wrote.has(k), gd=n>0&&n<=SU_GUIDE;
+    cells+=`<button type="button" class="d${d.getMonth()!==SUCAL.m?" o":""}${d.getDay()===0?" sun":""}${k===t?" today":""}${k===cur?" cur":""}${has?" bible":""}${gd?" gd":""}${ok?"":" fut"}" data-k="${k}" ${ok?"":"disabled"} ${k===cur?'aria-current="date"':""} onclick="suCalGo('${k}')" aria-label="${d.getMonth()+1}월 ${d.getDate()}일 ${WEEK[d.getDay()]}요일${k===t?" · 오늘":""}${has?" · 묵상 쓴 날":""}${gd?" · 길잡이 미리 보기":""}"><span>${d.getDate()}</span></button>`; }
+  const n=new Date(), here=SUCAL.y===n.getFullYear()&&SUCAL.m===n.getMonth();
+  return `<div class="calcard"><div class="calhead"><button type="button" onclick="suCalMove(-12)" title="지난해" aria-label="지난해">«</button><button type="button" onclick="suCalMove(-1)" title="지난달" aria-label="지난달">‹</button><span class="t" aria-live="polite">${SUCAL.y}년 ${SUCAL.m+1}월</span><button type="button" onclick="suCalMove(1)" title="다음 달" aria-label="다음 달">›</button><button type="button" onclick="suCalMove(12)" title="다음 해" aria-label="다음 해">»</button></div>
+    <div class="cal">${"일월화수목금토".split("").map(x=>`<div class="wd">${x}</div>`).join("")}${cells}</div>
+    <div class="sucalft"><span><i class="q"></i>묵상 쓴 날</span><span><i class="g"></i>길잡이 미리 보기</span><button type="button" onclick="${cur===t?(here?"suCalClose(true)":"SUCAL=null;suCalPaint()"):"suCalGo(today())"}">오늘로</button></div></div>`; }
+function suCalPaint(){ const p=$("#sucalpop"); if(!p) return; if(!SUCAL){ const n=new Date(); SUCAL={y:n.getFullYear(),m:n.getMonth()}; } p.innerHTML=suCalHtml(); }
+function suCalMove(n){ if(!SUCAL) return; const d=new Date(SUCAL.y,SUCAL.m+n,1); SUCAL={y:d.getFullYear(),m:d.getMonth()}; suCalPaint(); }
+function suCalClose(back){ const p=$("#sucalpop"); SUCAL_MO?.disconnect(); SUCAL_MO=null; if(!p) return; SUCAL=null; p.remove(); const b=$("#sudatebtn"); if(b){ b.setAttribute("aria-expanded","false"); if(back) b.focus({preventScroll:true}); } }
+function suCalGo(k){ suCalClose(); suGo(k); }
+function suCalOpen(e){ e?.stopPropagation?.(); if($("#sucalpop")) return suCalClose(true); const b=$("#sudatebtn"), box=$("#sucard"); if(!b||!box) return; const c=box.dataset.date||today(); SUCAL={y:+c.slice(0,4),m:+c.slice(5,7)-1};
+  const p=document.createElement("div"); p.id="sucalpop"; p.className="sucalpop"; p.setAttribute("role","dialog"); p.setAttribute("aria-label","묵상 날짜 고르기"); p.onclick=ev=>ev.stopPropagation(); b.parentElement.appendChild(p); suCalPaint(); b.setAttribute("aria-expanded","true");
+  if(typeof ovPush==="function") ovPush();
+  SUCAL_MO=new MutationObserver(()=>{ if(!SUCAL||p.isConnected) return; const nb=$("#sudatebtn"); if(nb){ nb.parentElement.appendChild(p); nb.setAttribute("aria-expanded","true"); } }); SUCAL_MO.observe(box,{childList:true});   // 본문을 뒤늦게 받아 카드를 다시 그려도 열어 둔 달력은 그대로
+  const r=p.getBoundingClientRect(); if(r.right>innerWidth-8) p.style.marginLeft=-(r.right-innerWidth+8)+"px";
+  p.querySelector(".d.cur:not([disabled])")?.focus({preventScroll:true}); }
+document.addEventListener("click",()=>{ if($("#sucalpop")) suCalClose(); });
+document.addEventListener("keydown",e=>{ const p=$("#sucalpop"); if(!p) return; if(e.key==="Escape"){ e.preventDefault(); e.stopImmediatePropagation(); return suCalClose(true); }
+  const s={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key]; if(!s) return; const a=p.contains(document.activeElement)&&document.activeElement.dataset.k; if(!a) return; e.preventDefault(); e.stopImmediatePropagation();
+  const d=new Date(a+"T00:00"); d.setDate(d.getDate()+s); const k=dkey(d); if(!suCan(k)) return; if(d.getMonth()!==SUCAL.m||d.getFullYear()!==SUCAL.y){ SUCAL={y:d.getFullYear(),m:d.getMonth()}; suCalPaint(); } p.querySelector(`[data-k="${k}"]`)?.focus({preventScroll:true}); },true);
 function suMove(n){ const box=$("#sucard"); if(!box) return; const d=new Date(box.dataset.date+"T00:00"); d.setDate(d.getDate()+n); suGo(dkey(d)); }
 let SUGEN=0;
 async function paintSu(){
@@ -2188,7 +2218,7 @@ async function paintSu(){
   if(!SU||SU.date!==date||(SU.src||"su")!==qbK()){ box.innerHTML=`<span class="muted">오늘의 ${qbN()}을 불러오는 중…</span>`;
     try{ SU=await suInfo(date); SUT=null; SUERR=""; }catch(e){ SU=null; SUERR=e.message; } if(gen!==SUGEN||!$("#sucard")) return; }
   const x=new Date(date+"T00:00"), P=suPassage(SU), dayWs=live().filter(w=>w.track==="bible"&&w.date===date), cur=editId&&S.writings.find(w=>w.id===editId), open=suOpen();
-  const nav=`<div class="row sunav" style="gap:6px"><span class="label bible" style="margin:0">${date===today()?`<span class="su-today">오늘의 </span>`:""}<button type="button" class="qbname" onclick="qbMenu(event)" title="묵상지 고르기 — 매일성경 · 생명의 삶">${qbN()}<i>▾</i></button></span><span class="sunavd"><button class="fsbtn" onclick="suMove(-1)" title="전날 매일성경 · 묵상 노트도 그 날짜로" aria-label="전날">‹</button><span class="muted sudate">${x.getMonth()+1}.${x.getDate()}(${WEEK[x.getDay()]})${dayWs.some(w=>w.type==="묵상"&&!wEmpty(w))?`<span class="qtstamp" title="이날 묵상을 썼습니다">씀</span>`:""}</span><button class="fsbtn" onclick="suMove(1)" title="다음 날 매일성경 · 묵상 노트도 그 날짜로" aria-label="다음 날">›</button>${date!==today()?`<button class="fsbtn" onclick="suGo(today())">오늘</button>`:""}</span><span class="spacer"></span><button class="btn small ghost bsentry" onclick="bsOpen()" title="묵상한 성경 66권을 책장으로 봅니다 — 책등의 점은 묵상한 때, 진하기는 묵상한 장">📚 묵상 책장</button>${SU&&P?``:""}</div>
+  const nav=`<div class="row sunav" style="gap:6px"><span class="label bible" style="margin:0">${date===today()?`<span class="su-today">오늘의 </span>`:""}<button type="button" class="qbname" onclick="qbMenu(event)" title="묵상지 고르기 — 매일성경 · 생명의 삶">${qbN()}<i>▾</i></button></span><span class="sunavd"><button class="fsbtn" onclick="suMove(-1)" title="전날 매일성경 · 묵상 노트도 그 날짜로" aria-label="전날">‹</button><button type="button" id="sudatebtn" class="muted sudate sudatebtn" onclick="suCalOpen(event)" aria-haspopup="dialog" aria-expanded="false" title="날짜를 누르면 달력이 열려요 — 원하는 날의 본문·길잡이·묵상으로 바로 갑니다">${x.getMonth()+1}.${x.getDate()}(${WEEK[x.getDay()]})<i>▾</i>${dayWs.some(w=>w.type==="묵상"&&!wEmpty(w))?`<span class="qtstamp" title="이날 묵상을 썼습니다">씀</span>`:""}</button><button class="fsbtn" onclick="suMove(1)" title="다음 날 매일성경 · 묵상 노트도 그 날짜로" aria-label="다음 날">›</button>${date!==today()?`<button class="fsbtn" onclick="suGo(today())">오늘</button>`:""}</span><span class="spacer"></span><button class="btn small ghost bsentry" onclick="bsOpen()" title="묵상한 성경 66권을 책장으로 봅니다 — 책등의 점은 묵상한 때, 진하기는 묵상한 장">📚 묵상 책장</button>${SU&&P?``:""}</div>
     ${date!==today()&&!cur?`<div class="qtnew">${x.getMonth()+1}월 ${x.getDate()}일 묵상 노트입니다 · 쓰면 그날 묵상으로 간직됩니다</div>`:""}`;
   if(SU&&P) setTimeout(suNoteWarm,80);   // 길잡이 미리 받기(2026-11-30)
   if(!SU||!P){ box.innerHTML=nav+`<p class="muted" style="margin:6px 0 0">본문을 불러오지 못했습니다${SUERR?" ("+esc(SUERR)+")":""}. <a class="muted" href="${esc(QB[qbK()].home(date))}" target="_blank" rel="noopener" onclick="return popBible(this.href)">${QB[qbK()].org}에서 보기 ↗</a></p>`; return; }   // 본문을 못 받아도 날짜는 넘길 수 있게
@@ -2784,7 +2814,7 @@ let OV_N=0;
 function ovPush(){ try{ history.pushState({...(SJ_CUR||{sj:++SJ,tab,o:{}}),ov:Date.now()},""); OV_N++; }catch(_){} }
 ["click","keyup"].forEach(ev=>addEventListener(ev,()=>setTimeout(()=>{ try{ if(OV_N===0&&sjOverlay()) ovPush(); }catch(_){} },0),true));
 function sjOverlay(){ const b=document.body.classList; if($("#ebkview")) return document.querySelector(".askview")?"esc":"ebk";
-  if(document.querySelector(".askview,.newsview,#vspop,#tippop,#dictpop,#rfcard,#sugcard,#qksheet")) return "esc";
+  if(document.querySelector(".askview,.newsview,#sucalpop,#vspop,#tippop,#dictpop,#rfcard,#sugcard,#qksheet")) return "esc";
   if($("#bsview")) return "bs";
   if(b.contains("focus")) return "focus"; if(b.contains("dfull")) return "dfull"; if($("#aipanel")) return "ai"; if(document.querySelector("details.tgrp[open],details.stmore[open],details.stmenu[open]")) return "menu"; return null; }
 function sjCloseOverlay(k){
@@ -2792,7 +2822,7 @@ function sjCloseOverlay(k){
   if(k==="bs"){ try{ bsBack(); }catch(_){} return; }
   if(k==="focus"){ try{ toggleFocus(); }catch(_){} return; } if(k==="dfull"){ try{ dFull(false); }catch(_){} return; } if(k==="ai"){ try{ aiClose(); }catch(_){} return; }
   if(k==="menu"){ document.querySelectorAll("details.tgrp[open],details.stmore[open],details.stmenu[open]").forEach(d=>d.open=false); return; }
-  const top=[...document.querySelectorAll(".askview,.newsview,#vspop,#tippop,#dictpop,#rfcard,#sugcard,#qksheet")].pop();
+  const top=[...document.querySelectorAll(".askview,.newsview,#sucalpop,#vspop,#tippop,#dictpop,#rfcard,#sugcard,#qksheet")].pop();
   document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true}));   // 창마다 Esc 로 닫히는 길을 그대로
   setTimeout(()=>{ if(top&&top.isConnected&&top.matches(".newsview,#vspop,#tippop,#dictpop,#qksheet")) top.remove(); },60); }
 addEventListener("popstate",e=>{ const st=e.state, ov=sjOverlay();
