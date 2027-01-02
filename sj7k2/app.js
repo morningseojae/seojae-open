@@ -471,6 +471,8 @@ function locStart(btn){
   if(!confirm("구글 없이 이 기기에서 시작할까요?\n\n글이 이 휴대폰(또는 컴퓨터)에만 남습니다. 기기를 잃거나 바꾸면 글도 함께 사라질 수 있습니다.\n그래서 가끔 「백업 파일 받기」로 사본을 받아 두시면 좋습니다.\n나중에 언제든 구글로 이어 글을 옮길 수 있습니다.")) return;
   askPersist().finally(()=>{ try{ localStorage.setItem(LOC_KEY,"1"); localStorage.setItem("seojae-open.locSince",today()); }catch(_){ return toast("이 브라우저가 저장을 막고 있습니다 — 사파리 「개인 정보 보호 브라우징」이면 끄고 다시 열어 주세요"); } location.reload(); });
 }
+// 2027-01-02(팀장님 「아침 서재 공개판에도 안내 한 줄」): 구글 로그인 설정을 코람데오와 함께 써서 구글 화면에는 이름이 「코람데오」로 나옴 — 로그인 단추 아래마다 이 줄
+const GNAME='<p class="sub gname">구글 화면에는 <b>「코람데오」</b>라는 이름으로 나와요. 아침 서재와 같은 사람이 만든 프로그램이라 로그인을 함께 써요.</p>';
 async function drvStart(btn){   // 연결 화면 「구글로 시작하기」·「구글 드라이브에 잇기」 (사람이 누른 때)
   if(btn){ btn.disabled=true; btn.dataset.t=btn.textContent; btn.textContent="구글에 잇는 중…"; }
   const fresh=NEED_CONNECT, fromLocal=LOCALMODE;   // 처음 시작(화면에 기록 없음)일 때만 「처음 받기」, 다시 잇기·이 기기에서 쓰던 것은 합치기
@@ -507,6 +509,7 @@ function connectView(){
     <div class="startpick">
       <div class="startcard rec"><span class="startbadge">권해 드려요</span>
         <button class="btn ink startbtn" onclick="drvStart(this)">구글로 시작하기</button>
+        ${GNAME}
         <p class="sub"><b>휴대폰을 잃거나 바꿔도 글이 남습니다.</b> 쓰는 글이 모두 내 구글 드라이브 「아침 서재」 폴더에 간직되고, 휴대폰·컴퓨터 어디서나 같은 구글 계정으로 이어 씁니다.</p>
         <p class="sub"><b>예전 주소에서 구글로 쓰셨나요?</b> 그때와 같은 구글 계정으로 시작하면 예전 글이 그대로 이어지고, 이 기기에만 있던 글도 덮지 않고 합쳐집니다.</p>
         <details class="more"><summary>구글로 시작하면 어떻게 되나요?</summary><ul class="steps sub">
@@ -1257,7 +1260,7 @@ function setItem(r){ if(!r.body) return ""; const open=r.k in SET_OPEN?SET_OPEN[
 function phoneSection(){ if(LOCALMODE) return `<section class="sheet tape c compact"><p class="label">다른 기기에서 쓰기</p>
     <div class="okline"><span class="stamp">이 기기에만</span><span class="muted">구글 없이 쓰는 중${(()=>{ let d=""; try{ d=localStorage.getItem("seojae-open.locSince")||""; }catch(_){} return d?` · ${+d.slice(5,7)}월 ${+d.slice(8,10)}일부터`:""; })()}</span></div>
     <p class="sub">지금 글은 <b>이 기기에만</b> 있습니다. 구글로 이으면 이 기기의 글이 모두 내 구글 드라이브로 옮겨지고(지금 글은 그대로), 휴대폰을 잃어도 글이 남으며 다른 기기에서도 같은 기록을 씁니다.</p>
-    <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn ink" onclick="drvStart(this)">구글로 잇기</button><button class="btn small" onclick="fileBackup()">백업 파일 받기</button></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn ink" onclick="drvStart(this)">구글로 잇기</button><button class="btn small" onclick="fileBackup()">백업 파일 받기</button></div>${GNAME}
     <p class="hint">구글로 이은 뒤 다른 휴대폰·컴퓨터에서 <b>${esc(location.origin+location.pathname)}</b> 를 열고 같은 구글 계정으로 「구글로 시작하기」를 누르면 같은 글이 보입니다.</p></section>`;
   if(DRV) return `<section class="sheet tape c compact"><p class="label">다른 기기에서 쓰기</p>
     <div class="okline"><span class="stamp ok">구글 드라이브에 이음</span><span class="muted">${esc(DRV.email||"내 구글 계정")}</span></div>
@@ -1947,7 +1950,7 @@ async function snapFile(n){ const t=await idbGet("snap:"+n); if(!t) return toast
 function locNudge(){ if(!LOCALMODE||tab!=="today") return ""; let snooze=""; try{ snooze=localStorage.getItem("seojae-open.nudgeT")||""; }catch(_){}
   if(snooze&&snooze>today()) return ""; const old=fileBkOld(), n=live().length+Object.keys(S.diary||{}).length;
   return `<div class="notice locnudge"><p><b>글이 이 기기에만 있습니다.</b> ${n?`지금까지 쓴 기록 ${n}개를 지키려면 `:""}구글로 이어 두세요. 휴대폰을 잃어도 글이 남습니다.${old?` 아니면 <b>백업 파일</b>을 받아 카카오톡 「나와의 채팅」에 보내 두세요.`:""}</p>
-    <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn ink" onclick="drvStart(this)">구글로 잇기</button>${old?`<button class="btn" onclick="fileBackup()">백업 파일 받기</button>`:""}<button class="btn ghost" onclick="try{localStorage.setItem('seojae-open.nudgeT',new Date(Date.now()+7*864e5).toISOString().slice(0,10))}catch(_){} render()">다음에</button></div></div>`; }
+    <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn ink" onclick="drvStart(this)">구글로 잇기</button>${old?`<button class="btn" onclick="fileBackup()">백업 파일 받기</button>`:""}<button class="btn ghost" onclick="try{localStorage.setItem('seojae-open.nudgeT',new Date(Date.now()+7*864e5).toISOString().slice(0,10))}catch(_){} render()">다음에</button></div>${GNAME}</div>`; }
 setInterval(()=>{ lbRun(false,false); },10*60e3);
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") lbRun(false,false); });
 setTimeout(()=>lbRun(false,false),20000);   // 열고 조금 뒤 (최신 기록을 받은 다음)
